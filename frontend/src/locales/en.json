@@ -1,0 +1,2139 @@
+{
+  "brand": {
+    "name": "JalSanket",
+    "tagline": "AI-powered hyperlocal flood awareness & community preparedness",
+    "shortTagline": "Know earlier. Act safer. Together."
+  },
+  "common": {
+    "login": "Log in",
+    "signup": "Sign up",
+    "logout": "Log out",
+    "dashboard": "Dashboard",
+    "backHome": "Back to home",
+    "backToDashboard": "Back to dashboard",
+    "comingSoon": "Coming soon",
+    "planned": "Planned",
+    "plannedModule": "Planned module",
+    "phase1": "Phase 1",
+    "prototype": "Prototype",
+    "sampleData": "Sample data",
+    "notLiveData": "Not live data",
+    "learnMore": "Learn more",
+    "openModule": "Open module",
+    "admin": "Admin",
+    "user": "User",
+    "role": "Role",
+    "language": "Language",
+    "english": "English",
+    "hindi": "हिंदी",
+    "loading": "Loading...",
+    "signingOut": "Signing out...",
+    "active": "Active",
+    "phase": "Phase",
+    "adminOnly": "Admin only",
+    "protected": "Login protected",
+    "menu": "Menu",
+    "live": "Live",
+    "ago": {
+      "justNow": "Just now",
+      "minute": "{n} min ago",
+      "hour": "{n} h ago",
+      "day": "{n} d ago"
+    },
+    "phase2": "Phase 2",
+    "phase3": "Phase 3",
+    "phase4": "Phase 4"
+  },
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "howItWorks": "How it works",
+    "features": "Features",
+    "dashboard": "Dashboard",
+    "map": "Flood map",
+    "alerts": "Alerts",
+    "family": "Family",
+    "report": "Report",
+    "admin": "Admin",
+    "adminConsole": "Admin Console",
+    "signedInAs": "Signed in as",
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close navigation menu",
+    "languageGroup": "Choose language",
+    "switchToEnglish": "Switch language to English",
+    "switchToHindi": "भाषा हिंदी में बदलें",
+    "primaryNavigation": "Primary navigation",
+    "mobileNavigation": "Mobile navigation",
+    "shelters": "Shelters",
+    "routes": "Safe routes",
+    "timeline": "Timeline",
+    "more": "More",
+    "moreMenuLabel": "More modules",
+    "assistance": "Assistance",
+    "guide": "Guide",
+    "profile": "Profile"
+  },
+  "footer": {
+    "explore": "Explore",
+    "account": "Account",
+    "disclaimerTitle": "Honest by design",
+    "disclaimer": "JalSanket is a Phase 4 prototype and not an official emergency warning service. Weather comes from Open-Meteo with clearly labelled fallback estimates; seeded shelters, reports and alerts are sample data, community reports stay unverified until reviewed, route information is for awareness only, alert dispatch previews are simulated and never sent, help requests are stored for your own tracking only, and the risk indicator is a prototype. In an emergency, always follow local authorities.",
+    "challenge": "Built for PW IOI Next-Gen Innovators Challenge 2.0",
+    "team": "Team NextGen Innovators",
+    "rights": "© {year} JalSanket. All rights reserved.",
+    "note": "Phase 4 · Live alerts, family circle, help requests & guide",
+    "readiness": "Flood readiness"
+  },
+  "landing": {
+    "hero": {
+      "eyebrow": "AI-powered hyperlocal flood awareness",
+      "titleLine1": "Every Second Matters.",
+      "titleLine2": "Every Life Counts.",
+      "description": "JalSanket turns complex flood signals into clear, timely, neighbourhood-level guidance — so families know when to prepare, where to go, and how to look out for each other.",
+      "ctaGetStarted": "Get Started",
+      "ctaSignIn": "Sign In",
+      "ctaDashboard": "Go to dashboard",
+      "ctaSecondary": "See how it works",
+      "bullet1": "English + हिंदी",
+      "bullet2": "Built mobile-first",
+      "bullet3": "Honest data labels",
+      "bullet4": "Login-protected modules"
+    },
+    "preview": {
+      "title": "Zone preview",
+      "subtitle": "Sample zone • Riverside ward",
+      "badge": "Illustrative Preview",
+      "mapLabel": "Sample map",
+      "notLive": "Not live data",
+      "rainfallLabel": "Rainfall (sample)",
+      "rainfallValue": "Heavy shower",
+      "alertLabel": "Alert level (sample)",
+      "alertValue": "Watch",
+      "shelterLabel": "Nearby shelter (sample)",
+      "shelterValue": "1.2 km",
+      "activityLabel": "Community activity (sample)",
+      "activityValue": "12 sample reports",
+      "footnote": "This card is a design preview only. All values are illustrative samples and no live flood data is shown or implied."
+    },
+    "quickRail": {
+      "label": "Quick access",
+      "hint": "Every module is one tap away — protected tools ask you to sign in first.",
+      "family": "Safety Circle",
+      "assistance": "Help"
+    },
+    "metrics": {
+      "eyebrow": "At a glance",
+      "status": "Prototype · Phase 4",
+      "modulesLabel": "Modules live",
+      "modulesNote": "Profile stays planned",
+      "locationsLabel": "Quick locations",
+      "locationsNote": "Presets across 4 sample cities",
+      "languagesLabel": "Languages",
+      "languagesValue": "English + हिंदी",
+      "languagesNote": "Switch anytime",
+      "advisoryLabel": "Official warning feed",
+      "advisoryValue": "Not connected",
+      "advisoryNote": "Alerts here are labelled samples"
+    },
+    "advisory": {
+      "eyebrow": "Advisory preview",
+      "badge": "Sample only",
+      "title": "What a JalSanket advisory looks like",
+      "description": "Short, plain-language guidance tied to your ward — built to help you act early.",
+      "watchLabel": "Watch",
+      "watchText": "Heavy rain is forecast for your area in the next 24 hours.",
+      "prepareLabel": "Prepare",
+      "prepareText": "Low-lying roads and underpasses may waterlog. Keep documents and medicines raised.",
+      "checkLabel": "Check",
+      "checkText": "Confirm two safe routes and the nearest sample shelter on higher ground.",
+      "footnote": "Illustrative example only — not an official warning. No government advisory feed is connected to this prototype."
+    },
+    "quickCard": {
+      "eyebrow": "Act now",
+      "title": "See water or a blocked road?",
+      "description": "Report it with a photo and a map pin so neighbours know what to avoid. Every report stays labelled Unverified until reviewed.",
+      "reportCta": "Report a hazard",
+      "routesCta": "Find a safe route",
+      "emergency": "In an emergency, call 112."
+    },
+    "howItWorks": {
+      "eyebrow": "How it works",
+      "title": "From warning to action, in four clear steps",
+      "subtitle": "JalSanket is being built step by step. Here is the experience we are creating — and exactly what is already live.",
+      "step1Title": "Create your secure account",
+      "step1Description": "Sign up in under a minute, choose English or हिंदी, and unlock your protected dashboard.",
+      "step2Title": "Pin your neighbourhood",
+      "step2Description": "Add your ward or locality so every alert is relevant to the streets around you.",
+      "step3Title": "Understand the risk early",
+      "step3Description": "See AI-assisted risk signals and verified alerts explained in plain language, not jargon.",
+      "step4Title": "Act and look out for others",
+      "step4Description": "Find safer routes and shelters, check on family, save a help request, and follow the emergency guide — all in one place.",
+      "liveNow": "Live now",
+      "plannedNext": "Planned next",
+      "footnote": "All four steps are live now, along with the flood map, shelter locator, community reporting, safe routes, timeline, alerts, family circle, help requests and emergency guide. Only Profile and admin moderation remain on the roadmap."
+    },
+    "features": {
+      "eyebrow": "Core modules",
+      "title": "Six bold tools. One mission: safer neighbourhoods.",
+      "subtitle": "Every module is colour-coded around a single flood journey — from spotting risk early to looking out for each other. Each card opens a login-protected area.",
+      "plannedNote": "Every module is live in Phase 4 except Profile, which stays clearly labelled as planned and shows an honest placeholder page. Alert dispatch previews are simulated and never sent, and help requests are stored for your own tracking only.",
+      "badge": "Planned",
+      "hyperlocalRisk": {
+        "title": "Hyperlocal Risk",
+        "description": "Open the live flood map to see your location, sample shelters and community reports — with honest labels on every layer."
+      },
+      "mapRoutes": {
+        "title": "Live Flood Map & Safe Routes",
+        "description": "Read flood conditions on an interactive map and compare route alternatives with nearby reported hazards clearly flagged — awareness only, never a safety guarantee."
+      },
+      "reporting": {
+        "title": "Citizen Reporting",
+        "description": "Report waterlogging, flooded roads or blocked routes with a photo and map pin. Every report starts as Unverified and is clearly labelled until an admin reviews it."
+      },
+      "family": {
+        "title": "Family Safety Circle",
+        "description": "A private circle of trusted people with Safe, Need Help, Evacuating or Unknown check-ins, notes and timestamps."
+      },
+      "alerts": {
+        "title": "Multi-Channel Alerts",
+        "description": "Severity-filtered sample flood alerts with clearly labelled simulated SMS and voice-call previews. Nothing is sent to real phones."
+      },
+      "liveBadge": "Live",
+      "assistance": {
+        "title": "Help Requests",
+        "description": "Save a structured help request for rescue, evacuation, medical, food or water needs and track it from open to resolved — for your own tracking only, never sent to responders."
+      }
+    },
+    "readiness": {
+      "eyebrow": "Be flood-ready",
+      "title": "Flood readiness highlights",
+      "subtitle": "Practical steps every household can take before the monsoon — clear, simple, and useful in any emergency.",
+      "note": "General preparedness tips only — not live guidance. Always follow official advisories and local emergency instructions.",
+      "kit": {
+        "title": "Pack a go-bag",
+        "text": "Keep drinking water, medicines, important documents, a torch, a power bank, and some cash ready in one bag."
+      },
+      "shelter": {
+        "title": "Know your shelter",
+        "text": "Find the nearest relief shelter and two safe routes to reach it before you ever need them."
+      },
+      "contacts": {
+        "title": "Save emergency numbers",
+        "text": "Keep local emergency helplines and a family check-in plan saved on every phone at home."
+      },
+      "water": {
+        "title": "Never cross flood water",
+        "text": "Even shallow-moving water can knock you down. Turn around and choose higher ground."
+      },
+      "power": {
+        "title": "Protect power & documents",
+        "text": "Move valuables and documents to higher shelves, and switch off electricity in flooded areas."
+      },
+      "alerts": {
+        "title": "Follow official alerts",
+        "text": "Trust verified warnings from local authorities and share only confirmed information with neighbours."
+      }
+    },
+    "cta": {
+      "eyebrow": "Start today",
+      "title": "Be ready before the water rises.",
+      "description": "Create your JalSanket account to open the live weather dashboard, flood map, shelter locator, community reporting, safe routes, timeline, alerts, family circle, help requests and emergency guide.",
+      "primaryGuest": "Create free account",
+      "primaryUser": "Open your dashboard",
+      "secondaryGuest": "Log in",
+      "secondaryUser": "View account modules",
+      "note": "Free for the prototype • Works on phone, tablet and desktop"
+    },
+    "liveWeather": {
+      "eyebrow": "Live weather",
+      "title": "Right now in {area}",
+      "defaultZone": "Bhagalpur · Ganga riverside ward (default zone)",
+      "temperature": "Temperature",
+      "rainLast24": "Rain · last 24 h",
+      "rainNext24": "Rain · next 24 h",
+      "humidity": "Humidity",
+      "updatedAt": "Updated {time}",
+      "note": "Live temperature and rainfall come from Open-Meteo. The flood indicators in the zone preview above are still illustrative samples.",
+      "loading": "Fetching live weather for Bhagalpur's Ganga riverside ward…",
+      "fallback": "Live weather is temporarily unavailable — showing a labelled fallback estimate, not live observations.",
+      "error": "Live weather could not be loaded right now. Please try again shortly."
+    },
+    "disclaimer": "Prototype only — not an official emergency warning service. Sample data is clearly labelled; in an emergency, call 112."
+  },
+  "about": {
+    "hero": {
+      "eyebrow": "About JalSanket",
+      "title": "Built for the moments that matter most.",
+      "description": "JalSanket is an AI-powered, hyperlocal flood awareness and community preparedness platform. We are designing it for one outcome: helping people act sooner, safer, and together when flood risk rises."
+    },
+    "vision": {
+      "eyebrow": "Our vision",
+      "title": "Clear, local, timely knowledge — for every neighbourhood.",
+      "paragraph1": "Flood warnings often arrive as generic alerts for an entire district. But risk is hyperlocal: one street may be dry while the next is waist-deep. JalSanket aims to close that gap with neighbourhood-level insights that are easy to understand in English and हिंदी.",
+      "paragraph2": "We combine AI-assisted risk signals with community reports and official sources, so families, volunteers, and local administrators can make faster, better-informed decisions.",
+      "quote": "Right information. Right neighbourhood. Right time."
+    },
+    "honesty": {
+      "eyebrow": "Data-honesty principle",
+      "title": "If we don’t know, we say we don’t know.",
+      "description": "Flood information can save lives only if people trust it. So every JalSanket module will clearly separate live official data, AI estimates, and community reports. Anything that is sample, simulated, or prototype data carries a visible label — it is never dressed up as real.",
+      "pillar1Title": "Visible labels",
+      "pillar1Description": "Demo, sample, estimated, and verified data each look different, so no one mistakes a preview for a live warning.",
+      "pillar2Title": "Sources & timestamps",
+      "pillar2Description": "Live modules will show where a number came from and when it was last updated.",
+      "pillar3Title": "Human verification",
+      "pillar3Description": "AI flags risk; people verify alerts. Community reports are reviewed before they are amplified.",
+      "commitment": "Our commitment: no invented alerts, no fake numbers, and no silent guesses."
+    },
+    "status": {
+      "eyebrow": "Where we are today",
+      "title": "Phase 4 is live — and honest about what is still planned.",
+      "nowTitle": "Available now",
+      "now1": "Secure sign-up, login, and JWT-based sessions",
+      "now2": "Role-based access for users and administrators",
+      "now3": "English and हिंदी interface with synced preference",
+      "now4": "Live Open-Meteo weather, a prototype risk indicator, and rule-based or AI-assisted analysis",
+      "now5": "Interactive flood map, saved locations, and a searchable sample shelter locator",
+      "nextTitle": "Coming in next phases",
+      "next1": "Profile management and notification preferences",
+      "next2": "Admin moderation panel for live reports and shelters",
+      "now6": "Photo-capable community reporting, safe-route awareness, and a live timeline with sample events clearly labelled",
+      "now7": "Alert feed with severity filters and saved simulated SMS / voice-call dispatch previews (never actually sent)",
+      "now8": "Family safety circle with trusted members and Safe, Need Help, Evacuating or Unknown check-ins",
+      "now9": "Structured help requests with status tracking — stored for your own tracking, never dispatched to responders",
+      "now10": "Emergency guide with before, during and after steps, saved-on-device checklists and published Indian helplines"
+    },
+    "team": {
+      "eyebrow": "The team",
+      "title": "Team NextGen Innovators",
+      "description": "We are a student team building JalSanket for the PW IOI Next-Gen Innovators Challenge 2.0. We believe technology should be judged not only by how clever it is, but by whether a family can understand it and act on it during a stressful night.",
+      "challengeLabel": "Challenge",
+      "challengeValue": "PW IOI Next-Gen Innovators Challenge 2.0",
+      "projectLabel": "Project",
+      "projectValue": "JalSanket — Flood awareness & community preparedness",
+      "value1": "Community first",
+      "value2": "Honest by design",
+      "value3": "Bilingual by default",
+      "value4": "Accessible on every device"
+    },
+    "cta": {
+      "title": "Grow with us as we build.",
+      "description": "Create an account to explore the live weather dashboard, flood map, shelter locator, reporting, safe routes, alerts, family circle, help requests and emergency guide.",
+      "primary": "Create free account",
+      "secondary": "Go to dashboard"
+    }
+  },
+  "auth": {
+    "panel": {
+      "eyebrow": "JalSanket · Phase 4",
+      "title": "Every Second Matters. Every Life Counts.",
+      "description": "Your secure entry point to hyperlocal flood awareness. Log in to access your dashboard, maps, alerts, family circle, help requests and emergency guide.",
+      "point1Title": "Protected by design",
+      "point1Description": "Passwords are bcrypt-hashed and sessions use signed JWT tokens.",
+      "point2Title": "Speaks your language",
+      "point2Description": "Switch between English and हिंदी anytime — your choice is saved to your account.",
+      "point3Title": "Made for every screen",
+      "point3Description": "One codebase that feels at home on a phone, tablet, or desktop.",
+      "quote": "Built for communities. Designed for trust.",
+      "footerNote": "Prototype · Phase 4 · Team NextGen Innovators"
+    },
+    "login": {
+      "title": "Welcome back",
+      "subtitle": "Log in to access your dashboard, alerts, family circle and emergency guide.",
+      "submit": "Log in",
+      "submitting": "Logging in...",
+      "noAccount": "New to JalSanket?",
+      "createAccount": "Create an account",
+      "demoTitle": "Local demo accounts",
+      "demoHint": "For local testing only. Change these in backend/.env before deploying.",
+      "demoUserLabel": "Community user",
+      "demoAdminLabel": "Administrator",
+      "fill": "Fill",
+      "filled": "Filled"
+    },
+    "signup": {
+      "title": "Create your account",
+      "subtitle": "Join JalSanket and be ready for the next flood season.",
+      "submit": "Create my account",
+      "submitting": "Creating account...",
+      "haveAccount": "Already have an account?",
+      "loginLink": "Log in",
+      "phoneOptional": "Phone number (optional)",
+      "passwordHint": "At least 8 characters, including a letter and a number.",
+      "confirmPassword": "Confirm password"
+    },
+    "fields": {
+      "name": "Full name",
+      "namePlaceholder": "e.g. Ananya Sharma",
+      "email": "Email address",
+      "emailPlaceholder": "you@example.com",
+      "phonePlaceholder": "e.g. 9876543210",
+      "password": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "newPasswordPlaceholder": "Create a strong password",
+      "confirmPlaceholder": "Re-enter your password",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
+    },
+    "errors": {
+      "nameRequired": "Please enter your full name.",
+      "nameShort": "Your name must be at least 2 characters long.",
+      "nameLong": "Your name must be 120 characters or fewer.",
+      "emailRequired": "Please enter your email address.",
+      "emailInvalid": "Please enter a valid email address.",
+      "phoneInvalid": "Enter a valid phone number with 10 to 15 digits.",
+      "passwordRequired": "Please enter your password.",
+      "passwordShort": "Password must be at least 8 characters long.",
+      "passwordWeak": "Password must include at least one letter and one number.",
+      "passwordLong": "Password is too long. Use 72 characters or fewer.",
+      "confirmRequired": "Please confirm your password.",
+      "passwordMismatch": "Passwords do not match.",
+      "invalidCredentials": "Incorrect email or password. Please try again.",
+      "emailInUse": "An account with this email already exists. Try logging in instead.",
+      "validation": "Please check your details and try again.",
+      "network": "We couldn’t reach the server. Check that the backend is running and try again.",
+      "generic": "Something went wrong. Please try again."
+    },
+    "success": {
+      "signup": "Account created. Welcome to JalSanket!"
+    },
+    "verify": {
+      "eyebrow": "Email verification",
+      "pendingTitle": "Check your email to verify your account",
+      "pendingDescription": "We sent a verification link to {email}. The link expires in 10 minutes. Open it to activate your account and unlock your dashboard, flood maps, alerts and family circle.",
+      "pendingHint": "If the link expires, you can request a fresh one above. Didn’t get the email? Check your spam folder.",
+      "deliveryNotConfiguredTitle": "Email delivery isn’t configured on this server yet",
+      "deliveryNotConfiguredBody": "No verification email can be sent until an administrator adds the Resend or SMTP keys in backend/.env. In local development the verification link is written to the backend log.",
+      "resend": "Resend verification email",
+      "resending": "Sending email...",
+      "resendCooldown": "You can resend again in {time}",
+      "resendCooldownNotice": "Please wait — you can resend again in {time}.",
+      "resendSuccess": "Verification email sent. Check your inbox.",
+      "resendFailed": "We couldn’t send the verification email right now. Please try again in a moment.",
+      "resendNotConfigured": "Email delivery isn’t configured on this server yet, so no email can be sent.",
+      "resendNetwork": "We couldn’t reach the server. Check that the backend is running and try again.",
+      "alreadyVerified": "This email address is already verified. You can continue to your dashboard.",
+      "gateNote": "Your account is secure. This screen unlocks automatically as soon as your email is verified.",
+      "haveVerified": "Already verified your email?",
+      "switchAccount": "Use a different account",
+      "verifyingTitle": "Verifying your email...",
+      "verifyingBody": "Please wait a moment while we confirm your verification link.",
+      "successTitle": "Email verified",
+      "successBody": "Thank you! Your email address is verified and all JalSanket modules are now unlocked.",
+      "goToDashboard": "Go to dashboard",
+      "goToAdmin": "Go to admin console",
+      "errorTitle": "We couldn’t verify this link",
+      "missingToken": "This verification link is missing its token. Open the link from your email again.",
+      "invalidToken": "This verification link is invalid or has already been used.",
+      "expiredToken": "This verification link has expired. Request a fresh one and try again.",
+      "verifyNetwork": "We couldn’t reach the server to verify this link. Check that the backend is running and try again.",
+      "errorBody": "If you still need to verify your email, sign in and use “Resend verification email” on the verification screen.",
+      "goToLogin": "Go to login"
+    }
+  },
+  "dashboard": {
+    "eyebrow": "Phase 4 · All modules live except Profile",
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
+    },
+    "welcomeBack": "Welcome back, {name}",
+    "intro": "Your dashboard brings live weather, a prototype flood-risk indicator, a neighbourhood map, nearby shelters, community reporting, safe routes, alerts, your family circle, help requests and an emergency guide into one place — with every data source labelled.",
+    "snapshotTitle": "Account snapshot",
+    "emailLabel": "Email",
+    "phoneLabel": "Phone",
+    "phoneMissing": "Not added",
+    "roleLabel": "Role",
+    "languageLabel": "Preferred language",
+    "statusLabel": "Account status",
+    "memberSince": "Member since {date}",
+    "adminCtaTitle": "You have admin access",
+    "adminCtaText": "Open the admin console to preview upcoming moderation tools.",
+    "adminCtaButton": "Open admin console",
+    "modulesEyebrow": "Quick navigation",
+    "modulesTitle": "Your modules",
+    "modulesSubtitle": "Every module is protected and lives inside this dashboard. Nine modules are live; Profile is still labelled Planned and shows an honest placeholder.",
+    "plannedNote": "Every module is live except Profile, which is clearly marked Planned and shows an honest placeholder page. Alert dispatch previews are simulated and never sent, and help requests are stored for your own tracking only.",
+    "logoutButton": "Log out securely",
+    "weatherSection": "Weather and data sources",
+    "sourceTitle": "Data sources",
+    "metrics": {
+      "temperature": "Temperature now",
+      "rainLast24": "Rain · last 24 h",
+      "rainNextSub": "Next 24 h: {value}",
+      "risk": "Prototype risk level",
+      "activeReports": "Active flood reports",
+      "activeReportsSub": "{verified} verified · {unverified} unverified",
+      "reportsSampleTag": "Sample data",
+      "noData": "No data yet"
+    },
+    "chartCard": {
+      "eyebrow": "Next 24 hours",
+      "title": "Hourly rainfall forecast",
+      "subtitle": "Rainfall in millimetres (bars) with the chance of rain (line)."
+    },
+    "preview": {
+      "eyebrow": "Around you",
+      "title": "Map preview",
+      "subtitle": "Your location, the nearest shelters and the latest flood reports.",
+      "mapAria": "Map preview of your location, nearby shelters and recent flood reports",
+      "note": "Shelters and reports shown here are seeded sample data for the Patna prototype.",
+      "openMap": "Open flood map",
+      "openShelters": "Shelter list",
+      "openMapShort": "Open map",
+      "viewAll": "View all shelters",
+      "sheltersTitle": "Nearest shelters",
+      "showingNearest": "Showing the {shown} nearest operational shelters. All entries are sample data.",
+      "noShelters": "No operational shelters are listed near this location yet.",
+      "reportsTitle": "Recent flood reports",
+      "reportsSummary": "{active} active of {total} sample reports nearby (rejected reports are hidden).",
+      "noReports": "No flood reports are listed near this location yet."
+    }
+  },
+  "admin": {
+    "eyebrow": "Admin console · Phase 1",
+    "title": "Welcome, {name}",
+    "subtitle": "Administrator access is active. Moderation tools are previews for upcoming phases — no real reports or users are shown here yet.",
+    "backToDashboard": "Back to dashboard",
+    "cardRoleTitle": "Access level",
+    "cardRoleValue": "Administrator",
+    "cardRoleHint": "Verified by role-based access control",
+    "cardPhaseTitle": "Current phase",
+    "cardPhaseValue": "Phase 1 · Foundation",
+    "cardPhaseHint": "Accounts, auth & routing",
+    "cardQueueTitle": "Moderation queue",
+    "cardQueueValue": "Not active yet",
+    "cardQueueHint": "No real reports to review in Phase 1",
+    "cardGuardTitle": "Admin route guard",
+    "cardGuardValue": "Working",
+    "cardGuardHint": "Standard users are redirected to /dashboard",
+    "panelEyebrow": "Preview",
+    "panelTitle": "Moderation panel",
+    "panelBadge": "Sample preview — not live data",
+    "panelNote": "These rows describe planned moderation tools. They do not contain real reports, alerts, or user records.",
+    "tool1Title": "Community report review",
+    "tool1Description": "Review citizen-submitted flood reports with photos, location, and duplicate detection.",
+    "tool2Title": "Alert verification",
+    "tool2Description": "Cross-check AI-flagged risks against official sources before broadcasting.",
+    "tool3Title": "User & role management",
+    "tool3Description": "Search accounts, review access levels, and manage administrator roles.",
+    "tool4Title": "Data source audit",
+    "tool4Description": "Track official feed status, last sync time, and any labelled demo data sources.",
+    "activityTitle": "Recent admin activity",
+    "activityEmptyTitle": "Nothing to show yet",
+    "activityEmptyText": "This panel will list real moderation actions once the moderation modules are live. We will not fill it with fake activity.",
+    "checklistTitle": "Phase 1 controls",
+    "checklist1": "Backend require_admin dependency ready",
+    "checklist2": "Frontend AdminRoute guard active",
+    "checklist3": "Role stored server-side and never accepted from sign-up"
+  },
+  "modules": {
+    "map": {
+      "title": "Flood Map",
+      "description": "Open the map with your location, nearby shelters and community flood reports.",
+      "phase": "Phase 2",
+      "expect": "Live in Phase 2: an interactive Leaflet map with labelled sample shelters and reports, layer toggles, a legend and honest data badges."
+    },
+    "alerts": {
+      "title": "Alerts & Dispatch Previews",
+      "description": "Review flood alerts by severity and save simulated SMS or voice-call previews.",
+      "phase": "Phase 4",
+      "expect": "Live in Phase 4: a severity-filtered feed of sample alerts with clearly labelled, saved simulated SMS and voice-call previews — nothing is actually sent."
+    },
+    "routes": {
+      "title": "Safe Route Finder",
+      "description": "Compare routes and avoid low-lying or waterlogged stretches.",
+      "phase": "Phase 3",
+      "expect": "Live in Phase 3: driving route alternatives from OSRM with reported road hazards flagged nearby — awareness only, never a safety guarantee."
+    },
+    "family": {
+      "title": "Family Safety Circle",
+      "description": "Add trusted members and track everyone's check-in status.",
+      "phase": "Phase 4",
+      "expect": "Live in Phase 4: your own check-in and up to 30 trusted members with Safe, Need Help, Evacuating or Unknown statuses, notes and timestamps."
+    },
+    "report": {
+      "title": "Community Reporting",
+      "description": "Report waterlogging, blocked drains, or rescue needs with location.",
+      "phase": "Phase 3",
+      "expect": "Live in Phase 3: a photo-capable report form with map pin picking, an honest Unverified status, and a list of your own submissions."
+    },
+    "shelters": {
+      "title": "Shelter Locator",
+      "description": "Find relief shelters with distance, capacity when listed, and directions.",
+      "phase": "Phase 2",
+      "expect": "Live in Phase 2: searchable shelter cards showing operational status, sample or verified labels, capacity only when it is listed, and one-tap directions."
+    },
+    "assistance": {
+      "title": "Help Requests",
+      "description": "Save a structured help request and track its status.",
+      "phase": "Phase 4",
+      "expect": "Live in Phase 4: a structured help-request form (need type, severity, people count, area) with status tracking — stored for your own tracking only, never dispatched to responders."
+    },
+    "timeline": {
+      "title": "Incident Timeline",
+      "description": "Follow verified updates and community reports in order.",
+      "phase": "Phase 3",
+      "expect": "Live in Phase 3: a newest-first vertical timeline of alerts, rainfall updates, community reports and risk changes, with sample data clearly labelled."
+    },
+    "guide": {
+      "title": "Emergency Guide",
+      "description": "Prepare with flood steps, checklists and published Indian helplines.",
+      "phase": "Phase 4",
+      "expect": "Live in Phase 4: before, during and after flood steps, saved-on-device go-bag and evacuation checklists, and published Indian emergency helplines."
+    },
+    "profile": {
+      "title": "My Profile",
+      "description": "Manage your details, language preference, and account security.",
+      "phase": "Planned",
+      "expect": "Planned: profile editing, password change and notification preferences."
+    }
+  },
+  "placeholder": {
+    "breadcrumbDashboard": "Dashboard",
+    "badge": "Protected module · Planned",
+    "eyebrow": "Module preview",
+    "title": "This module is on the roadmap.",
+    "description": "This protected route is reserved for the upcoming {module} module. It currently shows a placeholder — no real flood data or actions are available here yet.",
+    "expectTitle": "What to expect",
+    "phaseLabel": "Target phase",
+    "backButton": "Back to dashboard",
+    "honestNote": "Honest note: this page contains no simulated alerts or fake statistics. Check back as the module goes live."
+  },
+  "notFound": {
+    "eyebrow": "404",
+    "title": "This page drifted off course.",
+    "description": "The page you are looking for doesn’t exist or may have moved. Head back home or open your dashboard.",
+    "home": "Back to home",
+    "dashboard": "Go to dashboard"
+  },
+  "location": {
+    "myLocation": "My location",
+    "dismiss": "Dismiss",
+    "kind": {
+      "gps": "Device GPS"
+    },
+    "presets": {
+      "patna": "Patna",
+      "kankarbagh": "Kankarbagh",
+      "rajendraNagar": "Rajendra Nagar",
+      "patliputra": "Patliputra",
+      "danapur": "Danapur",
+      "kurji": "Kurji",
+      "digha": "Digha",
+      "kumhrar": "Kumhrar",
+      "gulzarbagh": "Gulzarbagh",
+      "boringRoad": "Boring Road",
+      "mumbai": "Mumbai",
+      "delhi": "New Delhi",
+      "bhagalpur": "Bhagalpur"
+    },
+    "bar": {
+      "eyebrow": "Your location",
+      "selectLabel": "Choose a location",
+      "groupPatna": "Patna areas (sample data area)",
+      "groupCities": "Other cities",
+      "groupSaved": "Saved locations",
+      "gps": "Use my current location",
+      "gpsRequesting": "Getting your location…",
+      "search": "Search a place",
+      "save": "Save location",
+      "primary": "Primary",
+      "savedTitle": "Saved locations",
+      "savedLoading": "Loading saved locations…",
+      "savedLoadError": "Could not load your saved locations. Showing built-in presets for now.",
+      "savedSuccess": "Saved “{label}” and made it your active location.",
+      "savedError": "Could not save this location. Please try again.",
+      "savedLimitNote": "{count} of {max} saved locations used.",
+      "saveFor": "Save “{label}” as a quick-pick location",
+      "saveLabel": "Label",
+      "saveLabelPlaceholder": "e.g. Home, Parents’ house, Office",
+      "labelRequired": "Enter a short label for this location.",
+      "savePrimary": "Make this my primary location",
+      "firstIsPrimary": "Your first saved location becomes your primary location.",
+      "saveSubmit": "Save",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "makePrimaryAria": "Make {label} the primary location",
+      "deleteAria": "Delete saved location {label}",
+      "deleteConfirm": "Delete saved location “{label}”?",
+      "deleteError": "Could not delete that saved location. Please try again.",
+      "primaryError": "Could not update the primary location. Please try again."
+    },
+    "gps": {
+      "ready": "Using your device’s current location for this session.",
+      "denied": "Location permission was denied. Allow location access in your browser, or pick a preset or search for a place instead.",
+      "timeout": "Getting your location took too long. Move somewhere with a clearer signal and try again, or pick a location below.",
+      "unavailable": "Your device could not provide a location right now. Pick a preset or search for a place instead."
+    },
+    "search": {
+      "title": "Search for a place",
+      "placeholder": "Town, city or locality — e.g. Patna",
+      "submit": "Search",
+      "searching": "Searching…",
+      "tooShort": "Type at least 2 characters to search.",
+      "error": "Place search is unavailable right now. Please try again shortly.",
+      "results": "Search results",
+      "empty": "No matching places found. Try a different spelling or a nearby town.",
+      "choose": "Use {place} as your location",
+      "note": "Place search uses OpenStreetMap’s free geocoding service via Open-Meteo. Results are always in English."
+    }
+  },
+  "weather": {
+    "mmUnit": "mm",
+    "mm": "{value} mm",
+    "temperature": "Temperature",
+    "conditionLabel": "Conditions",
+    "feelsLike": "Feels like {temp}°C",
+    "humidity": "{value}% humidity",
+    "riskLevel": "Risk: {level}",
+    "rainLast24": "Rain in last 24 h",
+    "rainNext24": "Rain in next 24 h",
+    "last24": "Last 24 h",
+    "next24": "Next 24 h",
+    "maxChance": "Max chance of rain",
+    "chanceUnit": "{value}%",
+    "updatedAt": "Updated {time}",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing…",
+    "retry": "Try again",
+    "noData": "Weather data is not available yet.",
+    "loadingOverview": "Loading weather and risk overview…",
+    "errorTitle": "We couldn’t load the weather overview",
+    "errorText": "The dashboard could not reach the weather service. Check your connection or try again in a moment.",
+    "source": {
+      "live": "Live · Open-Meteo",
+      "fallback": "Fallback estimate",
+      "prototypeBadge": "Prototype",
+      "sampleBadge": "Sample data",
+      "liveNote": "Weather numbers come from the live Open-Meteo forecast for this location. The risk indicator is still a simple prototype, not an official warning.",
+      "fallbackNote": "Open-Meteo could not be reached, so these are clearly labelled fallback estimates, not live observations. Try refreshing in a moment."
+    },
+    "condition": {
+      "clear": "Clear sky",
+      "mainly_clear": "Mainly clear",
+      "partly_cloudy": "Partly cloudy",
+      "overcast": "Overcast",
+      "fog": "Fog",
+      "drizzle": "Drizzle",
+      "light_rain": "Light rain",
+      "rain": "Moderate rain",
+      "heavy_rain": "Heavy rain",
+      "rain_showers": "Rain showers",
+      "thunderstorm": "Thunderstorm",
+      "snow": "Snow",
+      "unknown": "Unknown"
+    },
+    "chart": {
+      "empty": "No hourly forecast points are available right now.",
+      "probLegend": "Chance of rain (%)",
+      "rainLegend": "Rainfall (mm)",
+      "total": "Next 24 h total: {value}",
+      "noRainNote": "No rain is forecast in the next 24 hours in this snapshot.",
+      "liveNote": "Hourly rainfall (bars) and chance of rain (line) for the next 24 hours, from live Open-Meteo data.",
+      "fallbackNote": "Fallback estimate: Open-Meteo could not be reached, so these hourly values are clearly labelled placeholders, not live forecast data.",
+      "tooltipTime": "{day} · {time}",
+      "tooltipRain": "Rainfall",
+      "tooltipProb": "Chance of rain",
+      "tooltipTemp": "Temperature"
+    },
+    "liveData": {
+      "badge": "Live Data",
+      "loadingBadge": "Loading live data…",
+      "eyebrow": "Live now",
+      "title": "Live weather & rainfall",
+      "subtitle": "Real-time conditions for {area} from Open-Meteo.",
+      "defaultArea": "Bhagalpur, Bihar (Ganga riverside ward)",
+      "updatedAt": "Updated {time}",
+      "freshNote": "Freshly fetched from Open-Meteo",
+      "cachedNote": "From the 10-minute cache",
+      "reload": "Reload live data",
+      "reloading": "Reloading…",
+      "loading": "Loading live weather and rainfall…",
+      "errorText": "The live Open-Meteo feed could not be reached right now. The overview weather above is shown instead where available.",
+      "fallbackBadge": "Fallback estimate",
+      "partialBadge": "Partly live",
+      "fallbackNote": "Open-Meteo could not be reached, so these values are a clearly labelled fallback estimate — not live observations.",
+      "liveNote": "Temperature, rainfall, humidity and wind are live from Open-Meteo for this location.",
+      "temperature": "Temperature now",
+      "rainLast24": "Rain · last 24 h",
+      "rainNext24": "Rain · next 24 h",
+      "maxChance": "Max chance of rain",
+      "humidity": "Humidity",
+      "wind": "Wind speed",
+      "windUnit": "km/h",
+      "riverGaugeLabel": "River water level / gauge",
+      "riverGaugeValue": "Not connected",
+      "riverGaugeNote": "No public river-gauge API is wired yet, so no live water-level reading is shown. Always follow official district and irrigation-department warnings.",
+      "attribution": "Weather data by Open-Meteo (CC BY 4.0)",
+      "attributionAria": "Opens Open-Meteo in a new tab"
+    }
+  },
+  "risk": {
+    "badgePrototype": "Prototype indicator",
+    "score": "Score {score} of {max}",
+    "cardEyebrow": "How the score is built",
+    "cardTitle": "Prototype risk breakdown",
+    "points": "+{points}",
+    "factorActive": "Active",
+    "factor": {
+      "rain_last_24h": "Rain in last 24 h",
+      "rain_next_24h": "Forecast rain next 24 h",
+      "peak_hourly_rain": "Peak hourly rain next 24 h",
+      "thunderstorm": "Thunderstorm in current conditions"
+    },
+    "thresholdsText": "Point rules: 24 h rain ≥ 15.6 / 64.5 / 115.6 mm adds +1 / +2 / +3; peak next-hour rain ≥ 7.5 / 20 mm adds +1 / +2; a thunderstorm code adds +1.",
+    "disclaimer": "This prototype indicator only adds up simple rainfall thresholds. It is not an official flood warning — always follow local authorities and official advisories.",
+    "level": {
+      "low": "Low",
+      "moderate": "Moderate",
+      "elevated": "Elevated"
+    }
+  },
+  "ai": {
+    "eyebrow": "AI-assisted analysis",
+    "cardTitle": "What this means for you",
+    "cardSubtitle": "A plain-language summary, risk explanation and preparedness tips for your location.",
+    "summaryLabel": "Simple summary",
+    "riskLabel": "Why the risk level is what it is",
+    "tipsLabel": "Preparedness tips",
+    "disclaimer": "AI-assisted prototype: this analysis explains a simple rainfall-based indicator. It is not an official flood warning or emergency advice.",
+    "source": {
+      "ai": "AI generated",
+      "rule": "Rule-based",
+      "aiShort": "AI-generated analysis",
+      "ruleShort": "Rule-based analysis",
+      "aiNote": "Written by the configured AI model from the weather numbers above. It can still be wrong — check official sources before acting.",
+      "ruleNote": "No AI key is configured, so this analysis was written by transparent rules using the actual weather numbers above. Nothing here is invented."
+    }
+  },
+  "map": {
+    "eyebrow": "Interactive flood map",
+    "title": "Flood Map",
+    "breadcrumbLabel": "Breadcrumb",
+    "subtitle": "See your location, nearby shelters and community flood reports on one map. Sample shelters and reports are always labelled.",
+    "mapAria": "Interactive map centred on {location} with shelters and flood reports",
+    "loading": "Loading map layers…",
+    "loadingWeather": "Loading current conditions…",
+    "focusMissing": "The place you followed a link for could not be found on the map. It may have been removed.",
+    "clearFocus": "Clear selection",
+    "chip": {
+      "shelters": "{shown} of {total} shelters shown",
+      "reports": "{shown} of {total} reports shown"
+    },
+    "sidebar": {
+      "conditionsTitle": "Conditions here"
+    },
+    "layers": {
+      "title": "Map layers",
+      "you": "Your location",
+      "shelters": "Shelters",
+      "reports": "Flood reports",
+      "toggleAria": "Show {layer} on the map"
+    },
+    "legend": {
+      "title": "Legend",
+      "you": "Your selected location",
+      "shelterOpen": "Shelter marked operational (sample)",
+      "shelterClosed": "Shelter marked not operational",
+      "reportLow": "Report · low severity",
+      "reportModerate": "Report · moderate severity",
+      "reportHigh": "Report · high severity"
+    },
+    "recenter": "Recentre on my location",
+    "recenterHint": "Drag the map to explore, scroll or pinch to zoom.",
+    "disclaimer": "Shelters and flood reports shown here are seeded sample data for the Patna prototype, not verified live information.",
+    "hiddenRejected": "{count} rejected report(s) are hidden from the map.",
+    "errorTitle": "Could not load the map layers",
+    "errorText": "Shelters and flood reports could not be fetched from the server. Check your connection and try again.",
+    "retry": "Try again",
+    "weatherUnavailable": "Current weather and risk could not be loaded, so the map only shows places and reports.",
+    "openShelters": "Open shelter list",
+    "openDashboard": "Back to dashboard",
+    "popup": {
+      "youEyebrow": "Your location",
+      "youNote": "Risk is a prototype indicator based on simple rainfall thresholds, not an official warning.",
+      "shelterEyebrow": "Shelter",
+      "shelterOpen": "Operational",
+      "shelterClosed": "Not operational",
+      "capacity": "Capacity",
+      "available": "Spaces available",
+      "noCapacity": "Not listed",
+      "contact": "Contact",
+      "updated": "Last updated",
+      "sampleShelterNote": "Sample prototype entry — address, capacity and status are illustrative.",
+      "openShelterList": "View in shelter list",
+      "reportEyebrow": "Community flood report",
+      "reportCategory": "Type",
+      "reportArea": "Area",
+      "reportReported": "Reported",
+      "sampleReportNote": "Sample report for prototype display — not a verified live incident."
+    }
+  },
+  "floodRisk": {
+    "eyebrow": "Bihar district flood risk",
+    "title": "Flood risk map",
+    "breadcrumb": "Flood risk map",
+    "subtitle": "See weather-driven flood risk across major Bihar districts at a glance. Zones are coloured green, yellow, orange or red by a transparent rainfall rule — a planning prototype, not an official warning.",
+    "mapAria": "Interactive flood risk map of major Bihar districts with colour-coded risk zones",
+    "reload": "Reload risk data",
+    "reloading": "Reloading…",
+    "loading": "Loading district flood risk…",
+    "loadingShort": "Loading risk…",
+    "sourceTitle": "Risk data source",
+    "sourceSummary": "{live} of {total} districts use live Open-Meteo weather",
+    "sourcePartial": "{fallback} district(s) could not be refreshed from Open-Meteo and show a clearly labelled fallback estimate.",
+    "sourceAllFallback": "Open-Meteo could not be reached, so every district shows a clearly labelled fallback estimate — not live observations.",
+    "cacheNote": "Weather is cached for about 10 minutes; Reload checks again and picks up fresh numbers once the cache expires.",
+    "updatedAt": "Last updated {time}",
+    "legendTitle": "Risk levels",
+    "legendHint": "Derived from rainfall now and over the next 24 hours. Tap a zone or district for details.",
+    "legend": {
+      "low": "Low · green",
+      "moderate": "Moderate · yellow",
+      "high": "High · orange",
+      "critical": "Critical · red"
+    },
+    "levels": {
+      "low": "Low",
+      "moderate": "Moderate",
+      "high": "High",
+      "critical": "Critical"
+    },
+    "prototypeBadge": "Prototype",
+    "districtsTitle": "Districts ({count})",
+    "districtsHint": "Sorted by risk level. Select a district to focus its zone on the map.",
+    "disclaimerTitle": "Prototype, not an official warning",
+    "disclaimerBody": "Flood risk is derived from live Open-Meteo rainfall using simple, transparent thresholds. It does not model river levels, embankments, drainage or official alerts. Always follow district administration and IMD warnings.",
+    "attribution": "Weather data: Open-Meteo",
+    "attributionAria": "Open weather data from Open-Meteo in a new tab",
+    "openLocalMap": "Open local flood map",
+    "openDashboard": "Back to dashboard",
+    "errorTitle": "Could not load flood risk data",
+    "errorText": "The district risk layer could not be fetched from the server. Check your connection and try again.",
+    "partialError": "Fresh risk data could not be loaded, so the last successful result is still shown.",
+    "retry": "Try again",
+    "tabs": {
+      "label": "Flood map views",
+      "local": "Local map",
+      "risk": "Bihar risk map"
+    },
+    "list": {
+      "noData": "No district risk data is available yet."
+    },
+    "district": {
+      "fallback": "Fallback",
+      "openAria": "Focus {name} on the map — risk level {level}",
+      "rainLast": "Last 24 h: {value} mm",
+      "rainNext": "Next 24 h: {value} mm"
+    },
+    "popup": {
+      "eyebrow": "District flood risk",
+      "rainLast24": "Rain · last 24 h",
+      "rainNext24": "Rain · next 24 h",
+      "peakHourly": "Peak hourly · next 24 h",
+      "condition": "Conditions now",
+      "temperature": "Temperature",
+      "updated": "Last updated",
+      "fallbackChip": "Fallback estimate",
+      "liveNote": "Weather numbers come from the live Open-Meteo forecast for this district. The risk band is a simple prototype rule, not an official warning.",
+      "fallbackNote": "Open-Meteo could not be reached, so these are clearly labelled fallback estimates, not live observations.",
+      "disclaimer": "Rainfall thresholds only — river levels and official alerts are not included."
+    },
+    "gps": {
+      "button": "Locate me",
+      "buttonBusy": "Locating…",
+      "requesting": "Getting your device location…",
+      "located": "Location found — your position is pinned on the map.",
+      "denied": "Location permission was denied. You can still explore the map or allow location in your browser settings.",
+      "unavailable": "Your location is unavailable right now (GPS or browser support may be missing). Explore the map instead.",
+      "timeout": "Locating took too long. Move somewhere with a clearer signal and try again.",
+      "pinTitle": "Your approximate location",
+      "popupEyebrow": "Your device location",
+      "popupTitle": "You are near here",
+      "popupCoordsLabel": "Coordinates",
+      "accuracyLabel": "Accuracy",
+      "popupNote": "Shared only in this browser tab for the map pin; nothing is saved to your account. Accuracy depends on your device."
+    }
+  },
+  "shelters": {
+    "eyebrow": "Shelter locator",
+    "title": "Shelters",
+    "breadcrumbLabel": "Breadcrumb",
+    "subtitle": "Find relief shelters near your chosen location — preset, saved, GPS or searched — and see how far they are. Sample entries are clearly labelled.",
+    "openMap": "Open flood map",
+    "sampleBanner": "The shelters listed here are sample prototype entries for Patna, Bhagalpur, Delhi and Mumbai. Addresses, capacity and open status are illustrative, and phone numbers are omitted because none are verified.",
+    "focusMissing": "The shelter you followed a link for could not be found. It may have been removed.",
+    "clearFocus": "Clear selection",
+    "searchLabel": "Search shelters",
+    "searchPlaceholder": "Search by shelter name, address or city",
+    "searchClear": "Clear search",
+    "statusLabel": "Filter by status",
+    "status": {
+      "all": "All",
+      "operational": "Operational",
+      "non_operational": "Not operational"
+    },
+    "countShown": "Showing {shown} of {total} shelters",
+    "sortNote": "Operational shelters first, then nearest to {location}.",
+    "loading": "Loading shelters…",
+    "errorTitle": "Could not load shelters",
+    "errorText": "We couldn’t fetch the shelter list from the server right now. Check your connection and try again.",
+    "retry": "Try again",
+    "updatedAgo": "Updated {time}",
+    "badge": {
+      "sample": "Sample prototype",
+      "verified": "Verified entry",
+      "open": "Operational",
+      "closed": "Not operational"
+    },
+    "fields": {
+      "distance": "{distance} from {location}",
+      "capacity": "Capacity",
+      "available": "Spaces available"
+    },
+    "capacity": {
+      "notListed": "Capacity not listed for this shelter.",
+      "capacityUnknown": "Total capacity not listed, so the share of free space is unknown.",
+      "availabilityUnknown": "Current availability not listed.",
+      "full": "Marked full — no spaces available",
+      "of": "{available} of {capacity} spaces available"
+    },
+    "note": {
+      "sample": "Sample prototype entry — confirm details locally before travelling.",
+      "verified": "Details provided by an administrator. Confirm locally before travelling."
+    },
+    "actions": {
+      "viewOnMap": "View on map",
+      "viewOnMapAria": "View {name} on the flood map",
+      "directions": "Directions",
+      "directionsAria": "Open directions to {name} in Google Maps"
+    },
+    "empty": {
+      "title": "No shelters match your filters",
+      "text": "Try a different search term or change the status filter.",
+      "action": "Clear filters",
+      "noneTitle": "No shelters listed yet",
+      "noneText": "There are no shelters to show right now."
+    },
+    "disclaimer": "Shelter details are prototype data unless labelled verified. For real emergencies, follow directions from local authorities. Directions open Google Maps in a new tab.",
+    "radiusChip": "Within {radius} km of {location}",
+    "fallbackNotice": "No shelters are listed within {radius} km of {location}. Showing the nearest {shown} instead — they may be far away."
+  },
+  "reports": {
+    "sampleBadge": "Sample report",
+    "category": {
+      "waterlogging": "Waterlogging",
+      "rising_water": "Rising water",
+      "flooded_road": "Flooded road",
+      "other": "Other",
+      "blocked_route": "Blocked route"
+    },
+    "severity": {
+      "low": "Low",
+      "moderate": "Moderate",
+      "high": "High"
+    },
+    "status": {
+      "unverified": "Unverified",
+      "verified": "Verified",
+      "rejected": "Rejected"
+    }
+  },
+  "reportPage": {
+    "eyebrow": "Phase 3 · Community reporting",
+    "title": "Report flooding near you",
+    "subtitle": "Share what you are seeing on the ground. Every report is saved as Unverified and only becomes Verified after an administrator reviews it.",
+    "noticeTitle": "Reports stay Unverified until an administrator reviews them",
+    "noticeText": "Submitting a report does not trigger an official alert or emergency response. Your report is shown on the map and timeline as Unverified so others know it has not been checked yet. In an emergency, follow official instructions.",
+    "form": {
+      "title": "Your report",
+      "detailsLabel": "Report details",
+      "titleLabel": "Title",
+      "titlePlaceholder": "Example: Waterlogged underpass near the market",
+      "titleHint": "3–140 characters.",
+      "categoryLabel": "Category",
+      "categoryPlaceholder": "Choose a category",
+      "categoryHint": "Pick the closest match — use Blocked route if the road is not passable.",
+      "severityLabel": "Severity",
+      "severityHint": "How bad does it look right now?",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "What can you see? Water depth, landmarks, whether vehicles can pass…",
+      "descriptionHint": "5–2000 characters. Do not include personal details.",
+      "areaLabel": "Area name",
+      "areaPlaceholder": "Example: Kankarbagh, Patna",
+      "areaHint": "Neighbourhood, landmark or locality.",
+      "photoLabel": "Photo (optional)",
+      "photoHint": "JPG, PNG or WebP · up to 5 MB. Photos help reviewers but are not required.",
+      "photoChoose": "Add a photo",
+      "photoReplace": "Change photo",
+      "photoRemove": "Remove photo",
+      "photoPreviewAlt": "Selected report photo preview",
+      "photoUploading": "Uploading photo…",
+      "photoTooLarge": "That photo is larger than 5 MB. Choose a smaller image.",
+      "photoBadType": "Only JPG, PNG or WebP images are allowed.",
+      "photoReadError": "Could not read that image. Please choose another file.",
+      "locationLabel": "Pin the location",
+      "locationHint": "Click the map to move the pin, or use your device’s current location. A single click places the pin.",
+      "useMyLocation": "Use my current location",
+      "locating": "Getting your location…",
+      "locationSet": "Pin moved to your current location. Adjust the area name if needed.",
+      "locationDenied": "Location permission was denied. Click the map to place the pin instead.",
+      "locationTimeout": "Getting your location timed out. Click the map to place the pin instead.",
+      "locationUnavailable": "Your device could not provide a location right now. Click the map to place the pin instead.",
+      "pinCoords": "Selected pin: {coords}",
+      "mapAria": "Map for choosing the report location",
+      "resetLocation": "Reset pin to my active location",
+      "submit": "Submit report",
+      "submitting": "Submitting report…",
+      "requiredNote": "All fields except the photo are required.",
+      "errors": {
+        "title": "Enter a title of at least 3 characters.",
+        "titleLong": "Keep the title under 140 characters.",
+        "category": "Choose a category.",
+        "severity": "Choose a severity.",
+        "description": "Describe what you see in at least 5 characters.",
+        "descriptionLong": "Keep the description under 2000 characters.",
+        "area": "Enter an area name of at least 2 characters.",
+        "areaLong": "Keep the area name under 120 characters.",
+        "location": "Choose a location on the map first.",
+        "photoFailed": "The photo could not be uploaded. Please try another image or submit without a photo.",
+        "submit": "Could not submit your report. Check your connection and try again."
+      }
+    },
+    "successTitle": "Report submitted — status: Unverified",
+    "successText": "Thank you. “{title}” is now listed in My submitted reports and on the community timeline as Unverified until an administrator reviews it.",
+    "successTimeline": "Open timeline",
+    "successMap": "View flood map",
+    "myReports": {
+      "eyebrow": "Your submissions",
+      "title": "My submitted reports",
+      "subtitle": "Only you can see this list. Reports appear on the community map and timeline as Unverified until an administrator reviews them.",
+      "refresh": "Refresh",
+      "refreshing": "Refreshing…",
+      "loading": "Loading your reports…",
+      "errorTitle": "Could not load your reports",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "count": "{count} submitted",
+      "emptyTitle": "No reports submitted yet",
+      "emptyText": "Use the form to send your first report. It will appear here with its review status.",
+      "submittedLabel": "Submitted",
+      "statusNote": {
+        "unverified": "Waiting for administrator review.",
+        "verified": "Reviewed and accepted by an administrator.",
+        "rejected": "Not accepted — hidden from the public map and timeline."
+      },
+      "photoAlt": "Photo attached to report: {title}",
+      "viewPhoto": "Open photo in a new tab"
+    }
+  },
+  "routesPage": {
+    "eyebrow": "Phase 3 · Safe-route awareness",
+    "title": "Safe routes",
+    "subtitle": "Compare driving route alternatives from OSRM and see which ones pass near reported road hazards. This is awareness only — never a guarantee of safety.",
+    "disclaimerTitle": "Route information is not a safety guarantee",
+    "disclaimer": "Route information is for awareness only — JalSanket cannot guarantee any route is safe. Always follow official emergency instructions.",
+    "disclaimerNote": "Routes come from OSRM’s public demo routing service and are checked against JalSanket community hazard reports (waterlogging, flooded roads, blocked routes) within {radius} m. Most roads have no reports at all, and conditions change quickly.",
+    "planner": {
+      "eyebrow": "Plan a route",
+      "title": "Start and destination",
+      "hint": "Search any village, town or city in India, pick a quick location, drop a pin on the map, or use your current location.",
+      "sampleAreaNote": "Quick locations are shortcuts only. Hazard flags come from JalSanket community reports, so most roads will show none — that does not make them safe."
+    },
+    "start": "Start",
+    "destination": "Destination",
+    "mapPin": "Map pin",
+    "useMyLocation": "Use current location as start",
+    "locating": "Getting your location…",
+    "gpsDenied": "Location permission was denied. Search for a place, pick a quick location or click the map instead.",
+    "gpsTimeout": "Getting your location took too long. Search for a place, pick a quick location or click the map instead.",
+    "gpsUnavailable": "Your device could not provide a location right now. Search for a place, pick a quick location or click the map instead.",
+    "pickStart": "Pick start on map",
+    "pickDestination": "Pick destination on map",
+    "pickingStart": "Click anywhere on the map to set the start point.",
+    "pickingDestination": "Click anywhere on the map to set the destination point.",
+    "pickCancel": "Cancel map picking",
+    "swap": "Swap start and destination",
+    "find": "Find routes",
+    "finding": "Finding routes…",
+    "errors": {
+      "missingStart": "Choose a start point.",
+      "missingDestination": "Choose a destination point.",
+      "samePoint": "Start and destination must be different places.",
+      "findFailed": "Could not find routes right now. Check your connection and try again."
+    },
+    "mapAria": "Map showing start, destination, route alternatives and reported hazards",
+    "mapIdle": "Search or choose a start and destination, then press Find routes.",
+    "legend": {
+      "title": "Map legend",
+      "start": "Start",
+      "destination": "Destination",
+      "selected": "Selected route",
+      "flaggedRoute": "Selected route near a reported hazard",
+      "other": "Other alternatives",
+      "hazards": "Reported hazard (amber = low/moderate, coral = high)"
+    },
+    "markers": {
+      "start": "Route start",
+      "destination": "Route destination"
+    },
+    "markerPopupNote": "Point chosen for this route check. Use the map picking buttons to move it.",
+    "hazard": {
+      "eyebrow": "Reported hazard near this route",
+      "distanceToRoute": "Distance from route",
+      "statusNote": "This report has not been verified by an administrator. It may be incomplete or out of date.",
+      "openOnMap": "Open on the flood map"
+    },
+    "results": {
+      "eyebrow": "Route alternatives",
+      "title": "Routes from {start} to {destination}",
+      "empty": "No route alternatives were returned. Try different start or destination points.",
+      "recommended": "Recommended",
+      "alternative": "Route {n}",
+      "distance": "Distance",
+      "duration": "Duration",
+      "km": "{value} km",
+      "minutes": "{n} min",
+      "hoursMinutes": "{h} h {m} min",
+      "hazardsNone": "No reported hazards flagged",
+      "hazardsOne": "{count} reported hazard nearby",
+      "hazardsMany": "{count} reported hazards nearby",
+      "recommendedNote": "Recommended = fewest reported hazards flagged, then shortest duration.",
+      "hazardsTitle": "Reported hazards flagged on this route",
+      "noHazardsTitle": "No reported hazards flagged on this route",
+      "noHazardsText": "No active waterlogging, flooded-road or blocked-route reports sit within {radius} m of this route. That does not mean the road is safe — many roads have no reports.",
+      "hazardDistance": "{distance} from the route",
+      "resetTitle": "No routes to show yet",
+      "startHeading": "From {label}",
+      "destinationHeading": "To {label}"
+    },
+    "source": {
+      "live": "Live road routing · OSRM",
+      "fallback": "Fallback estimate · straight-line",
+      "liveNote": "Distances and durations come from OSRM’s public demo server and are estimates, not live traffic or road-closure data.",
+      "fallbackNote": "The routing service could not be reached, so distances and durations are straight-line estimates only. Treat them as rough guidance and check official sources.",
+      "technicalDetail": "Technical detail",
+      "calculatedAt": "Calculated {time}",
+      "hazardsConsidered": "Flags checked against {count} active road-hazard reports within {radius} m of each route."
+    },
+    "startSearchLabel": "Search for a start village, town or city",
+    "destinationSearchLabel": "Search for a destination village, town or city",
+    "startSearchPlaceholder": "Start — village, town or city",
+    "destinationSearchPlaceholder": "Destination — village, town or city",
+    "searchClear": "Clear text and keep the current location",
+    "quickLabel": "Quick locations",
+    "search": {
+      "suggestions": "Place suggestions",
+      "searching": "Searching places…",
+      "empty": "No matching places found in India. Check the spelling or pick a quick location.",
+      "error": "Place search is unavailable right now. Pick a quick location, click the map, or try again.",
+      "attribution": "Place search uses OpenStreetMap Nominatim. Data ©",
+      "attributionLink": "OpenStreetMap contributors"
+    }
+  },
+  "timelinePage": {
+    "eyebrow": "Phase 3 · Community timeline",
+    "title": "Incident timeline",
+    "subtitle": "Alerts, rainfall updates, community reports and prototype risk changes in one chronological feed — newest first.",
+    "noteTitle": "What you are looking at",
+    "note": "Sample events are illustrative prototype data, not official alerts. Community reports are shown as soon as they are submitted and stay Unverified until an administrator reviews them.",
+    "filtersLabel": "Filter by event type",
+    "types": {
+      "all": "All",
+      "alert": "Alerts",
+      "rainfall": "Rainfall",
+      "report": "Reports",
+      "risk_change": "Risk changes",
+      "admin_update": "Admin updates"
+    },
+    "sourceLabel": "Source",
+    "source": {
+      "sample_prototype": "Sample data",
+      "user_submitted": "Community report",
+      "system_generated": "System-generated"
+    },
+    "areaLabel": "Filter by area",
+    "areaPlaceholder": "Town, locality or area — e.g. Patna, Kankarbagh",
+    "areaClear": "Clear area filter",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing…",
+    "loading": "Loading timeline…",
+    "errorTitle": "Could not load the timeline",
+    "errorText": "Check your connection and try again.",
+    "retry": "Try again",
+    "count": "{count} events shown, newest first",
+    "feedAria": "Timeline events, newest first",
+    "emptyTitle": "No events match your filters",
+    "emptyText": "Try a different event type or clear the area filter.",
+    "clearFilters": "Clear filters",
+    "sampleNote": "Sample event for prototype display — not an official alert.",
+    "unverifiedNote": "Unverified community report — awaiting administrator review.",
+    "areaFallback": "Area not specified"
+  },
+  "alertsPage": {
+    "eyebrow": "Phase 4 · Simulated dispatch previews",
+    "title": "Alerts & dispatch previews",
+    "subtitle": "Browse sample flood alerts, filter by severity, and save simulated SMS or voice-call previews for yourself or your family circle.",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing...",
+    "noteTitle": "Simulated previews only — nothing is sent",
+    "note": "These alerts are sample prototype data, not official government broadcasts. Saving a dispatch creates a preview record on your account only: no SMS is transmitted and no call is placed.",
+    "filtersLabel": "Filter by severity",
+    "severities": {
+      "all": "All",
+      "low": "Low",
+      "moderate": "Moderate",
+      "high": "High"
+    },
+    "count": "{count} alerts",
+    "loading": "Loading alerts...",
+    "errorTitle": "Could not load alerts",
+    "errorText": "We couldn't reach the alerts service. Check your connection and try again.",
+    "retry": "Try again",
+    "emptyTitle": "No alerts to show",
+    "emptyText": "There are no sample alerts at this severity right now. Clear the filter to see every alert.",
+    "clearFilter": "Show all severities",
+    "alertAria": "Sample flood alert",
+    "types": {
+      "flood": "Flood",
+      "rainfall": "Heavy rainfall",
+      "waterlogging": "Waterlogging",
+      "road_blockage": "Road blockage",
+      "advisory": "Advisory"
+    },
+    "badges": {
+      "sample": "Sample data",
+      "simulated": "Simulated demo",
+      "notOfficial": "Not an official broadcast"
+    },
+    "dispatch": {
+      "toggleOpen": "Simulate dispatch preview",
+      "toggleClose": "Hide dispatch preview",
+      "title": "Simulated dispatch preview",
+      "channelLabel": "Preview channel",
+      "channels": {
+        "sms": "SMS preview",
+        "voice_call": "Voice-call script preview"
+      },
+      "includeSelf": "Include my phone",
+      "includeCircle": "Include family circle members with a phone ({count})",
+      "noOwnPhone": "No phone number on your account",
+      "noCirclePhones": "No circle members with a phone number yet",
+      "noRecipients": "To create a preview, add a phone number to your account or to at least one family circle member.",
+      "manageCircle": "Manage family circle",
+      "honestHint": "This only saves a preview on your account. No SMS is sent and no call is placed.",
+      "submit": "Save simulated preview",
+      "saving": "Saving preview...",
+      "error": "Could not save the simulated preview. Please try again.",
+      "savedAria": "Saved simulated dispatch preview",
+      "savedTitle": "Simulated preview saved",
+      "savedStatus": "Simulated · not sent",
+      "recipientsLabel": "Preview recipients",
+      "you": "you",
+      "previewLabel": "Preview text",
+      "savedAt": "Saved"
+    },
+    "history": {
+      "title": "Saved dispatch previews",
+      "subtitle": "Every simulated SMS or voice-call preview you have saved on this account. Nothing here was actually sent.",
+      "count": "{count} saved previews",
+      "loading": "Loading saved previews...",
+      "errorTitle": "Could not load saved previews",
+      "errorText": "We couldn't reach your saved previews. Check your connection and try again.",
+      "retry": "Try again",
+      "emptyTitle": "No saved previews yet",
+      "emptyText": "Open any alert above and choose “Simulate dispatch preview” to save your first preview.",
+      "forAlert": "For: {title}"
+    },
+    "footerBack": "Back to dashboard"
+  },
+  "circlePage": {
+    "eyebrow": "Phase 4 · Check in and look out for each other",
+    "title": "Family Safety Circle",
+    "subtitle": "Keep a private list of trusted people, update your own check-in, and see at a glance who is safe, who needs help, and who is evacuating.",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing...",
+    "noteTitle": "Private to your account — statuses are self-reported",
+    "note": "Members are people you add yourself; they do not get an invite or notification, and their status is recorded here by you or your household. Check-ins are not shared with emergency services — call 112 in a real emergency. You can optionally add a member's email address and send them a verification link: once verified, they receive High and Critical rainfall alert emails; adding an email is optional.",
+    "loading": "Loading your safety circle...",
+    "errorTitle": "Could not load your safety circle",
+    "errorText": "We couldn't reach the circle service. Check your connection and try again.",
+    "retry": "Try again",
+    "status": {
+      "safe": "Safe",
+      "need_help": "Need help",
+      "evacuating": "Evacuating",
+      "unknown": "Unknown"
+    },
+    "self": {
+      "title": "My check-in",
+      "subtitle": "Let your circle know how you are doing right now.",
+      "updatedAt": "Last updated {time}",
+      "neverCheckedIn": "You haven't checked in yet.",
+      "statusLabel": "Your status",
+      "noteLabel": "Short note (optional)",
+      "notePlaceholder": "e.g. At home with family, first floor, water on the road outside.",
+      "hint": "Your status is visible to you in this prototype. Updates are saved with a timestamp.",
+      "save": "Save check-in",
+      "saving": "Saving...",
+      "saved": "Check-in saved"
+    },
+    "members": {
+      "title": "Trusted members",
+      "count": "{count} of {max}",
+      "subtitle": "Add the people you want to keep track of. You can update their status, edit their details, or remove them at any time.",
+      "limitReached": "You have reached the limit of {max} members. Remove someone before adding a new member."
+    },
+    "add": {
+      "open": "Add member",
+      "close": "Close",
+      "title": "Add a trusted member",
+      "subtitle": "Only the name and relation are required. A phone number lets this member appear as a recipient in simulated alert previews.",
+      "submit": "Add member",
+      "saving": "Adding...",
+      "cancel": "Cancel"
+    },
+    "form": {
+      "name": "Name",
+      "namePlaceholder": "e.g. Meera Sharma",
+      "relation": "Relation",
+      "relationPlaceholder": "e.g. Mother, Neighbour",
+      "phone": "Phone number (optional)",
+      "phonePlaceholder": "e.g. 9876543210",
+      "phoneHint": "Stored for simulated preview recipient lists only; shown masked in the interface.",
+      "area": "Area or locality (optional)",
+      "areaPlaceholder": "e.g. Kankarbagh, Patna",
+      "contactNote": "Contact note (optional)",
+      "contactNotePlaceholder": "e.g. Call after 7 pm, lives on the ground floor",
+      "email": "Email (optional)",
+      "emailPlaceholder": "e.g. meera@example.com",
+      "emailHint": "Optional. Once this person verifies their email, they also receive High or Critical rainfall alert emails."
+    },
+    "member": {
+      "aria": "Circle member {name}",
+      "noPhone": "No phone number",
+      "lastUpdated": "Last updated",
+      "neverCheckedIn": "No check-in recorded yet",
+      "noteLabel": "Note",
+      "updateStatus": "Update check-in status",
+      "notePlaceholder": "Add a short note (optional)",
+      "saveStatus": "Save status",
+      "savingStatus": "Saving...",
+      "statusSaved": "Status saved",
+      "edit": "Edit details",
+      "editTitle": "Edit member details",
+      "saveDetails": "Save details",
+      "savingDetails": "Saving...",
+      "cancel": "Cancel",
+      "remove": "Remove",
+      "removing": "Removing...",
+      "removeConfirm": "Remove {name} from your circle? Their check-in history will be deleted.",
+      "removeConfirmYes": "Yes, remove",
+      "noEmail": "No email added",
+      "sendEmail": "Send verification email",
+      "resendEmail": "Resend verification email",
+      "sendingEmail": "Sending...",
+      "emailCooldown": "Resend in {seconds}s",
+      "emailSent": "Verification email sent to {email}. Ask them to open the link in their inbox.",
+      "emailSendError": "We couldn't send the verification email. Please try again.",
+      "emailNotConfigured": "Email delivery isn't configured on this server yet, so no verification email can be sent.",
+      "emailCooldownError": "Please wait {seconds}s before sending another verification email.",
+      "emailNetworkError": "We couldn't reach the server. Check your connection and try again.",
+      "emailAlreadyVerified": "This email address is already verified.",
+      "emailMissing": "Add an email address to this member first.",
+      "emailBadge": {
+        "verified": "Email verified",
+        "pending": "Verification sent",
+        "unverified": "Email not verified"
+      }
+    },
+    "empty": {
+      "title": "No members in your circle yet",
+      "text": "Add the people you want to keep track of — family members, neighbours, or friends nearby."
+    },
+    "errors": {
+      "generic": "Something went wrong while saving. Please try again.",
+      "name": {
+        "required": "Please enter the member's name.",
+        "short": "Name must be at least 2 characters long.",
+        "long": "Name must be 80 characters or fewer."
+      },
+      "relation": {
+        "required": "Please enter how this person is related to you.",
+        "short": "Relation must be at least 2 characters long.",
+        "long": "Relation must be 40 characters or fewer."
+      },
+      "phone": {
+        "invalid": "Enter a valid phone number with 7 to 15 digits."
+      },
+      "area": {
+        "long": "Area must be 120 characters or fewer."
+      },
+      "contactNote": {
+        "long": "Contact note must be 120 characters or fewer."
+      },
+      "email": {
+        "invalid": "Enter a valid email address, like name@example.com."
+      }
+    }
+  },
+  "helpPage": {
+    "eyebrow": "Phase 4 · Private request log",
+    "title": "Help Requests",
+    "subtitle": "Record what you need — rescue, evacuation, medical help, food or water — and track its status yourself while you also call the right helpline.",
+    "noteTitle": "Not connected to responders",
+    "note": "Requests saved here stay private to your account and are not dispatched to emergency services, NDRF, or any responder. In danger, call 112 or 108 now, or use the helplines in the Emergency Guide.",
+    "noteCall112": "Call 112 now",
+    "noteCall108": "Call 108 for an ambulance",
+    "noteHelplines": "See all helplines",
+    "form": {
+      "title": "New help request",
+      "subtitle": "Fill this in to keep a clear, timestamped record for yourself.",
+      "needType": "What do you need?",
+      "severity": "How urgent is it?",
+      "peopleCount": "Number of people",
+      "area": "Area or locality",
+      "areaPlaceholder": "e.g. Rajendra Nagar, Patna",
+      "locationNote": "Location details (optional)",
+      "locationNotePlaceholder": "e.g. Near the temple, second lane, ground floor",
+      "locationNoteHint": "Landmarks or directions that would help someone find you. Up to 300 characters.",
+      "details": "Describe the situation",
+      "detailsPlaceholder": "What is happening, who is affected, and what would help most?",
+      "detailsHint": "5 to 2000 characters. Do not include passwords or bank details.",
+      "submitNote": "Saving creates a private record in your account with the status “Open”. It is not sent anywhere.",
+      "submit": "Save help request",
+      "submitting": "Saving request...",
+      "createdTitle": "Request #{id} saved",
+      "createdText": "It is marked Open and listed under “Your requests”. Remember: no responder has been notified — call 112 or 108 if you are in danger.",
+      "createdDismiss": "Dismiss"
+    },
+    "needTypes": {
+      "rescue": "Rescue",
+      "evacuation": "Evacuation",
+      "medical": "Medical help",
+      "food": "Food",
+      "water": "Drinking water",
+      "other": "Other"
+    },
+    "severities": {
+      "low": "Low",
+      "moderate": "Moderate",
+      "high": "High"
+    },
+    "status": {
+      "open": "Open",
+      "resolved": "Resolved",
+      "cancelled": "Cancelled",
+      "updated": {
+        "open": "Request reopened.",
+        "resolved": "Marked as resolved by you.",
+        "cancelled": "Request cancelled by you."
+      }
+    },
+    "statusMeaning": {
+      "open": "Open — you saved this for your own tracking. No responder has been notified.",
+      "resolved": "Resolved — you marked this as handled. It stays in your history.",
+      "cancelled": "Cancelled — you closed this request without marking it resolved."
+    },
+    "card": {
+      "forPeople": "People affected: {count}",
+      "locationNote": "Location details",
+      "created": "Created",
+      "updated": "Updated"
+    },
+    "list": {
+      "title": "Your requests",
+      "subtitle": "Statuses are what you set here — they are not updated by responders.",
+      "refresh": "Refresh",
+      "refreshing": "Refreshing...",
+      "filtersLabel": "Filter by status",
+      "filters": {
+        "all": "All",
+        "open": "Open",
+        "resolved": "Resolved",
+        "cancelled": "Cancelled"
+      },
+      "count": "{count} requests",
+      "loading": "Loading your requests...",
+      "errorTitle": "Could not load your requests",
+      "errorText": "We couldn't reach the help-request service. Check your connection and try again.",
+      "retry": "Try again",
+      "staleError": "We couldn't refresh the list. Showing the last loaded requests.",
+      "emptyTitle": "No help requests yet",
+      "emptyText": "When you save a request using the form, it will appear here so you can track its status.",
+      "emptyFilteredTitle": "No requests with this status",
+      "emptyFilteredText": "Try a different status filter, or clear the filter to see all of your requests.",
+      "clearFilter": "Show all requests"
+    },
+    "actions": {
+      "saving": "Saving...",
+      "resolve": "Mark resolved",
+      "cancel": "Cancel request",
+      "reopen": "Reopen"
+    },
+    "errors": {
+      "generic": "Something went wrong while saving the request. Please try again.",
+      "needType": {
+        "required": "Choose what kind of help you need."
+      },
+      "severity": {
+        "required": "Choose how urgent it is."
+      },
+      "peopleCount": {
+        "whole": "Enter a whole number of people.",
+        "min": "At least 1 person is required.",
+        "max": "Enter 500 people or fewer."
+      },
+      "area": {
+        "required": "Enter the area or locality.",
+        "short": "Area must be at least 2 characters long.",
+        "long": "Area must be 120 characters or fewer."
+      },
+      "locationNote": {
+        "long": "Location details must be 300 characters or fewer."
+      },
+      "details": {
+        "required": "Describe the situation.",
+        "short": "Details must be at least 5 characters long.",
+        "long": "Details must be 2000 characters or fewer."
+      }
+    },
+    "footerHelplines": "Emergency helplines"
+  },
+  "guidePage": {
+    "eyebrow": "Phase 4 · Preparedness & helplines",
+    "title": "Emergency Guide",
+    "subtitle": "Clear steps to take before, during and after a flood, checklists that save on this device, and published Indian emergency helplines.",
+    "anchorsLabel": "Guide sections",
+    "sections": {
+      "helplines": "Helplines",
+      "before": "Before a flood",
+      "during": "During a flood",
+      "after": "After a flood",
+      "checklists": "Checklists"
+    },
+    "helplines": {
+      "title": "Emergency helplines (India)",
+      "subtitle": "Published national helpline numbers. Tap to call from a phone — mobile networks may be busy during a flood.",
+      "noteTitle": "Verify before relying on them",
+      "note": "These are widely published Government of India helpline numbers, listed here for convenience. Helplines and local numbers can change — confirm with local authorities and save the numbers that apply to your area. If you are unsure, call 112.",
+      "footnote": "JalSanket cannot place calls or route them to a responder, and these numbers are not monitored by or affiliated with JalSanket. Standard call charges may apply.",
+      "callButton": "Call {number}",
+      "callAria": "Call {name} at {number}",
+      "items": {
+        "emergency112": {
+          "badge": "All emergencies",
+          "name": "National Emergency Helpline",
+          "description": "Single emergency number for police, fire and ambulance support across India."
+        },
+        "ambulance108": {
+          "badge": "Ambulance",
+          "name": "Emergency Response & Ambulance",
+          "description": "Free emergency ambulance and medical response service in many states."
+        },
+        "police100": {
+          "badge": "Police",
+          "name": "Police Helpline",
+          "description": "Police assistance for law-and-order or rescue coordination needs."
+        },
+        "fire101": {
+          "badge": "Fire",
+          "name": "Fire and Rescue Services",
+          "description": "Fire brigade and rescue response for fires and related hazards."
+        },
+        "disaster1078": {
+          "badge": "Disaster",
+          "name": "Disaster Management Helpline",
+          "description": "National disaster-management helpline (NDMA) for flood and disaster assistance."
+        },
+        "child1098": {
+          "badge": "Children",
+          "name": "Childline",
+          "description": "24×7 emergency helpline for children in need of care and protection."
+        },
+        "women181": {
+          "badge": "Women",
+          "name": "Women Helpline",
+          "description": "Support for women facing violence or in distress, including during disasters."
+        }
+      }
+    },
+    "before": {
+      "title": "Before a flood",
+      "subtitle": "Do these during the dry days before the monsoon or whenever a flood warning is issued.",
+      "steps": {
+        "1": "Know your risk: find out whether your lane floods, and identify the nearest safe shelter and two routes to reach it.",
+        "2": "Pack a go-bag with drinking water, dry food, medicines, important documents in a waterproof bag, a torch, a power bank and some cash.",
+        "3": "Agree on a family plan: where to meet, who to call, and how to check in on children and older family members.",
+        "4": "Save emergency numbers on every phone at home and keep the Family Safety Circle up to date.",
+        "5": "Move documents, jewellery and electrical appliances to higher shelves or upper floors.",
+        "6": "Keep drains and storm-water channels around your home clear of leaves and solid waste.",
+        "7": "Follow official local warnings and keep your phone charged, with a spare battery or power bank ready."
+      }
+    },
+    "during": {
+      "title": "During a flood",
+      "subtitle": "Your safety comes first. Move to higher ground early and never travel through moving water.",
+      "emergencyNote": "If life is in immediate danger, stop reading and call 112. Voice and data networks may fail — try SMS or moving to higher ground.",
+      "steps": {
+        "1": "Move to higher ground or an upper floor as soon as water starts rising. Do not wait to see how high it gets.",
+        "2": "Never walk, swim or drive through flood water. Even shallow moving water can knock you off your feet, and water may hide open drains.",
+        "3": "Switch off electricity at the mains if it is safe to reach, and stay away from electrical wires, poles and wet switches.",
+        "4": "If trapped in a building, move to the highest accessible floor and call 112. Signal for help with a torch or a bright cloth.",
+        "5": "If caught in moving water outdoors, try to grab a fixed, stable object and shout for help. Do not try to swim across.",
+        "6": "Boil drinking water if you are unsure of its safety. Do not eat food that has touched flood water.",
+        "7": "Keep your phone on power-saving mode, avoid non-essential calls, and send your location and status to family when you can."
+      }
+    },
+    "after": {
+      "title": "After a flood",
+      "subtitle": "Return only when authorities say it is safe. Many dangers remain after the water goes down.",
+      "healthNote": "Flood water can carry sewage and disease. Wash hands often, keep drinking water safe, and seek care early if you feel unwell.",
+      "steps": {
+        "1": "Return home only after local authorities declare the area safe, and avoid routes where flood water is still standing.",
+        "2": "Check your home for structural damage, gas leaks and exposed wiring before switching on electricity or gas.",
+        "3": "Wear boots and gloves while cleaning up, and wash your hands with soap after handling flood debris or mud.",
+        "4": "Throw away food, medicines and bottled water that came into contact with flood water. Boil or treat drinking water until supplies are declared safe.",
+        "5": "Take photos of damage for insurance and relief claims, and report blocked drains or fallen wires to local authorities.",
+        "6": "Watch for health warnings from local authorities and seek medical help for fever, stomach illness or wounds that do not heal."
+      }
+    },
+    "checklists": {
+      "title": "Preparedness checklists",
+      "subtitle": "Tick items off as you pack or plan. Ticks are saved on this device only.",
+      "deviceNote": "These ticks are stored in this browser on this device only — they are not synced to your account or any server.",
+      "totalProgress": "{count} items ticked in total",
+      "progress": "{done} of {total}",
+      "progressAria": "{name} progress",
+      "remaining": "{count} remaining",
+      "allDone": "All done — nicely prepared!",
+      "reset": "Reset",
+      "kit": {
+        "title": "Go-bag essentials",
+        "subtitle": "Keep these in one waterproof bag that is easy to grab.",
+        "items": {
+          "water": "Drinking water (at least 3 litres per person for 3 days)",
+          "food": "Dry, ready-to-eat food for at least 3 days",
+          "documents": "ID, land and insurance papers in a waterproof pouch",
+          "medicines": "Regular medicines with a 7-day supply and prescriptions",
+          "torch": "Torch with spare batteries",
+          "powerBank": "Charged power bank and phone charging cable",
+          "firstAid": "Basic first-aid kit with bandages and antiseptic",
+          "whistle": "Whistle to signal for help",
+          "clothes": "A change of clothes and a blanket or towel",
+          "sanitation": "Soap, hand sanitiser, sanitary pads and a small towel",
+          "cash": "Some cash in small notes",
+          "contacts": "Printed emergency contact numbers"
+        }
+      },
+      "evacuation": {
+        "title": "Evacuation checklist",
+        "subtitle": "Work through this before you leave, as time allows.",
+        "items": {
+          "alerts": "Check official alerts and instructions from local authorities",
+          "familyPlan": "Agree where to meet and who is taking whom",
+          "routes": "Choose a route to higher ground and note a backup",
+          "shelter": "Confirm the nearest open relief shelter before leaving",
+          "documents": "Carry ID, land and insurance papers in a waterproof bag",
+          "medicines": "Pack regular medicines, prescriptions and first aid",
+          "utilities": "Switch off electricity, gas and water at the mains if safe",
+          "valuables": "Move valuables and furniture above the likely flood level",
+          "pets": "Take pets with you, with food and a leash or carrier",
+          "neighbours": "Check on elderly or disabled neighbours before you go",
+          "charged": "Wear durable shoes and carry a charged phone and power bank",
+          "leaveEarly": "Leave early by daylight — do not wait for water to reach your door"
+        }
+      }
+    },
+    "disclaimer": {
+      "title": "General preparedness information — not a substitute for official instructions",
+      "text": "This guide offers general flood-safety steps for the JalSanket prototype. It is not medical, legal or official emergency advice, and conditions vary by place. Always follow instructions from local authorities and emergency responders. In an emergency, call 112."
+    }
+  },
+  "alertsEngine": {
+    "eyebrow": "Feature 2 · Live rainfall alerts",
+    "title": "Active rainfall alerts",
+    "subtitle": "Live Open-Meteo rainfall for your selected area. Automatic alerts start at High (35 mm or more in 24 hours).",
+    "areaLabel": "Checked area",
+    "refresh": "Re-check now",
+    "refreshing": "Re-checking...",
+    "loading": "Checking live rainfall for {area}...",
+    "noLocation": "Choose a location above to check live rainfall alerts for your area.",
+    "disclaimer": "Prototype indicator only — based on live Open-Meteo rainfall for your area, not an official government flood warning. In a real emergency call 112.",
+    "currentTitle": "Current rainfall check",
+    "levelLabels": {
+      "low": "Low",
+      "moderate": "Moderate",
+      "high": "High",
+      "critical": "Critical"
+    },
+    "levelHints": {
+      "low": "Below 15 mm in 24 hours. No automatic alert.",
+      "moderate": "15 to 35 mm in 24 hours. Stay aware — no automatic alert.",
+      "high": "35 to 60 mm in 24 hours. High rainfall alert.",
+      "critical": "More than 60 mm in 24 hours. Critical rainfall alert."
+    },
+    "rainfall": "Evaluated 24 h rainfall",
+    "unitMm": "mm",
+    "observed": "Observed last 24 h",
+    "forecast": "Forecast next 24 h",
+    "basisLabels": {
+      "last_24h": "observed rainfall (last 24 h)",
+      "next_24h": "forecast rainfall (next 24 h)"
+    },
+    "basisLine": "Evaluated value uses {basis}.",
+    "checkedAt": "Checked {time}",
+    "liveBadge": "Live Open-Meteo",
+    "fallbackBadge": "Fallback estimate",
+    "fallbackTitle": "Live weather is unavailable right now",
+    "fallbackText": "Showing a fallback estimate for {area}. Fallback estimates never create, update or resolve an alert, and no alert email is sent.",
+    "fallbackReason": "Reason: {reason}",
+    "errorTitle": "Could not check rainfall alerts",
+    "errorText": "We couldn't reach the alert engine. Check your connection and try again.",
+    "partialError": "The live re-check did not finish, so these alerts may be out of date.",
+    "retry": "Try again",
+    "activeTitle": "Active alerts for {area}",
+    "activeCount": "{count} active",
+    "activeExpiry": "Stays active until {time} unless conditions ease or it is refreshed.",
+    "activeUpdated": "Last updated {time}",
+    "triggeredAt": "Triggered {time}",
+    "notifiedAt": "Alert email sent {time}",
+    "emailStatus": "Last email status: {status}",
+    "emailStatusLabels": {
+      "sent": "sent",
+      "partial": "partially sent",
+      "failed": "failed",
+      "unconfigured": "email not configured",
+      "none": "not sent yet"
+    },
+    "emailSentSummary": "Alert emails go to your account and every verified Family Circle email address, at most once per hour per area.",
+    "clearTitle": "No active rainfall alert for {area}",
+    "clearText": "Rainfall is currently {level} ({mm} mm in 24 hours). Automatic alerts start at High (35 mm or more).",
+    "tipsTitle": "Safety tips",
+    "tips": {
+      "high": {
+        "tip1": "Keep important documents, medicines and valuables in waterproof bags or on a higher shelf.",
+        "tip2": "Avoid walking or driving through flooded roads, underpasses and low-lying areas.",
+        "tip3": "Check on children, older people and neighbours who may need help.",
+        "tip4": "Charge your phone and keep a torch, drinking water and dry food ready."
+      },
+      "critical": {
+        "tip1": "Move to higher ground and follow instructions from local authorities and disaster response teams.",
+        "tip2": "Do not step into moving water; even shallow floodwater can hide open drains and live wires.",
+        "tip3": "Keep your phone charged, share your location with family and keep emergency numbers handy.",
+        "tip4": "If water enters your home, switch off electricity only if it is safe to reach the main switch."
+      }
+    },
+    "test": {
+      "button": "Test Alert",
+      "sending": "Sending Test Alert...",
+      "cooldown": "Test Alert available in {seconds}s",
+      "title": "Check the alert flow",
+      "text": "Sends a clearly labelled simulated alert (High, 42 mm) to your account and verified Family Circle emails. It never creates a real alert.",
+      "resultTitles": {
+        "sent": "Test Alert sent",
+        "partial": "Test Alert partially delivered",
+        "failed": "Test Alert created, but the email failed",
+        "unconfigured": "Test Alert created, but email is not configured"
+      },
+      "simulatedLine": "Simulated High alert · 42 mm · {area} · not a real alert",
+      "simulatedNotice": "This was a simulated test. No real rainfall alert was created or changed.",
+      "recipientsLabel": "Recipients",
+      "recipientLine": "{role}: {name} ({email})",
+      "role": {
+        "self": "You",
+        "circle": "Family Circle"
+      },
+      "status": {
+        "sent": "Email delivered to {sent} of {total} recipients via {provider}.",
+        "partial": "Email delivered to {sent} of {total} recipients via {provider}; {failed} failed.",
+        "failed": "Email could not be delivered ({failed} of {total} failed via {provider}).",
+        "unconfigured": "Email delivery is not configured on this server, so no Test Alert email was sent."
+      },
+      "providerUnknown": "no provider",
+      "cooldownError": "Please wait {seconds}s before sending another Test Alert.",
+      "networkError": "We couldn't reach the server to send the Test Alert. Check your connection and try again.",
+      "genericError": "The Test Alert could not be sent. Please try again."
+    }
+  },
+  "verifyCircleEmail": {
+    "eyebrow": "Family Circle email verification",
+    "verifyingTitle": "Verifying this email...",
+    "verifyingBody": "Please wait a moment while we confirm this verification link.",
+    "successTitle": "Email verified for Family Circle alerts",
+    "successBody": "Thank you, {name}. This email address will now receive High and Critical rainfall alert emails from JalSanket for the circle owner's selected area. You can close this page.",
+    "alreadyTitle": "This email is already verified",
+    "alreadyBody": "Thanks, {name} — this Family Circle email address was already verified. No further action is needed.",
+    "goToFamily": "Go to Family Circle",
+    "goToLogin": "Go to login",
+    "errorTitle": "We couldn't verify this email",
+    "missingToken": "This verification link is missing its token. Open the link from the email again.",
+    "invalidToken": "This verification link is invalid or has been replaced by a newer one. Ask the circle owner to send a new verification email.",
+    "expiredToken": "This verification link has expired. Ask the circle owner to send a new verification email.",
+    "networkError": "We couldn't reach the server to verify this email. Check your connection and try again.",
+    "genericError": "We couldn't verify this email right now. Please try again in a moment.",
+    "errorBody": "Verification links are single-use and expire after 24 hours. Until an email is verified, no alert emails are sent to it."
+  },
+  "emergency": {
+    "eyebrow": "Feature 3 · Emergency SOS & safe shelters",
+    "breadcrumbLabel": "Emergency SOS and safe shelters",
+    "title": "Emergency SOS & Safe Shelters",
+    "subtitle": "Trigger an Emergency SOS or mark yourself safe, and find reference relief camps, safe shelters and published helpline numbers for Bihar. Check-ins are saved to your account and emailed to you and your verified Family Circle contacts - never to police, ambulance or NDRF responders.",
+    "quickDial": {
+      "title": "Call for help now",
+      "subtitle": "Tap a number to open your phone dialer. On a computer, dial from your phone.",
+      "callAria": "Call {name} at {number}",
+      "callLabel": "Call",
+      "items": {
+        "emergency": "Emergency",
+        "ambulance": "Ambulance",
+        "disaster": "Disaster",
+        "police": "Police",
+        "fire": "Fire"
+      },
+      "note": "Published national and Bihar helpline numbers, shown for convenience. In immediate danger, call 112."
+    },
+    "entry": {
+      "eyebrow": "Feature 3 · Emergency & safety",
+      "title": "Emergency SOS & Safe Shelters",
+      "text": "Send an Emergency SOS or an I'm Safe check-in by email, and find Bihar relief camps, safe shelters and published helplines.",
+      "button": "Open emergency panel",
+      "familyTitle": "Emergency SOS & I'm Safe check-ins",
+      "familyText": "Need help or safe? Send a check-in from the emergency panel - it updates your status here and emails you and verified circle contacts.",
+      "familyButton": "Open emergency panel"
+    },
+    "sos": {
+      "eyebrow": "SOS & check-in",
+      "title": "Emergency SOS & \"I'm Safe\" check-in",
+      "subtitle": "Send a clearly labelled SOS, or let your people know you are safe. Every check-in is saved to your account and emailed to you and your verified Family Circle contacts.",
+      "noteTitle": "What this does - and does not do",
+      "note": "JalSanket saves your check-in and emails your account and verified Family Circle contacts through the configured email provider. It does not call or dispatch police, NDRF, ambulances or any emergency responder. If life is in danger, call 112 now.",
+      "statusLabel": "Your current safety status",
+      "statusUnknown": "Not checked in yet",
+      "statusUpdated": "Last updated {time} ({relative})",
+      "statusLink": "Open Family Circle",
+      "statusNote": "This is the same self-reported status shown on your Family Circle page.",
+      "emailUnconfigured": "Email delivery is not configured on this server, so check-ins are saved but no email is sent. Call your family directly and call 112 in an emergency.",
+      "loading": "Loading your SOS status…",
+      "loadErrorTitle": "Could not load your SOS status",
+      "loadErrorText": "We couldn't load your check-in status from the server. You can still try to send an SOS below, or call 112 in an emergency.",
+      "retry": "Try again",
+      "gps": {
+        "title": "Location for this check-in",
+        "capture": "Use my location",
+        "refresh": "Update my location",
+        "clear": "Remove location",
+        "requesting": "Getting your location…",
+        "captured": "Location captured: {coords} (±{accuracy} m)",
+        "capturedNoAccuracy": "Location captured: {coords}",
+        "ready": "No GPS location captured. You can still send an SOS or I'm Safe check-in - it is saved and emailed without coordinates.",
+        "capturedHint": "This GPS position will be attached to your next check-in and included in the email.",
+        "privacy": "Location is read only when you tap the button above and is only attached when you send a check-in.",
+        "denied": "Location permission was denied. You can still send without GPS, or allow location access in your browser.",
+        "unavailable": "Your device could not provide a location right now. You can still send without GPS.",
+        "timeout": "Getting your location took too long. Try again, or send without GPS."
+      },
+      "message": {
+        "label": "Optional message",
+        "placeholder": "e.g. Trapped on the first floor, water is rising. Or: Reached the school shelter with family.",
+        "counter": "{count}/{max} characters",
+        "hint": "Included only in your saved check-in and email. Do not include passwords or bank details."
+      },
+      "sosButton": "Send Emergency SOS",
+      "sosButtonSending": "Sending Emergency SOS…",
+      "safeButton": "I'm Safe",
+      "safeButtonSending": "Sending I'm Safe…",
+      "safeButtonCooldown": "I'm Safe (available in {seconds}s)",
+      "safeHint": "Use this after an SOS, or any time you want your circle to know you are safe.",
+      "sosCooldown": "An SOS was sent recently. You can send another in {seconds}s. If you are in danger now, call 112.",
+      "safeCooldown": "I'm Safe was sent recently. You can check in again in {seconds}s.",
+      "callNow": "Call 112 now",
+      "callNowHint": "Opens your phone dialer.",
+      "errors": {
+        "generic": "Could not send your check-in. Check your connection and try again. If you are in danger, call 112 now.",
+        "sosCooldown": "An SOS was just sent. Please wait {seconds}s before sending another. If you are in danger now, call 112.",
+        "safeCooldown": "I'm Safe was just sent. Please wait {seconds}s before checking in again."
+      },
+      "roles": {
+        "self": "You",
+        "circle": "Family Circle"
+      },
+      "delivery": {
+        "title": "Delivery feedback",
+        "empty": "No SOS or I'm Safe check-in has been recorded from this page yet.",
+        "savedAt": "Saved {time} ({relative})",
+        "saved": "Saved to your account",
+        "eventSos": "Emergency SOS",
+        "eventSafe": "I'm Safe check-in",
+        "locationCaptured": "GPS location attached: {coords}",
+        "locationUnavailable": "No GPS location was available for this check-in.",
+        "messageLabel": "Message",
+        "noMessage": "No message was added.",
+        "statuses": {
+          "sent": "Emailed to {sent} of {total} recipients",
+          "partial": "Emailed to {sent} of {total} recipients - {failed} failed",
+          "failed": "Email not delivered - 0 of {total} recipients reached",
+          "unconfigured": "No email sent - email delivery is not configured on this server"
+        },
+        "hints": {
+          "sent": "Every recipient listed above was emailed.",
+          "partial": "Some emails could not be delivered. Call the people who did not receive it, and call 112 in an emergency.",
+          "failed": "No email could be delivered, but your check-in is saved. Call your family directly, and call 112 in an emergency.",
+          "unconfigured": "No email provider is configured on this server, so nothing was emailed. Your check-in is saved - call your family directly, and call 112 in an emergency."
+        },
+        "recipients": "Recipients",
+        "failedTag": "Not delivered",
+        "noRecipients": "No recipients were available.",
+        "selfOnly": "No verified Family Circle email contacts yet - only your own account email was included.",
+        "familyLink": "Add or verify circle emails"
+      },
+      "modal": {
+        "title": "Send an Emergency SOS?",
+        "closeAria": "Close SOS confirmation",
+        "description": "This saves an Emergency SOS to your account and emails a copy to the recipients below. It does not contact police, NDRF, ambulances or any emergency responder.",
+        "callNow": "In immediate danger? Call 112 now",
+        "summaryType": "Check-in type",
+        "summaryMessage": "Message",
+        "summaryLocation": "Location",
+        "summaryRecipients": "Email recipients",
+        "confirm": "Yes, send SOS",
+        "confirming": "Sending SOS…",
+        "cancel": "Cancel",
+        "locationNone": "No GPS location - the SOS is still saved and emailed without coordinates.",
+        "locationCaptured": "GPS position attached: {coords}",
+        "messageNone": "No message added.",
+        "noRecipients": "No email recipients are available - the SOS is still saved to your account.",
+        "emailNote": "Emailed only to your account and verified Family Circle contacts.",
+        "emailUnconfigured": "Email delivery is not configured on this server, so no email will be sent. Your SOS is still saved.",
+        "cooldown": "An SOS was sent recently. You can send another in {seconds}s - if you are in danger now, call 112.",
+        "errorGeneric": "Could not send your SOS. Check your connection and try again, or call 112 now."
+      },
+      "history": {
+        "title": "Recent check-ins",
+        "subtitle": "Your last 5 SOS and I'm Safe check-ins, newest first.",
+        "empty": "No check-ins yet. Your SOS and I'm Safe check-ins will appear here."
+      }
+    },
+    "camps": {
+      "eyebrow": "Safe shelter finder",
+      "title": "Bihar relief camps & safe shelters",
+      "subtitle": "Reference public buildings and open grounds in major and flood-prone Bihar districts. Filter by district and see distance from your selected location.",
+      "noteTitle": "Not an official camp list",
+      "note": "This is a prototype reference directory, not an official or live government camp list. Capacity and operational status are shown only when published or verified - otherwise they say so. Always confirm with the district administration or call 1070 before travelling.",
+      "districtLabel": "Filter by district",
+      "allDistricts": "All districts ({count})",
+      "districtOption": "{name} ({count})",
+      "count": "Showing {shown} of {total} reference locations",
+      "sortNearest": "Nearest first from {location}",
+      "loading": "Loading relief camps and helplines…",
+      "errorTitle": "Could not load the relief directory",
+      "errorText": "We couldn't fetch the relief camps and helplines from the server right now. Check your connection and try again.",
+      "retry": "Try again",
+      "emptyTitle": "No reference locations in this district",
+      "emptyText": "Try another district or show all districts.",
+      "clearDistrict": "Show all districts",
+      "badge": "Reference directory",
+      "kinds": {
+        "relief_camp": "Relief camp",
+        "safe_shelter": "Safe shelter"
+      },
+      "fields": {
+        "capacity": "Capacity",
+        "status": "Status"
+      },
+      "capacity": {
+        "notPublished": "Not published",
+        "published": "{capacity} people (published)"
+      },
+      "operational": {
+        "not_verified": "Not verified - confirm locally",
+        "reported_open": "Reported open - confirm locally",
+        "reported_closed": "Reported closed - confirm locally"
+      },
+      "distance": "{distance} from {location}",
+      "openMap": "View on Google Maps",
+      "openMapAria": "View {name} on Google Maps (opens in a new tab)",
+      "useGps": "Use my GPS location",
+      "gpsRequesting": "Getting your location…",
+      "usingLocation": "Distances from {location}"
+    },
+    "helplines": {
+      "eyebrow": "Emergency helplines",
+      "title": "Published helpline numbers",
+      "subtitle": "National and Bihar helpline numbers published by official government sources. Tap a call button on a phone to dial.",
+      "noteTitle": "Verify before relying on a number",
+      "note": "Published Government of India and Government of Bihar helpline numbers are shown for convenience only. Numbers and availability can change - if unsure, call 112. Tap-to-call works only on a phone.",
+      "sdrfNote": "No single verified statewide public Bihar SDRF helpline could be confirmed from official sources. Call 1070 or 112 and ask for SDRF assistance instead.",
+      "verifiedBadge": "Published number",
+      "unverifiedBadge": "No verified number",
+      "unverifiedText": "No verified statewide public number is listed here. Call 1070 or 112 and ask for assistance.",
+      "sourceLabel": "Source: {source}",
+      "sourceLink": "Official source",
+      "sourceAria": "Open official source for {name} in a new tab",
+      "callButton": "Call {number}",
+      "callAria": "Call {name} at {number}",
+      "categories": {
+        "emergency": "All emergencies",
+        "police": "Police",
+        "ambulance": "Ambulance",
+        "fire": "Fire",
+        "disaster": "Disaster",
+        "state_control_room": "State control room",
+        "ndrf": "NDRF",
+        "sdrf": "SDRF"
+      },
+      "items": {
+        "emergency_112": {
+          "name": "National Emergency Helpline (ERSS)",
+          "description": "Single emergency number for police, fire, ambulance and disaster response anywhere in India."
+        },
+        "police_100": {
+          "name": "Bihar Police Helpline",
+          "description": "Police control room helpline. Bihar Police also routes emergency police calls through 112."
+        },
+        "ambulance_108": {
+          "name": "Ambulance / Medical Emergency",
+          "description": "Emergency ambulance and medical response helpline. Bihar Police's published helpline list also shows 102 for ambulance services."
+        },
+        "fire_101": {
+          "name": "Fire Brigade",
+          "description": "Fire and rescue emergency helpline."
+        },
+        "disaster_1070": {
+          "name": "Bihar Disaster Helpline",
+          "description": "State relief and natural-calamity helpline for flood and disaster assistance in Bihar."
+        },
+        "seoc_2294204": {
+          "name": "Bihar State Emergency Operations Centre (SEOC)",
+          "description": "State Emergency Operations Centre line at the Bihar Disaster Management Authority, Patna."
+        },
+        "seoc_2294205": {
+          "name": "Bihar State Emergency Operations Centre (SEOC) - line 2",
+          "description": "Second published State Emergency Operations Centre line for flood and disaster assistance."
+        },
+        "bsdma_2217305": {
+          "name": "Bihar State Disaster Management Authority Control Room",
+          "description": "State control room number listed by the National Disaster Management Authority for Bihar."
+        },
+        "ndrf_helpline": {
+          "name": "NDRF Helpline",
+          "description": "National Disaster Response Force public helpline for flood and disaster rescue support."
+        },
+        "ndrf_control_room_1": {
+          "name": "NDRF Control Room - line 1",
+          "description": "NDRF headquarters control room, New Delhi."
+        },
+        "ndrf_control_room_2": {
+          "name": "NDRF Control Room - line 2",
+          "description": "NDRF headquarters control room, second published line."
+        },
+        "sdrf_reference": {
+          "name": "Bihar SDRF (State Disaster Response Force)",
+          "description": "No single verified statewide public SDRF helpline could be confirmed. Call 1070 or 112 and ask for SDRF assistance."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,628 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    @apply min-h-screen bg-paper font-sans text-ink-950 antialiased;
+    text-rendering: optimizeLegibility;
+    background-image:
+      radial-gradient(1100px 560px at 6% -10%, rgba(19, 93, 71, 0.07), transparent 60%),
+      radial-gradient(900px 520px at 98% 0%, rgba(201, 133, 43, 0.07), transparent 62%);
+    background-attachment: fixed;
+  }
+
+  #root {
+    @apply min-h-screen;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: rgba(19, 93, 71, 0.18);
+    color: #0c3d2f;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  select:focus-visible,
+  summary:focus-visible,
+  [role='tab']:focus-visible,
+  input[type='checkbox']:focus-visible,
+  input[type='radio']:focus-visible {
+    @apply outline-none ring-2 ring-brand-600/60 ring-offset-2 ring-offset-paper;
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  textarea:-webkit-autofill:hover,
+  textarea:-webkit-autofill:focus {
+    -webkit-text-fill-color: #141816;
+    -webkit-box-shadow: 0 0 0 1000px #fbfaf7 inset;
+    caret-color: #141816;
+    transition: background-color 9999s ease-out;
+  }
+}
+
+@layer components {
+  .section-shell {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  /* Frosted light-glass card: translucent white over the cream paper canvas,
+     hairline ink border, soft highlight on the top edge and a gentle diffused shadow. */
+  .glass-card {
+    @apply rounded-2xl border border-ink-950/[0.10] bg-white/80 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.92),0_22px_48px_-30px_rgba(24,40,32,0.38)] backdrop-blur-xl;
+  }
+
+  .glass-panel {
+    @apply rounded-3xl border border-ink-950/[0.10] bg-white/85 shadow-card-deep backdrop-blur-xl;
+  }
+
+  .glass-dark {
+    @apply rounded-3xl border border-white/15 bg-brand-900 text-paper-light shadow-[0_30px_70px_-34px_rgba(6,33,26,0.65)] backdrop-blur-xl;
+  }
+
+  /* Small pill tag / eyebrow: semi-solid cream fill, hairline border, dark ink text.
+     Tone utilities (text-amber-900, border-amber-700/40…) can be layered on top. */
+  .eyebrow,
+  .badge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 9999px;
+    border-style: solid;
+    border-width: 1px;
+    border-color: rgba(20, 24, 22, 0.16);
+    background-color: rgba(251, 250, 247, 0.92);
+    color: #141816;
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
+      0 2px 8px -4px rgba(24, 40, 32, 0.28);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  .eyebrow {
+    @apply px-3 py-1.5 text-[11px] font-semibold uppercase leading-none tracking-[0.16em];
+    border-color: rgba(15, 76, 58, 0.28);
+    color: #0c3d2f;
+  }
+
+  .badge-pill {
+    @apply px-2.5 py-1 text-[10px] font-bold uppercase leading-none tracking-wider;
+  }
+
+  /* Editorial emerald → sea-teal gradient text (deepened for crisp contrast on cream) */
+  .text-gradient {
+    background-image: linear-gradient(
+      100deg,
+      #0c3d2f 0%,
+      #135d47 30%,
+      #1f5f5b 58%,
+      #0f4c3a 82%,
+      #0c3d2f 100%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: gradient-pan 11s ease-in-out infinite;
+  }
+
+  .section-title {
+    @apply font-display text-3xl font-semibold leading-[1.08] tracking-[-0.015em] text-ink-950 sm:text-4xl lg:text-[2.75rem] lg:leading-[1.06];
+  }
+
+  .section-copy {
+    @apply text-base leading-relaxed text-ink-600 sm:text-lg;
+  }
+
+  .btn {
+    @apply inline-flex min-h-[44px] select-none items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold tracking-[-0.005em] transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  /* Deep emerald pill — the primary, high-contrast CTA */
+  .btn-primary {
+    color: #fbfaf7;
+    background-image: linear-gradient(115deg, #135d47 0%, #0f4c3a 52%, #0b3a2c 100%);
+    background-size: 170% auto;
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+      0 16px 32px -16px rgba(15, 76, 58, 0.62),
+      0 2px 6px -2px rgba(15, 76, 58, 0.35);
+    transition:
+      background-position 0.35s ease,
+      box-shadow 0.3s ease,
+      transform 0.15s ease;
+  }
+
+  .btn-primary:hover {
+    background-position: right center;
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
+      0 20px 40px -16px rgba(15, 76, 58, 0.68),
+      0 3px 8px -2px rgba(15, 76, 58, 0.4);
+  }
+
+  .btn-primary:active {
+    transform: translateY(1px);
+    box-shadow:
+      inset 0 2px 5px 0 rgba(0, 0, 0, 0.3),
+      0 8px 20px -14px rgba(15, 76, 58, 0.5);
+  }
+
+  .btn-secondary {
+    @apply border border-ink-950/15 bg-paper-light/95 text-ink-950 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.95),0_10px_24px_-18px_rgba(24,40,32,0.38)] backdrop-blur-md hover:border-brand-700/45 hover:bg-white hover:text-brand-800 active:translate-y-px;
+  }
+
+  .btn-ghost {
+    @apply text-ink-800 hover:bg-ink-950/[0.07] hover:text-ink-950 active:translate-y-px;
+  }
+
+  .btn-danger-soft {
+    @apply border border-rose-700/30 bg-rose-50 text-rose-800 hover:border-rose-700/45 hover:bg-rose-100 active:translate-y-px;
+  }
+
+  /* Light-on-dark pill for use inside the deep emerald cards */
+  .btn-on-dark {
+    @apply border border-white/30 bg-white/15 text-paper-light hover:border-white/45 hover:bg-white/20 active:translate-y-px;
+  }
+
+  .btn-light {
+    @apply bg-paper-light text-ink-950 shadow-[0_14px_30px_-18px_rgba(0,0,0,0.55)] hover:bg-white active:translate-y-px;
+  }
+
+  /* Pill toggles for quick locations and filters; pressed state follows aria-pressed */
+  .chip-toggle {
+    @apply inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-ink-950/15 bg-paper-light/85 px-3.5 text-xs font-semibold text-ink-800 transition duration-200 hover:border-brand-700/40 hover:bg-white hover:text-ink-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-paper active:translate-y-px;
+  }
+
+  .chip-toggle[aria-pressed='true'] {
+    border-color: rgba(15, 76, 58, 0.55);
+    background-color: rgba(15, 76, 58, 0.12);
+    color: #0c3d2f;
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.75),
+      0 10px 22px -14px rgba(15, 76, 58, 0.45);
+  }
+
+  .card-interactive {
+    @apply transition duration-300 hover:-translate-y-1 hover:border-brand-700/35 hover:bg-white/95 hover:shadow-[0_26px_55px_-32px_rgba(15,76,58,0.4)] motion-reduce:hover:translate-y-0;
+  }
+
+  .field-label {
+    @apply mb-2 block text-sm font-semibold text-ink-800;
+  }
+
+  .input-field {
+    @apply min-h-[48px] w-full min-w-0 rounded-xl border border-ink-950/15 bg-paper-light/90 px-4 py-3 text-[15px] text-ink-950 shadow-[inset_0_1px_2px_0_rgba(24,40,32,0.05)] placeholder:text-ink-500 transition duration-200 hover:border-ink-950/25 focus:border-brand-700/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-700/15;
+  }
+
+  .input-field-error {
+    @apply border-rose-600/60 focus:border-rose-600 focus:ring-rose-600/15;
+  }
+
+  .field-error {
+    @apply mt-1.5 flex items-start gap-1.5 text-xs font-medium leading-relaxed text-rose-700;
+  }
+
+  .icon-tile {
+    @apply grid h-11 w-11 shrink-0 place-items-center rounded-xl border;
+  }
+
+  .link-accent {
+    @apply rounded font-semibold text-brand-700 underline-offset-4 transition hover:text-brand-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-paper;
+  }
+}
+
+/* Rotating emerald radar sweep used in the landing-page preview card */
+.radar-sweep {
+  background: conic-gradient(
+    from 0deg,
+    rgba(15, 76, 58, 0) 0deg,
+    rgba(15, 76, 58, 0.2) 32deg,
+    rgba(47, 111, 106, 0.22) 56deg,
+    rgba(194, 91, 72, 0) 86deg,
+    rgba(15, 76, 58, 0) 360deg
+  );
+  animation: radar-spin 9s linear infinite;
+}
+
+@keyframes radar-spin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes gradient-pan {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .text-gradient {
+    background-position: 25% 50%;
+    animation: none !important;
+  }
+
+  .radar-sweep {
+    animation: none !important;
+    transform: translate(-50%, -50%) rotate(35deg);
+  }
+
+  .js-pin--pulse::after {
+    animation: none !important;
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Leaflet map (flood map page + dashboard preview)
+ * Standard daylight OSM tiles, lightly desaturated to sit calmly on the cream
+ * canvas, with paper-glass controls, pops and pins in the editorial palette.
+ * ------------------------------------------------------------------------- */
+.jalsanket-map {
+  background: #e7ede8;
+  font-family: inherit;
+  outline: none;
+}
+
+.jalsanket-map.is-picking,
+.jalsanket-map.is-picking .leaflet-container,
+.jalsanket-map.is-picking .leaflet-interactive {
+  cursor: crosshair;
+}
+
+.jalsanket-map .leaflet-tile-pane {
+  filter: saturate(0.82) contrast(1.02) brightness(1.02);
+}
+
+.jalsanket-map .leaflet-control-zoom {
+  margin: 12px;
+}
+
+.jalsanket-map .leaflet-bar {
+  border: 1px solid rgba(20, 24, 22, 0.1);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 14px 30px -18px rgba(24, 40, 32, 0.45);
+}
+
+.jalsanket-map.leaflet-touch .leaflet-bar a,
+.jalsanket-map.leaflet-touch .leaflet-bar a:hover,
+.jalsanket-map .leaflet-bar a,
+.jalsanket-map .leaflet-bar a:hover {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+  background: rgba(251, 250, 247, 0.95);
+  color: #1b211e;
+  border-bottom-color: rgba(20, 24, 22, 0.08);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.jalsanket-map.leaflet-touch .leaflet-bar a:hover,
+.jalsanket-map .leaflet-bar a:hover {
+  background: #ffffff;
+  color: #0f4c3a;
+}
+
+.jalsanket-map.leaflet-touch .leaflet-bar a.leaflet-disabled,
+.jalsanket-map .leaflet-bar a.leaflet-disabled {
+  background: rgba(251, 250, 247, 0.78);
+  color: #7d8a82;
+}
+
+.jalsanket-map .leaflet-control-attribution {
+  background: rgba(251, 250, 247, 0.88) !important;
+  color: #47524c !important;
+  font-size: 10px;
+  padding: 3px 7px;
+  border-top-left-radius: 10px;
+}
+
+.jalsanket-map .leaflet-control-attribution a {
+  color: #0f4c3a !important;
+}
+
+.jalsanket-marker {
+  background: transparent;
+  border: 0;
+}
+
+.js-pin {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  border: 2px solid #fbfaf7;
+  transition: transform 0.18s ease;
+}
+
+.jalsanket-marker:hover .js-pin,
+.jalsanket-marker:focus-visible .js-pin {
+  transform: scale(1.12);
+}
+
+.js-pin__glyph {
+  display: grid;
+  place-items: center;
+  line-height: 0;
+}
+
+/* Bihar district flood-risk layer: clickable tinted zones + district pins. */
+.jalsanket-map .js-risk-zone {
+  transition:
+    fill-opacity 0.18s ease,
+    stroke-width 0.18s ease;
+}
+
+.jalsanket-map .js-risk-zone.leaflet-interactive {
+  cursor: pointer;
+}
+
+.jalsanket-map .js-risk-zone.leaflet-interactive:hover,
+.jalsanket-map .js-risk-zone.leaflet-interactive:focus-visible {
+  fill-opacity: 0.38;
+  stroke-width: 2.8;
+}
+
+.jalsanket-map .js-risk-zone.leaflet-interactive:focus-visible {
+  outline: none;
+}
+
+.js-pin--district {
+  border-width: 2.5px;
+}
+
+/* Smaller district pins on phones so the 16 Bihar districts stay readable. */
+@media (max-width: 640px) {
+  .jalsanket-marker .js-pin--district {
+    transform: scale(0.76);
+  }
+
+  .jalsanket-marker:hover .js-pin--district,
+  .jalsanket-marker:focus-visible .js-pin--district {
+    transform: scale(0.88);
+  }
+}
+
+.js-pin--pulse::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 9999px;
+  border: 2px solid rgba(15, 76, 58, 0.5);
+  animation: pin-pulse 2.4s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes pin-pulse {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+.jalsanket-map .leaflet-popup-content-wrapper {
+  background: #fbfaf7;
+  color: #141816;
+  border: 1px solid rgba(20, 24, 22, 0.1);
+  border-radius: 16px;
+  box-shadow: 0 24px 55px -24px rgba(24, 40, 32, 0.45);
+  padding: 0;
+}
+
+.jalsanket-map .leaflet-popup-content {
+  margin: 14px 16px;
+  width: auto !important;
+  min-width: 206px;
+  font-family: inherit;
+  line-height: 1.45;
+}
+
+.jalsanket-map .leaflet-popup-tip {
+  background: #fbfaf7;
+  border: 1px solid rgba(20, 24, 22, 0.1);
+  box-shadow: none;
+}
+
+.jalsanket-map .leaflet-popup-close-button {
+  top: 4px !important;
+  right: 4px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 44px !important;
+  height: 44px !important;
+  padding: 0 !important;
+  border-radius: 12px;
+  color: #47524c !important;
+  font-size: 22px !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+}
+
+.jalsanket-map .leaflet-popup-close-button:hover {
+  background: rgba(20, 24, 22, 0.06);
+  color: #141816 !important;
+}
+
+.js-popup {
+  color: #141816;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.js-popup__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 30px;
+  color: #47524c;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.js-popup__dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+}
+
+.js-popup__title {
+  margin: 4px 0 0;
+  padding-right: 30px;
+  color: #141816;
+  font-family: Newsreader, 'Noto Serif Devanagari', Georgia, ui-serif, serif;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.js-popup__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.js-popup__badge {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(20, 24, 22, 0.14);
+  border-radius: 9999px;
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.js-popup__badge--prototype {
+  border-color: rgba(190, 18, 60, 0.28);
+  background: rgba(225, 29, 72, 0.08);
+  color: #9f1239;
+}
+
+.js-popup__badge--sample {
+  border-color: rgba(15, 76, 58, 0.28);
+  background: rgba(15, 76, 58, 0.08);
+  color: #0f4c3a;
+}
+
+.js-popup__badge--verified {
+  border-color: rgba(4, 120, 87, 0.32);
+  background: rgba(5, 150, 105, 0.1);
+  color: #065f46;
+}
+
+.js-popup__text {
+  margin: 8px 0 0;
+  color: #343f39;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.js-popup__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 10px 0 0;
+}
+
+.js-popup__cell {
+  min-width: 0;
+  border: 1px solid rgba(20, 24, 22, 0.08);
+  border-radius: 10px;
+  background: rgba(20, 24, 22, 0.035);
+  padding: 6px 8px;
+}
+
+.js-popup__cell dt {
+  color: #47524c;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.js-popup__cell dd {
+  margin: 2px 0 0;
+  color: #141816;
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.js-popup__note {
+  margin: 9px 0 0;
+  color: #47524c;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.js-popup__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 2px;
+  color: #0f4c3a;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.js-popup__link:hover {
+  color: #06211a;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
