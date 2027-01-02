@@ -41,7 +41,13 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 60 * 24 * 7  # 7 days
 
     # CORS — comma-separated origins in the environment.
-    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    cors_origins: str = (
+        "http://localhost:5173,http://127.0.0.1:5173,"
+        "https://jalsanket-sable.vercel.app"
+    )
+    # Optional regex for additional origins (e.g. Vercel preview deployments).
+    # Leave empty to disable regex matching. Starlette matches the full origin.
+    cors_origin_regex: str = r"https://([a-z0-9-]+\.)*vercel\.app"
 
     # Seed accounts (local prototype defaults; override them in backend/.env).
     admin_name: str = "JalSanket Admin"
