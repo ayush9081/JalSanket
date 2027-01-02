@@ -18,10 +18,11 @@ from app.models.user import User
 from app.services.email import (
     EmailContent,
     EmailDeliveryError,
+    EmailNotConfiguredError,
+    deliver_email,
     get_email_sender,
 )
 from app.services.email_verification import (
-    EmailNotConfiguredError,
     as_utc,
     generate_verification_token,
     utcnow,
@@ -213,4 +214,4 @@ def send_circle_verification_email(
     sender = get_email_sender()
     if sender is None:
         raise EmailNotConfiguredError("Email delivery is not configured.")
-    sender.send(build_circle_verification_email(member, owner, raw_token))
+    deliver_email(sender, build_circle_verification_email(member, owner, raw_token))

@@ -37,6 +37,8 @@ const GLYPHS = {
     '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4h11l-2.2 4.3L17 12.6H6" /><path d="M6 21h6" /></svg>',
   hazard:
     '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2 3 19.6h18L12 4.2Z" /><path d="M12 10.2v3.8" /><circle cx="12" cy="16.6" r="1" fill="currentColor" stroke="none" /></svg>',
+  automated:
+    '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15.5a4 4 0 0 1 .6-7.95A5.5 5.5 0 0 1 18 8.4a3.5 3.5 0 0 1-.5 6.96H7Z" /><path d="M12 12v3.2" /><circle cx="12" cy="17.8" r="0.9" fill="currentColor" stroke="none" /></svg>',
   pin:
     '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z" /><circle cx="12" cy="10" r="2.4" fill="currentColor" stroke="none" /></svg>',
   district:
@@ -235,7 +237,6 @@ export function buildRouteHazardPopupHtml(hazard, t, language) {
   const severity = hazard.severity || 'moderate'
   const color =
     severity === 'high' ? '#D9465A' : severity === 'moderate' ? '#D9622B' : '#C9852B'
-  const isSample = hazard.data_label === 'sample_prototype'
   const badges = [
     badge(t(`reports.severity.${severity}`), color),
     toneBadge(
@@ -243,7 +244,6 @@ export function buildRouteHazardPopupHtml(hazard, t, language) {
       hazard.status === 'verified' ? 'verified' : 'sample',
     ),
   ]
-  if (isSample) badges.push(toneBadge(t('reports.sampleBadge'), 'sample'))
   return `<div class="js-popup">
     <div class="js-popup__eyebrow"><span class="js-popup__dot" style="background:${color}"></span>${escapeHtml(t('routesPage.hazard.eyebrow'))}</div>
     <p class="js-popup__title">${escapeHtml(hazard.title)}</p>
@@ -253,11 +253,7 @@ export function buildRouteHazardPopupHtml(hazard, t, language) {
       ${gridRow(t('map.popup.reportArea'), hazard.area_name || '—')}
       ${gridRow(t('routesPage.hazard.distanceToRoute'), formatDistance(hazard.distance_km) || '—')}
     </dl>
-    ${
-      isSample
-        ? `<p class="js-popup__note">${escapeHtml(t('map.popup.sampleReportNote'))}</p>`
-        : `<p class="js-popup__note">${escapeHtml(t('routesPage.hazard.statusNote'))}</p>`
-    }
+    <p class="js-popup__note">${escapeHtml(t('routesPage.hazard.statusNote'))}</p>
     <a class="js-popup__link" data-nav="/map?focus=report&id=${encodeURIComponent(hazard.id)}" href="/map?focus=report&id=${encodeURIComponent(hazard.id)}">${escapeHtml(t('routesPage.hazard.openOnMap'))}</a>
   </div>`
 }
@@ -265,12 +261,10 @@ export function buildRouteHazardPopupHtml(hazard, t, language) {
 export function buildReportPopupHtml(report, t, language) {
   const severity = report.severity || 'moderate'
   const color = SEVERITY_COLORS[severity] || SEVERITY_COLORS.moderate
-  const isSample = report.data_label === 'sample_prototype'
   const badges = [
     badge(t(`reports.severity.${severity}`), color),
     toneBadge(t(`reports.status.${report.status || 'unverified'}`), report.status === 'verified' ? 'verified' : 'sample'),
   ]
-  if (isSample) badges.push(toneBadge(t('reports.sampleBadge'), 'sample'))
   return `<div class="js-popup">
     <div class="js-popup__eyebrow"><span class="js-popup__dot" style="background:${color}"></span>${escapeHtml(t('map.popup.reportEyebrow'))}</div>
     <p class="js-popup__title">${escapeHtml(report.title)}</p>
@@ -281,6 +275,30 @@ export function buildReportPopupHtml(report, t, language) {
       ${gridRow(t('map.popup.reportArea'), report.area_name || '—')}
       ${gridRow(t('map.popup.reportReported'), formatDateTime(report.created_at, language))}
     </dl>
-    ${isSample ? `<p class="js-popup__note">${escapeHtml(t('map.popup.sampleReportNote'))}</p>` : ''}
+  </div>`
+}
+
+export function buildAutomatedRiskPopupHtml(signal, t, language) {
+  if (!signal) return ''
+  const severity = signal.severity || 'moderate'
+  const color = SEVERITY_COLORS[severity] || SEVERITY_COLORS.moderate
+  const kindKey = signal.kind || 'heavy_rain'
+  const kindLabel = t(`reports.automatedKind.${kindKey}`)
+  const rows = [
+    gridRow(t('map.popup.automatedType'), kindLabel),
+    gridRow(t('map.popup.reportArea'), signal.area_name || '—'),
+    gridRow(t('map.popup.automatedSource'), signal.source_name || '—'),
+    gridRow(t('map.popup.automatedIssued'), formatDateTime(signal.issued_at, language)),
+  ]
+  return `<div class="js-popup" data-automated-risk="true">
+    <div class="js-popup__eyebrow"><span class="js-popup__dot" style="background:${color}"></span>${escapeHtml(t('map.popup.automatedEyebrow'))}</div>
+    <p class="js-popup__title">${escapeHtml(signal.title || kindLabel)}</p>
+    <div class="js-popup__badges">
+      ${badge(t(`reports.severity.${severity}`), color)}
+      ${toneBadge(t('reports.automatedBadge'), 'prototype')}
+    </div>
+    <p class="js-popup__text">${escapeHtml(signal.description || '')}</p>
+    <dl class="js-popup__grid">${rows.join('')}</dl>
+    <p class="js-popup__note">${escapeHtml(t('map.popup.automatedNote'))}</p>
   </div>`
 }

@@ -7,6 +7,7 @@ import {
   presetToLocation,
 } from '../config/locations'
 import { formatCoordinates } from '../utils/format'
+import { placeShortLabel } from '../utils/places'
 import { useAuth } from './AuthContext'
 
 export const LOCATION_STORAGE_KEY = 'jalsanket_location_v1'
@@ -53,7 +54,12 @@ function sanitizeLocation(raw) {
     }
   }
   if (raw.kind === 'gps') {
-    return { kind: 'gps', areaName: formatCoordinates(lat, lng), lat, lng }
+    return {
+      kind: 'gps',
+      areaName: cleanText(raw.areaName, 120) || formatCoordinates(lat, lng),
+      lat,
+      lng,
+    }
   }
   if (raw.kind === 'search') {
     const label = cleanText(raw.label, 80) || cleanText(raw.areaName, 80) || formatCoordinates(lat, lng)
@@ -196,12 +202,14 @@ export function LocationProvider({ children }) {
     const lat = Number(place.lat)
     const lng = Number(place.lng)
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) return
-    const label = cleanText(place.label || place.name, 80) || formatCoordinates(lat, lng)
+    const label =
+      placeShortLabel(place, 120) || cleanText(place.label || place.name, 120) ||
+      formatCoordinates(lat, lng)
     hadStoredLocationRef.current = true
     setGpsState(COLLAPSED_GPS)
     setActiveLocation({
       kind: 'search',
-      areaName: cleanText(place.label || place.name, 120) || label,
+      areaName: label,
       label,
       lat,
       lng,
@@ -225,6 +233,24 @@ export function LocationProvider({ children }) {
           hadStoredLocationRef.current = true
           setGpsState({ status: 'granted' })
           setActiveLocation(next)
+          // Resolve the coordinates to a nearby village/locality/town name in
+          // the background; if reverse lookup fails we keep the coordinates.
+          api
+            .get('/places/reverse', { params: { lat, lng } })
+            .then(({ data }) => {
+              const resolved = data?.place
+              const area = placeShortLabel(resolved, 120)
+              if (!area) return
+              setActiveLocation((current) =>
+                current &&
+                current.kind === 'gps' &&
+                current.lat === lat &&
+                current.lng === lng
+                  ? { ...current, areaName: area }
+                  : current,
+              )
+            })
+            .catch(() => {})
           resolve(next)
         },
         (error) => {

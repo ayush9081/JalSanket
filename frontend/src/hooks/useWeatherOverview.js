@@ -6,35 +6,55 @@ import { useLocation } from '../context/LocationContext'
 
 /**
  * Fetch /weather/overview for the active location and UI language.
- * Keeps the previous payload while refreshing so the page does not flash.
+ *
+ * The previous payload is kept while refreshing the same location/language so
+ * the page does not flash. Switching location drops the old payload from the
+ * returned value immediately (the hook reports loading until the new place
+ * arrives), so another city's weather is never shown under the new label.
+ * A failed refresh keeps the last successful payload on screen and exposes
+ * `error`, letting the page warn that the data is stale instead of hiding it.
  */
 export default function useWeatherOverview() {
   const { activeLocation } = useLocation()
   const { language } = useLanguage()
-  const [overview, setOverview] = useState(null)
+  const [payload, setPayload] = useState(null)
+  const payloadRef = useRef(null)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
-  const [error, setError] = useState(null)
+  const [errorState, setErrorState] = useState(null)
   const [tick, setTick] = useState(0)
   const requestIdRef = useRef(0)
 
   const lat = Number(activeLocation?.lat)
   const lng = Number(activeLocation?.lng)
   const areaName = locationAreaName(activeLocation)
+  const validCoords = Number.isFinite(lat) && Number.isFinite(lng)
+  const locationKey = validCoords ? `${lat}|${lng}|${areaName}` : ''
+  const overview = payload && payload.key === locationKey ? payload.data : null
+  const pendingLocation =
+    validCoords && Boolean(payload) && payload.key !== locationKey
+  const error = errorState && errorState.key === locationKey ? errorState.message : null
 
   useEffect(() => {
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-      setError('invalid-location')
+    if (!validCoords) {
+      setErrorState({ key: '', message: 'invalid-location' })
       setLoading(false)
+      setRefreshing(false)
       return undefined
     }
+    const key = `${lat}|${lng}|${areaName}`
+    const existing = payloadRef.current?.key === key ? payloadRef.current.data : null
     const requestId = requestIdRef.current + 1
     requestIdRef.current = requestId
     let cancelled = false
-    const isManualRefresh = tick > 0
-    if (isManualRefresh) setRefreshing(true)
-    else setLoading(true)
-    setError(null)
+    if (existing) {
+      setRefreshing(true)
+      setLoading(false)
+    } else {
+      setLoading(true)
+      setRefreshing(false)
+    }
+    setErrorState(null)
 
     api
       .get('/weather/overview', {
@@ -42,12 +62,17 @@ export default function useWeatherOverview() {
       })
       .then(({ data }) => {
         if (cancelled || requestId !== requestIdRef.current) return
-        setOverview(data)
-        setError(null)
+        const next = { key, data }
+        payloadRef.current = next
+        setPayload(next)
+        setErrorState(null)
       })
       .catch((err) => {
         if (cancelled || requestId !== requestIdRef.current) return
-        setError(err?.response?.data?.detail || err?.message || 'request-failed')
+        setErrorState({
+          key,
+          message: err?.response?.data?.detail || err?.message || 'request-failed',
+        })
       })
       .finally(() => {
         if (cancelled || requestId !== requestIdRef.current) return
@@ -58,13 +83,13 @@ export default function useWeatherOverview() {
     return () => {
       cancelled = true
     }
-  }, [lat, lng, areaName, language, tick])
+  }, [validCoords, lat, lng, areaName, language, tick])
 
   const refresh = useCallback(() => setTick((value) => value + 1), [])
 
   return {
     overview,
-    loading,
+    loading: loading || pendingLocation,
     refreshing,
     error,
     refresh,

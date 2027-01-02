@@ -862,7 +862,7 @@ export default function EmergencyPage() {
   const safeCooldownActive = safeRemaining > 0
 
   return (
-    <div className="section-shell py-6 sm:py-8 lg:py-9">
+    <div className="section-shell py-4 sm:py-8 lg:py-9">
       {/* Breadcrumb */}
       <nav
         aria-label={breadcrumbLabel}
@@ -870,7 +870,7 @@ export default function EmergencyPage() {
       >
         <Link
           to="/dashboard"
-          className="inline-flex min-h-[44px] items-center rounded px-1 font-medium text-ink-600 transition hover:text-brand-700"
+          className="inline-flex min-h-[44px] items-center rounded px-2 font-medium text-ink-600 transition hover:text-brand-700"
         >
           {t('common.dashboard')}
         </Link>
@@ -1816,7 +1816,7 @@ export default function EmergencyPage() {
                             name,
                             number: item.number,
                           })}
-                          className="btn btn-secondary mt-2 min-h-[48px] w-full border-rose-600/25 bg-white/85 px-4 py-2 text-xs text-rose-800 hover:border-rose-600/45 hover:bg-white hover:text-rose-900"
+                          className="btn btn-secondary mt-2 min-h-[48px] w-full border-rose-600/25 px-4 py-2 text-xs text-rose-800 hover:border-rose-600/45 hover:text-rose-900"
                         >
                           <Phone size={14} aria-hidden="true" />
                           {t('emergency.helplines.callButton', { number: item.number })}

@@ -101,7 +101,7 @@ export default function RainfallChart({ hourly, className = '' }) {
 
   return (
     <div className={className}>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-medium text-ink-600">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-medium text-ink-600 sm:gap-x-4 sm:gap-y-1.5 sm:text-[11px]">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-sm bg-gradient-to-b from-brand-700 to-indigo-600" aria-hidden="true" />
           {t('weather.chart.rainLegend')}
@@ -115,7 +115,7 @@ export default function RainfallChart({ hourly, className = '' }) {
         </span>
       </div>
 
-      <div className="mt-2 h-[250px] w-full min-w-0 sm:h-[270px]">
+      <div className="mt-1.5 h-[200px] w-full min-w-0 sm:mt-2 sm:h-[270px]">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data} margin={{ top: 8, right: 0, bottom: 0, left: 0 }}>
             <defs>

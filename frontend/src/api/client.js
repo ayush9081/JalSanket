@@ -14,6 +14,33 @@ export function resolveMediaUrl(path) {
   return `${configuredBaseUrl}${path.startsWith('/') ? '' : '/'}${path}`
 }
 
+/**
+ * Retry delay (whole seconds) advertised by a 429/503 response, from either
+ * the structured `detail.retry_after_seconds` field or the Retry-After header.
+ * Returns 0 when the response did not specify one.
+ */
+export function getRetryAfterSeconds(error) {
+  const response = error?.response
+  if (!response) return 0
+  const detail = response.data?.detail
+  const fromBody = Number(
+    detail && typeof detail === 'object' ? detail.retry_after_seconds : undefined,
+  )
+  const fromHeader = Number(response.headers?.['retry-after'])
+  const seconds = Number.isFinite(fromBody) && fromBody > 0
+    ? fromBody
+    : Number.isFinite(fromHeader) && fromHeader > 0
+      ? fromHeader
+      : 0
+  return Math.min(3600, Math.max(0, Math.ceil(seconds)))
+}
+
+/** Structured machine-readable error code (`detail.code`) when present. */
+export function getApiErrorCode(error) {
+  const detail = error?.response?.data?.detail
+  return detail && typeof detail === 'object' ? detail.code : undefined
+}
+
 const api = axios.create({
   baseURL: `${configuredBaseUrl}/api`,
   headers: { 'Content-Type': 'application/json' },
@@ -37,6 +64,13 @@ api.interceptors.response.use(
     const status = error.response?.status
     const url = error.config?.url || ''
     const isCredentialAttempt = url.includes('/auth/login') || url.includes('/auth/register')
+
+    // Normalise rate-limit metadata once so every form can show a clear
+    // "try again in N seconds" message instead of a generic failure.
+    if (error && typeof error === 'object') {
+      error.retryAfterSeconds = getRetryAfterSeconds(error)
+      error.apiCode = getApiErrorCode(error)
+    }
 
     if (status === 401 && !isCredentialAttempt) {
       localStorage.removeItem(TOKEN_STORAGE_KEY)

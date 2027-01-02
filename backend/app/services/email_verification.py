@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import html
 import logging
 import math
 import secrets
+import threading
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
 
@@ -19,17 +21,25 @@ from app.models.user import User
 from app.services.email import (
     EmailContent,
     EmailDeliveryError,
+    EmailNotConfiguredError,
+    deliver_email,
     get_email_sender,
 )
 
 logger = logging.getLogger("jalsanket.email")
 
-# 256 bits of entropy -> 43-character URL-safe token.
+# 256 bits of entropy -> 43-character URL-safe token (legacy links / circle).
 TOKEN_BYTES = 32
 
+# 6-digit account email OTP (1,000,000 possibilities), keyed hash in the DB.
+OTP_DIGITS = 6
+_OTP_HASH_CONTEXT = "jalsanket-email-otp"
 
-class EmailNotConfiguredError(RuntimeError):
-    """Raised when no email transport is configured on this server."""
+# Per-account wrong-code counter kept in memory so we do not need a schema
+# migration on the live SQLite database. Reset whenever a new OTP is issued or
+# the address is verified; IP-level throttling is handled by the middleware.
+_otp_attempt_lock = threading.Lock()
+_otp_failed_attempts: dict[int, int] = {}
 
 
 def utcnow() -> datetime:
@@ -54,7 +64,63 @@ def generate_verification_token() -> tuple[str, str]:
     return raw_token, hash_verification_token(raw_token)
 
 
+def generate_verification_otp() -> str:
+    """Return a cryptographically random 6-digit code (leading zeros kept)."""
+    return f"{secrets.randbelow(10 ** OTP_DIGITS):0{OTP_DIGITS}d}"
+
+
+def hash_verification_otp(raw_otp: str, user_id: int) -> str:
+    """Keyed hash of an OTP bound to the account id.
+
+    A plain SHA-256 of a 6-digit code would be trivial to brute-force from a
+    database dump, and a bare hash would collide across accounts because the
+    code space is small. HMAC-SHA256 with a server-derived key plus the user id
+    keeps stored hashes non-reversible and unique per account.
+    """
+    key = hashlib.sha256(
+        f"{_OTP_HASH_CONTEXT}:{settings.jwt_secret_key}".encode("utf-8")
+    ).digest()
+    message = f"{user_id}:{raw_otp}".encode("utf-8")
+    return hmac.new(key, message, hashlib.sha256).hexdigest()
+
+
+def reset_otp_attempts(user_id: int | None = None) -> None:
+    """Clear failed OTP attempts for one account (or all accounts)."""
+    with _otp_attempt_lock:
+        if user_id is None:
+            _otp_failed_attempts.clear()
+        else:
+            _otp_failed_attempts.pop(user_id, None)
+
+
+def otp_attempts_remaining(user_id: int) -> int:
+    """How many wrong guesses remain before a fresh OTP is required."""
+    limit = max(1, int(settings.email_otp_max_attempts))
+    with _otp_attempt_lock:
+        used = _otp_failed_attempts.get(user_id, 0)
+    return max(0, limit - used)
+
+
+def is_otp_locked(user_id: int) -> bool:
+    return otp_attempts_remaining(user_id) <= 0
+
+
+def register_failed_otp_attempt(user_id: int) -> int:
+    """Count one wrong OTP guess and return remaining attempts (0 = locked)."""
+    limit = max(1, int(settings.email_otp_max_attempts))
+    with _otp_attempt_lock:
+        used = _otp_failed_attempts.get(user_id, 0) + 1
+        _otp_failed_attempts[user_id] = used
+        if len(_otp_failed_attempts) > 10_000:
+            # Drop stale entries for arbitrary old ids (best-effort bound).
+            for key in list(_otp_failed_attempts)[:5_000]:
+                if key != user_id:
+                    _otp_failed_attempts.pop(key, None)
+    return max(0, limit - used)
+
+
 def build_verification_url(raw_token: str) -> str:
+    """Legacy Family Circle / old-link URL helper (account flow uses OTP)."""
     base = settings.frontend_url.rstrip("/")
     return f"{base}/verify-email?token={quote(raw_token, safe='')}"
 
@@ -62,7 +128,7 @@ def build_verification_url(raw_token: str) -> str:
 def issue_verification_token(
     db: Session, user: User
 ) -> tuple[str, EmailVerificationToken]:
-    """Create a fresh token for ``user`` and invalidate older links."""
+    """Create a fresh legacy token for ``user`` and invalidate older ones."""
     db.execute(
         delete(EmailVerificationToken).where(
             EmailVerificationToken.user_id == user.id
@@ -79,7 +145,46 @@ def issue_verification_token(
     )
     db.add(token)
     db.flush()
+    reset_otp_attempts(user.id)
     return raw_token, token
+
+
+def issue_verification_otp(
+    db: Session, user: User
+) -> tuple[str, EmailVerificationToken]:
+    """Create a fresh 6-digit OTP for ``user`` and invalidate older codes."""
+    existing_hashes = set(
+        db.scalars(
+            select(EmailVerificationToken.token_hash).where(
+                EmailVerificationToken.user_id == user.id
+            )
+        )
+    )
+    db.execute(
+        delete(EmailVerificationToken).where(
+            EmailVerificationToken.user_id == user.id
+        )
+    )
+    raw_otp = generate_verification_otp()
+    token_hash = hash_verification_otp(raw_otp, user.id)
+    # Avoid handing back the exact same code as the code just replaced.
+    for _ in range(10):
+        if token_hash not in existing_hashes:
+            break
+        raw_otp = generate_verification_otp()
+        token_hash = hash_verification_otp(raw_otp, user.id)
+    now = utcnow()
+    token = EmailVerificationToken(
+        user_id=user.id,
+        token_hash=token_hash,
+        expires_at=now
+        + timedelta(minutes=settings.email_verification_expire_minutes),
+        created_at=now,
+    )
+    db.add(token)
+    db.flush()
+    reset_otp_attempts(user.id)
+    return raw_otp, token
 
 
 def revoke_verification_tokens(db: Session, user_id: int) -> None:
@@ -89,6 +194,7 @@ def revoke_verification_tokens(db: Session, user_id: int) -> None:
             EmailVerificationToken.user_id == user_id
         )
     )
+    reset_otp_attempts(user_id)
 
 
 def resend_cooldown_remaining(db: Session, user: User) -> int:
@@ -109,26 +215,23 @@ def resend_cooldown_remaining(db: Session, user: User) -> int:
 
 
 # ---------------------------------------------------------------------------
-# Bilingual verification email copy
+# Bilingual verification email copy (6-digit OTP)
 # ---------------------------------------------------------------------------
 _EMAIL_COPY: dict[str, dict[str, str]] = {
     "en": {
         "lang": "en",
-        "subject": "Verify your email for JalSanket",
+        "subject": "Your JalSanket verification code",
         "heading": "Verify your email address",
         "greeting": "Hi {name},",
         "intro": (
-            "Thanks for creating a JalSanket account. Please confirm this email "
-            "address to activate your account and unlock your dashboard, flood "
-            "maps, alerts and family circle."
+            "Thanks for creating a JalSanket account. Enter the 6-digit "
+            "verification code below to confirm this email address and unlock "
+            "your dashboard, flood maps, alerts and family circle."
         ),
-        "cta": "Verify my email",
-        "fallback": (
-            "If the button doesn’t work, copy and paste this link into your browser:"
-        ),
+        "code_label": "Your verification code",
         "expiry": (
-            "This link expires in {minutes} minutes. If you didn’t create this "
-            "account, you can safely ignore this email."
+            "This code expires in {minutes} minutes and can be used once. If "
+            "you didn’t create this account, you can safely ignore this email."
         ),
         "footer": (
             "JalSanket · Community flood awareness prototype · "
@@ -137,21 +240,18 @@ _EMAIL_COPY: dict[str, dict[str, str]] = {
     },
     "hi": {
         "lang": "hi",
-        "subject": "अपना JalSanket ईमेल सत्यापित करें",
+        "subject": "आपका JalSanket सत्यापन कोड",
         "heading": "अपना ईमेल पता सत्यापित करें",
         "greeting": "नमस्ते {name},",
         "intro": (
-            "JalSanket खाता बनाने के लिए धन्यवाद। अपना खाता सक्रिय करने और "
-            "डैशबोर्ड, बाढ़ के नक्शे, अलर्ट व फ़ैमिली सर्कल तक पहुँचने के लिए "
-            "इस ईमेल पते की पुष्टि करें।"
+            "JalSanket खाता बनाने के लिए धन्यवाद। इस ईमेल पते की पुष्टि करने और "
+            "डैशबोर्ड, बाढ़ के नक्शे, अलर्ट व फ़ैमिली सर्कल खोलने के लिए नीचे "
+            "दिया गया 6 अंकों का सत्यापन कोड दर्ज करें।"
         ),
-        "cta": "मेरा ईमेल सत्यापित करें",
-        "fallback": (
-            "यदि बटन काम न करे, तो इस लिंक को कॉपी करके अपने ब्राउज़र में खोलें:"
-        ),
+        "code_label": "आपका सत्यापन कोड",
         "expiry": (
-            "यह लिंक {minutes} मिनट में समाप्त हो जाएगा। यदि आपने यह खाता नहीं "
-            "बनाया है, तो इस ईमेल को अनदेखा करें।"
+            "यह कोड {minutes} मिनट में समाप्त हो जाएगा और केवल एक बार काम करेगा। "
+            "यदि आपने यह खाता नहीं बनाया है, तो इस ईमेल को अनदेखा करें।"
         ),
         "footer": (
             "JalSanket · सामुदायिक बाढ़ जागरूकता प्रोटोटाइप · "
@@ -161,41 +261,45 @@ _EMAIL_COPY: dict[str, dict[str, str]] = {
 }
 
 
-def build_verification_email(user: User, raw_token: str) -> EmailContent:
-    """Render the verification email in the user's preferred language."""
+def build_verification_email(user: User, raw_otp: str) -> EmailContent:
+    """Render the 6-digit OTP email in the user's preferred language."""
     language = "hi" if (user.preferred_language or "en").lower() == "hi" else "en"
     copy = _EMAIL_COPY[language]
-    verify_url = build_verification_url(raw_token)
     minutes = settings.email_verification_expire_minutes
+    code = raw_otp.strip()
 
     safe_name = html.escape(user.name)
-    safe_url_attr = html.escape(verify_url, quote=True)
-    safe_url_text = html.escape(verify_url)
+    safe_code = html.escape(code)
 
     greeting = copy["greeting"].format(name=user.name)
     intro = copy["intro"]
     expiry = copy["expiry"].format(minutes=minutes)
     footer = copy["footer"]
+    code_label = copy["code_label"]
 
     html_greeting = copy["greeting"].format(name=f"<strong>{safe_name}</strong>")
+    # Deliberately a small, plain, personal-looking HTML body (no table
+    # layout, background colours, uppercase promo labels or heavy inline CSS).
+    # The previous marketing-style template made Gmail classify the OTP mail
+    # as bulk/promotional, so it never reached the Primary inbox even though
+    # SMTP accepted it.
     html_body = f"""<!DOCTYPE html>
 <html lang="{copy['lang']}">
-  <body style="margin:0;padding:0;background-color:#f6f4ef;font-family:Arial,Helvetica,sans-serif;color:#141816;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f6f4ef;padding:32px 16px;">
-      <tr>
-        <td align="center">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background-color:#ffffff;border:1px solid #e4e0d6;border-radius:18px;padding:32px;">
-            <tr><td style="font-size:12px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#1f6a4d;">JalSanket</td></tr>
-            <tr><td style="padding-top:18px;font-size:22px;font-weight:700;line-height:1.3;color:#141816;">{html.escape(copy['heading'])}</td></tr>
-            <tr><td style="padding-top:14px;font-size:15px;line-height:1.65;color:#3b423f;">{html_greeting}<br>{html.escape(intro)}</td></tr>
-            <tr><td style="padding:24px 0 8px;"><a href="{safe_url_attr}" style="display:inline-block;background-color:#1f6a4d;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:13px 24px;border-radius:12px;">{html.escape(copy['cta'])}</a></td></tr>
-            <tr><td style="padding-top:14px;font-size:13px;line-height:1.6;color:#5b625f;">{html.escape(copy['fallback'])}<br><a href="{safe_url_attr}" style="color:#1f6a4d;word-break:break-all;">{safe_url_text}</a></td></tr>
-            <tr><td style="padding-top:14px;font-size:13px;line-height:1.6;color:#5b625f;">{html.escape(expiry)}</td></tr>
-            <tr><td style="padding-top:24px;border-top:1px solid #e4e0d6;font-size:11px;line-height:1.6;color:#6b716e;">{html.escape(footer)}</td></tr>
-          </table>
-        </td>
-      </tr>
-    </table>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{html.escape(copy['subject'])}</title>
+  </head>
+  <body style="margin:0;padding:24px;background-color:#ffffff;color:#141816;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;">
+    <p style="margin:0 0 16px;font-size:13px;font-weight:700;color:#1f6a4d;">JalSanket</p>
+    <h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;color:#141816;">{html.escape(copy['heading'])}</h1>
+    <p style="margin:0 0 12px;">{html_greeting}</p>
+    <p style="margin:0 0 20px;">{html.escape(intro)}</p>
+    <p style="margin:0 0 4px;color:#5b625f;">{html.escape(code_label)}</p>
+    <p style="margin:0 0 20px;font-size:30px;font-weight:700;letter-spacing:0.18em;color:#141816;">{safe_code}</p>
+    <p style="margin:0 0 20px;color:#5b625f;">{html.escape(expiry)}</p>
+    <hr style="border:0;border-top:1px solid #e4e0d6;margin:24px 0 12px;">
+    <p style="margin:0;font-size:12px;color:#6b716e;">{html.escape(footer)}</p>
   </body>
 </html>"""
 
@@ -209,7 +313,7 @@ def build_verification_email(user: User, raw_token: str) -> EmailContent:
             "",
             intro,
             "",
-            f"{copy['cta']}: {verify_url}",
+            f"{code_label}: {code}",
             "",
             expiry,
             "",
@@ -226,23 +330,31 @@ def build_verification_email(user: User, raw_token: str) -> EmailContent:
     )
 
 
-def send_verification_email(user: User, raw_token: str) -> None:
-    """Send the verification email or raise a delivery/configuration error."""
+def send_verification_email(user: User, raw_otp: str) -> None:
+    """Send the OTP email or raise a delivery/configuration error."""
     sender = get_email_sender()
     if sender is None:
         raise EmailNotConfiguredError("Email delivery is not configured.")
-    sender.send(build_verification_email(user, raw_token))
+    deliver_email(sender, build_verification_email(user, raw_otp))
 
 
 __all__ = [
     "EmailDeliveryError",
     "EmailNotConfiguredError",
+    "OTP_DIGITS",
     "as_utc",
     "build_verification_email",
     "build_verification_url",
+    "generate_verification_otp",
     "generate_verification_token",
+    "hash_verification_otp",
     "hash_verification_token",
+    "is_otp_locked",
+    "issue_verification_otp",
     "issue_verification_token",
+    "otp_attempts_remaining",
+    "register_failed_otp_attempt",
+    "reset_otp_attempts",
     "resend_cooldown_remaining",
     "revoke_verification_tokens",
     "send_verification_email",

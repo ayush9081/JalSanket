@@ -9,6 +9,7 @@ the one-time verification link emailed to that address. Verification links are
 stored hashed and never returned by the API.
 """
 
+import logging
 from datetime import datetime, timedelta, timezone
 from typing import Annotated
 
@@ -44,6 +45,8 @@ from app.services.email_verification import (
     utcnow,
 )
 from app.utils.security import get_current_verified_user
+
+logger = logging.getLogger("jalsanket.circle")
 
 INVALID_CIRCLE_TOKEN_MESSAGE = (
     "This verification link is invalid or has already been replaced. "
@@ -313,8 +316,33 @@ def send_member_email_verification(
                 "message": "Email delivery is not configured on this server yet.",
             },
         ) from None
-    except EmailDeliveryError:
+    except EmailDeliveryError as exc:
+        logger.warning(
+            "Could not send the circle verification email to member %s (%s): %s",
+            member.id,
+            exc.kind,
+            exc,
+        )
         # Do not consume the cooldown when nothing was actually delivered.
+        member.email_verification_token_hash = None
+        member.email_verification_expires_at = None
+        member.email_verification_sent_at = None
+        db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail={
+                "code": "email_delivery_failed",
+                "message": (
+                    "We couldn't send the verification email right now. "
+                    "Please try again in a moment."
+                ),
+            },
+        ) from None
+    except Exception:  # pragma: no cover - defensive boundary
+        logger.exception(
+            "Unexpected error while sending the circle verification email to member %s.",
+            member.id,
+        )
         member.email_verification_token_hash = None
         member.email_verification_expires_at = None
         member.email_verification_sent_at = None

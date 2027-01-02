@@ -45,13 +45,22 @@ export function defaultPresetLocation() {
 export function locationDisplayLabel(location, t) {
   if (!location) return ''
   if (location.kind === 'preset') return t(`location.presets.${location.id}`)
-  if (location.kind === 'gps') return t('location.myLocation')
+  if (location.kind === 'gps') {
+    const coords = formatCoordinates(location.lat, location.lng)
+    const area = String(location.areaName || '').trim()
+    const label = t('location.myLocation')
+    return area && area !== coords ? `${label} — ${area}` : label
+  }
   return location.label || location.areaName || formatCoordinates(location.lat, location.lng)
 }
 
 /** Human area string (English proper nouns) sent to the weather API. */
 export function locationAreaName(location) {
   if (!location) return ''
-  if (location.kind === 'gps') return formatCoordinates(location.lat, location.lng)
+  if (location.kind === 'gps') {
+    const coords = formatCoordinates(location.lat, location.lng)
+    const area = String(location.areaName || '').trim()
+    return area && area !== coords ? area : coords
+  }
   return location.areaName || location.label || formatCoordinates(location.lat, location.lng)
 }

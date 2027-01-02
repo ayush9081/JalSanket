@@ -14,14 +14,13 @@ export default function ModulePlaceholderPage({ moduleKey }) {
 
   const Icon = moduleInfo.icon
   const title = t(`modules.${moduleKey}.title`)
-  const phase = t(`modules.${moduleKey}.phase`)
 
   return (
-    <div className="section-shell py-8 sm:py-10 lg:py-12">
+    <div className="section-shell py-4 sm:py-10 lg:py-12">
       <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-ink-600">
         <Link
           to="/dashboard"
-          className="inline-flex min-h-[36px] items-center rounded px-1 font-medium text-ink-600 transition hover:text-brand-700"
+          className="inline-flex min-h-[44px] items-center rounded px-2 font-medium text-ink-600 transition hover:text-brand-700"
         >
           {t('placeholder.breadcrumbDashboard')}
         </Link>
@@ -35,7 +34,7 @@ export default function ModulePlaceholderPage({ moduleKey }) {
             <span className={`icon-tile h-14 w-14 rounded-2xl ${MODULE_TONES[moduleInfo.tone]}`}>
               <Icon size={26} aria-hidden="true" />
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-600/20 bg-brand-600/[0.07] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-brand-700">
+            <span className="badge-pill gap-1.5 text-brand-700">
               <LockKeyhole size={11} aria-hidden="true" />
               {t('placeholder.badge')}
             </span>
@@ -57,7 +56,7 @@ export default function ModulePlaceholderPage({ moduleKey }) {
             {t('placeholder.description', { module: title })}
           </p>
 
-          <div className="mt-8 rounded-2xl border border-ink-950/10 bg-white/70 p-5">
+          <div className="neu-inset mt-8 rounded-2xl border border-white/50 p-5">
             <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-ink-600">
               <Info size={14} className="text-brand-700" aria-hidden="true" />
               {t('placeholder.expectTitle')}
@@ -67,8 +66,8 @@ export default function ModulePlaceholderPage({ moduleKey }) {
             </p>
             <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-600">
               <Clock3 size={14} aria-hidden="true" />
-              <span>{t('placeholder.phaseLabel')}:</span>
-              <span className="font-semibold text-brand-700">{phase}</span>
+              <span>{t('placeholder.statusLabel')}:</span>
+              <span className="font-semibold text-brand-700">{t('common.planned')}</span>
             </p>
           </div>
 
@@ -93,14 +92,14 @@ export default function ModulePlaceholderPage({ moduleKey }) {
 
           <div className="glass-card p-5 sm:p-6">
             <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-ink-600">
-              {t('placeholder.phaseLabel')}
+              {t('placeholder.statusLabel')}
             </p>
             <div className="mt-3 flex items-center gap-3">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-brand-600/25 bg-brand-600/10 text-brand-700">
+              <span className="neu-inset-sm grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-brand-700">
                 <Clock3 size={19} aria-hidden="true" />
               </span>
               <div>
-                <p className="font-display text-lg font-bold text-ink-950">{phase}</p>
+                <p className="font-display text-lg font-bold text-ink-950">{t('common.planned')}</p>
                 <p className="text-xs text-ink-600">{t('common.plannedModule')}</p>
               </div>
             </div>

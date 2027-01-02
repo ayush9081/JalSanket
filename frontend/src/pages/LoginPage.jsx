@@ -1,15 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   AlertCircle,
-  ArrowRight,
-  Check,
-  KeyRound,
   Loader2,
   LockKeyhole,
   Mail,
   ShieldCheck,
-  UserRound,
 } from 'lucide-react'
 import PasswordInput from '../components/ui/PasswordInput'
 import { useAuth } from '../context/AuthContext'
@@ -18,37 +14,25 @@ import { getPostAuthPath } from '../utils/authRedirect'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-// Quick-fill buttons are only shown while running the Vite dev server (or when
-// explicitly enabled with VITE_SHOW_DEMO_CREDENTIALS=true).
-const SHOW_DEMO_ACCOUNTS =
-  import.meta.env.DEV || import.meta.env.VITE_SHOW_DEMO_CREDENTIALS === 'true'
-
-const DEMO_ACCOUNTS = [
-  {
-    key: 'demoUserLabel',
-    email: 'demo@jalsanket.example',
-    password: 'Demo@12345',
-    icon: UserRound,
-  },
-  {
-    key: 'demoAdminLabel',
-    email: 'admin@jalsanket.example',
-    password: 'Admin@12345',
-    icon: ShieldCheck,
-  },
-]
-
 export default function LoginPage() {
   const { t } = useLanguage()
   const { login } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
 
-  const [form, setForm] = useState({ email: '', password: '' })
+  // The reset-password success screen passes the email back via router state
+  // so the user only has to type the new password.
+  const [form, setForm] = useState(() => ({
+    email:
+      typeof location.state?.email === 'string' ? location.state.email : '',
+    password: '',
+  }))
   const [fieldErrors, setFieldErrors] = useState({})
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [filledKey, setFilledKey] = useState('')
+  // Synchronous in-flight guard: stops a rapid double click / double Enter
+  // before React has committed the disabled button state.
+  const submittingRef = useRef(false)
 
   const updateField = (field) => (event) => {
     const { value } = event.target
@@ -57,19 +41,11 @@ export default function LoginPage() {
       setFieldErrors((previous) => ({ ...previous, [field]: undefined }))
     }
     if (error) setError('')
-    if (filledKey) setFilledKey('')
-  }
-
-  const fillDemo = (account) => {
-    setForm({ email: account.email, password: account.password })
-    setFieldErrors({})
-    setError('')
-    setFilledKey(account.key)
   }
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-    if (submitting) return
+    if (submittingRef.current) return
 
     const email = form.email.trim()
     const nextErrors = {}
@@ -82,6 +58,7 @@ export default function LoginPage() {
     setFieldErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) return
 
+    submittingRef.current = true
     setSubmitting(true)
     setError('')
     try {
@@ -89,29 +66,53 @@ export default function LoginPage() {
       navigate(getPostAuthPath(location.state, loggedInUser), { replace: true })
     } catch (err) {
       const status = err.response?.status
+      if (status === 403 && err.apiCode === 'email_not_verified') {
+        // An unverified account is not logged in: no token is issued. The
+        // backend sends a fresh code when the cooldown allows it, and the OTP
+        // screen finishes verification.
+        const detail = err.response.data.detail
+        navigate('/verify-email', {
+          replace: true,
+          state: {
+            fromLogin: true,
+            email: detail.email || email.trim().toLowerCase(),
+            deliveryConfigured: Boolean(detail.email_delivery_configured),
+            sent: Boolean(detail.verification_email_sent),
+            cooldown: Number(detail.resend_after_seconds) || 0,
+          },
+        })
+        return
+      }
       if (status === 401) setError(t('auth.errors.invalidCredentials'))
       else if (status === 422) setError(t('auth.errors.validation'))
-      else if (!err.response) setError(t('auth.errors.network'))
+      else if (status === 429) {
+        setError(
+          t('auth.errors.rateLimited', {
+            seconds: Math.max(1, Number(err.retryAfterSeconds) || 60),
+          }),
+        )
+      } else if (!err.response) setError(t('auth.errors.network'))
       else setError(t('auth.errors.generic'))
     } finally {
+      submittingRef.current = false
       setSubmitting(false)
     }
   }
 
   return (
-    <div className="glass-panel p-6 sm:p-8">
+    <div className="glass-panel p-4 sm:p-8">
       <div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-600/20 bg-brand-600/[0.07] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-brand-700">
+        <span className="badge-pill gap-1.5 px-3 py-1.5 text-[10px] tracking-[0.16em] text-brand-700">
           <ShieldCheck size={12} aria-hidden="true" />
-          {t('common.phase4')} · {t('common.protected')}
+          {t('common.protected')}
         </span>
-        <h1 className="mt-4 font-display text-2xl font-bold tracking-tight text-ink-950 sm:text-3xl">
+        <h1 className="mt-2 font-display text-[22px] font-bold leading-tight tracking-tight text-ink-950 sm:mt-4 sm:text-3xl">
           {t('auth.login.title')}
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-ink-600">{t('auth.login.subtitle')}</p>
+        <p className="mt-1 text-[13px] leading-snug text-ink-600 sm:mt-2 sm:text-sm sm:leading-relaxed">{t('auth.login.subtitle')}</p>
       </div>
 
-      <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-5">
+      <form onSubmit={handleSubmit} noValidate className="mt-3 space-y-2.5 sm:mt-7 sm:space-y-5">
         <div>
           <label htmlFor="login-email" className="field-label">
             {t('auth.fields.email')}
@@ -146,15 +147,26 @@ export default function LoginPage() {
           ) : null}
         </div>
 
-        <PasswordInput
-          id="login-password"
-          label={t('auth.fields.password')}
-          value={form.password}
-          onChange={updateField('password')}
-          placeholder={t('auth.fields.passwordPlaceholder')}
-          autoComplete="current-password"
-          error={fieldErrors.password}
-        />
+        <div>
+          <PasswordInput
+            id="login-password"
+            label={t('auth.fields.password')}
+            value={form.password}
+            onChange={updateField('password')}
+            placeholder={t('auth.fields.passwordPlaceholder')}
+            autoComplete="current-password"
+            error={fieldErrors.password}
+          />
+          <div className="-mt-2 flex justify-end sm:-mt-1">
+            <Link
+              to="/forgot-password"
+              state={{ email: form.email.trim() || undefined }}
+              className="link-accent inline-flex min-h-[44px] items-center text-xs font-semibold"
+            >
+              {t('auth.login.forgotPassword')}
+            </Link>
+          </div>
+        </div>
 
         {error ? (
           <div
@@ -167,7 +179,13 @@ export default function LoginPage() {
           </div>
         ) : null}
 
-        <button type="submit" disabled={submitting} className="btn btn-primary w-full">
+        <button
+          type="submit"
+          disabled={submitting}
+          aria-busy={submitting}
+          data-submitting={submitting ? 'true' : 'false'}
+          className="btn btn-primary w-full"
+        >
           {submitting ? (
             <Loader2 size={18} className="animate-spin" aria-hidden="true" />
           ) : (
@@ -177,63 +195,16 @@ export default function LoginPage() {
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-ink-600">
-        {t('auth.login.noAccount')}{' '}
-        <Link to="/signup" state={location.state} className="link-accent">
+      <p className="mt-2 flex flex-wrap items-center justify-center gap-x-1 text-center text-sm text-ink-600 sm:mt-5">
+        <span>{t('auth.login.noAccount')}</span>
+        <Link
+          to="/signup"
+          state={location.state}
+          className="link-accent inline-flex min-h-[44px] items-center"
+        >
           {t('auth.login.createAccount')}
         </Link>
       </p>
-
-      {SHOW_DEMO_ACCOUNTS ? (
-        <div className="mt-7 border-t border-ink-950/10 pt-5">
-          <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ink-600">
-            <KeyRound size={14} className="text-amber-700" aria-hidden="true" />
-            {t('auth.login.demoTitle')}
-          </p>
-          <p className="mt-1.5 text-[11px] leading-relaxed text-ink-600">
-            {t('auth.login.demoHint')}
-          </p>
-          <div className="mt-3 grid gap-2">
-            {DEMO_ACCOUNTS.map((account) => {
-              const Icon = account.icon
-              const isFilled = filledKey === account.key
-              return (
-                <div
-                  key={account.email}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-ink-950/10 bg-white/75 py-2 pl-3 pr-2"
-                >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <Icon size={16} className="shrink-0 text-brand-700" aria-hidden="true" />
-                    <div className="min-w-0">
-                      <p className="truncate text-[11px] font-semibold text-ink-700">
-                        {t(`auth.login.${account.key}`)}
-                      </p>
-                      <p className="truncate font-mono text-[11px] text-ink-600">
-                        {account.email}
-                      </p>
-                      <p className="truncate font-mono text-[10px] text-ink-600">
-                        {account.password}
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => fillDemo(account)}
-                    className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg border border-brand-600/20 bg-brand-600/5 px-3 text-xs font-semibold text-brand-700 transition hover:border-brand-700/40 hover:bg-brand-600/10"
-                  >
-                    {isFilled ? (
-                      <Check size={13} aria-hidden="true" />
-                    ) : (
-                      <ArrowRight size={13} aria-hidden="true" />
-                    )}
-                    {isFilled ? t('auth.login.filled') : t('auth.login.fill')}
-                  </button>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      ) : null}
     </div>
   )
 }

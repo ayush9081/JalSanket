@@ -106,3 +106,49 @@ class FloodReportResponse(BaseModel):
         if value.tzinfo is None:
             value = value.replace(tzinfo=timezone.utc)
         return value.isoformat()
+
+
+AutomatedRiskSignalKind = Literal["heavy_rain", "flood", "waterlogging"]
+AutomatedRiskSignalSeverity = Literal["low", "moderate", "high"]
+AutomatedRiskSignalLevel = Literal["moderate", "high", "critical"]
+AutomatedRiskSignalSource = Literal[
+    "open_meteo_weather", "ndma_sachet", "open_meteo_rainfall"
+]
+
+
+class AutomatedRiskSignal(BaseModel):
+    """A clearly labelled live flood/heavy-rain risk signal.
+
+    These are derived from live weather and alert feeds, never from user
+    submissions and never written into the community flood_reports table.
+    """
+
+    id: str
+    title: str
+    description: str
+    kind: AutomatedRiskSignalKind = "heavy_rain"
+    severity: AutomatedRiskSignalSeverity = "moderate"
+    risk_level: AutomatedRiskSignalLevel | None = None
+    area_name: str | None = None
+    lat: float | None = None
+    lng: float | None = None
+    source_label: AutomatedRiskSignalSource
+    source_name: str
+    source_url: str | None = None
+    issued_at: datetime
+    expires_at: datetime | None = None
+    observed_24h_mm: float | None = None
+    forecast_24h_mm: float | None = None
+    rainfall_mm: float | None = None
+    rainfall_basis: Literal["last_24h", "next_24h"] | None = None
+    is_live: bool = True
+    is_automated: bool = True
+    data_label: Literal["automated_live_risk"] = "automated_live_risk"
+
+    @field_serializer("issued_at", "expires_at")
+    def serialize_times(self, value: datetime | None) -> str | None:
+        if value is None:
+            return None
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=timezone.utc)
+        return value.isoformat()

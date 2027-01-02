@@ -245,10 +245,10 @@ export default function ActiveAlertsPanel({ state }) {
       }
       aria-labelledby="active-alerts-title"
       aria-busy={loading ? 'true' : undefined}
-      className="glass-panel mt-5 overflow-hidden p-4 sm:p-6"
+      className="glass-panel mt-3 overflow-hidden p-3 sm:mt-5 sm:p-6"
     >
       {/* Header */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+      <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between lg:gap-3">
         <div className="min-w-0">
           <span className="eyebrow">
             <CloudRain size={12} aria-hidden="true" />
@@ -256,18 +256,18 @@ export default function ActiveAlertsPanel({ state }) {
           </span>
           <h2
             id="active-alerts-title"
-            className="mt-3 font-display text-xl font-bold tracking-tight text-ink-950"
+            className="mt-2 font-display text-base font-bold tracking-tight text-ink-950 sm:mt-3 sm:text-xl"
           >
             {t('alertsEngine.title')}
           </h2>
-          <p className="mt-1 max-w-2xl text-sm leading-relaxed text-ink-600">
+          <p className="mt-0.5 max-w-2xl text-[11px] leading-snug text-ink-600 sm:mt-1 sm:text-sm sm:leading-relaxed">
             {t('alertsEngine.subtitle')}
           </p>
         </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5 sm:gap-2">
           {areaName ? (
             <span
-              className="inline-flex min-h-[36px] max-w-full items-center gap-1.5 rounded-full border border-ink-950/15 bg-[rgba(251,250,247,0.92)] px-3 py-1.5 text-[11px] font-semibold text-ink-800"
+              className="inline-flex min-h-[32px] max-w-full items-center gap-1.5 rounded-full border border-ink-950/15 bg-[rgba(251,250,247,0.92)] px-2.5 py-1 text-[10px] font-semibold text-ink-800 sm:min-h-[36px] sm:px-3 sm:py-1.5 sm:text-[11px]"
               data-role="alert-area"
             >
               <MapPin size={12} className="shrink-0" aria-hidden="true" />
@@ -281,7 +281,7 @@ export default function ActiveAlertsPanel({ state }) {
             onClick={refresh}
             disabled={refreshing || loading || !canRun}
             data-action="refresh-alerts"
-            className="btn btn-secondary min-h-[44px] shrink-0 px-3 py-2 text-xs"
+            className="btn btn-secondary min-h-[44px] shrink-0 px-2.5 py-1.5 text-[11px] sm:px-3 sm:py-2 sm:text-xs"
           >
             <RefreshCw
               size={14}
@@ -296,11 +296,12 @@ export default function ActiveAlertsPanel({ state }) {
       {/* Loading */}
       {loading ? (
         <div
-          className="mt-5 flex items-center gap-2.5 rounded-2xl border border-ink-950/10 bg-white/70 px-4 py-5 text-sm text-ink-700"
+          className="mt-3 flex items-center gap-2 rounded-xl border border-ink-950/10 bg-white/70 px-3 py-2.5 text-xs text-ink-700 sm:mt-5 sm:gap-2.5 sm:rounded-2xl sm:px-4 sm:py-5 sm:text-sm"
           data-role="alert-loading"
           aria-live="polite"
         >
-          <Loader2 size={18} className="shrink-0 animate-spin text-brand-700" aria-hidden="true" />
+          <Loader2 size={16} className="shrink-0 animate-spin text-brand-700 sm:hidden" aria-hidden="true" />
+          <Loader2 size={18} className="hidden shrink-0 animate-spin text-brand-700 sm:block" aria-hidden="true" />
           <span>{t('alertsEngine.loading', { area: areaName || '…' })}</span>
         </div>
       ) : null}
@@ -308,10 +309,11 @@ export default function ActiveAlertsPanel({ state }) {
       {/* No usable location */}
       {showUnavailable ? (
         <p
-          className="mt-5 flex items-start gap-2 rounded-2xl border border-ink-950/10 bg-white/70 px-4 py-4 text-sm leading-relaxed text-ink-700"
+          className="mt-3 flex items-start gap-2 rounded-xl border border-ink-950/10 bg-white/70 px-3 py-2.5 text-xs leading-snug text-ink-700 sm:mt-5 sm:rounded-2xl sm:px-4 sm:py-4 sm:text-sm sm:leading-relaxed"
           data-role="alert-unavailable"
         >
-          <Info size={16} className="mt-0.5 shrink-0 text-brand-700" aria-hidden="true" />
+          <Info size={15} className="mt-0.5 shrink-0 text-brand-700 sm:hidden" aria-hidden="true" />
+          <Info size={16} className="mt-0.5 hidden shrink-0 text-brand-700 sm:block" aria-hidden="true" />
           <span>{t('alertsEngine.noLocation')}</span>
         </p>
       ) : null}
@@ -321,21 +323,22 @@ export default function ActiveAlertsPanel({ state }) {
         <div
           role="alert"
           data-role="alert-error"
-          className="mt-5 rounded-2xl border border-rose-600/30 bg-rose-600/10 p-4 text-sm text-rose-900"
+          className="mt-3 rounded-xl border border-rose-600/30 bg-rose-600/10 p-3 text-xs text-rose-900 sm:mt-5 sm:rounded-2xl sm:p-4 sm:text-sm"
         >
-          <p className="flex items-center gap-2 font-display text-base font-bold">
-            <TriangleAlert size={18} className="shrink-0 text-rose-700" aria-hidden="true" />
+          <p className="flex items-center gap-2 font-display text-sm font-bold sm:text-base">
+            <TriangleAlert size={16} className="shrink-0 text-rose-700 sm:hidden" aria-hidden="true" />
+            <TriangleAlert size={18} className="hidden shrink-0 text-rose-700 sm:block" aria-hidden="true" />
             {showPartialError ? t('alertsEngine.partialError') : t('alertsEngine.errorTitle')}
           </p>
           {showPartialError ? null : (
-            <p className="mt-1 text-xs leading-relaxed text-rose-800/85">
+            <p className="mt-1 text-[11px] leading-relaxed text-rose-800/85 sm:text-xs">
               {t('alertsEngine.errorText')}
             </p>
           )}
           <button
             type="button"
             onClick={refresh}
-            className="btn btn-secondary mt-3 min-h-[44px] px-4 py-2 text-xs"
+            className="btn btn-secondary mt-2 min-h-[44px] px-3 py-2 text-[11px] sm:mt-3 sm:px-4 sm:text-xs"
           >
             <RefreshCw size={14} aria-hidden="true" />
             {t('alertsEngine.retry')}
@@ -346,20 +349,20 @@ export default function ActiveAlertsPanel({ state }) {
       {/* Current live rainfall check */}
       {showCurrent ? (
         <div
-          className={`mt-5 rounded-2xl border p-4 sm:p-5 ${
+          className={`mt-3 rounded-xl border p-3 sm:mt-5 sm:rounded-2xl sm:p-5 ${
             evaluation.is_live ? toneFor(evaluation.level).panel : 'border-amber-600/35 bg-amber-500/[0.08]'
           }`}
           data-role="alert-current"
         >
-          <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex flex-wrap items-start justify-between gap-2 sm:gap-3">
             <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-ink-600">
+              <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-ink-600 sm:text-[10px] sm:tracking-[0.18em]">
                 {t('alertsEngine.currentTitle')}
               </p>
-              <div className="mt-2 flex flex-wrap items-center gap-2">
+              <div className="mt-1.5 flex flex-wrap items-center gap-1.5 sm:mt-2 sm:gap-2">
                 <span
                   data-role="alert-current-level"
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${toneFor(evaluation.level).badge}`}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider sm:px-2.5 sm:py-1 sm:text-[11px] ${toneFor(evaluation.level).badge}`}
                 >
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${toneFor(evaluation.level).dot}`}
@@ -370,37 +373,37 @@ export default function ActiveAlertsPanel({ state }) {
                 {evaluation.is_live ? (
                   <span
                     data-role="alert-source"
-                    className="inline-flex items-center gap-1 rounded-full border border-emerald-600/25 bg-emerald-600/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-800"
+                    className="inline-flex items-center gap-1 rounded-full border border-emerald-600/25 bg-emerald-600/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-800 sm:px-2.5 sm:py-1 sm:text-[10px]"
                   >
-                    <Radio size={11} aria-hidden="true" />
+                    <Radio size={10} aria-hidden="true" />
                     {t('alertsEngine.liveBadge')}
                   </span>
                 ) : (
                   <span
                     data-role="alert-source"
-                    className="inline-flex items-center gap-1 rounded-full border border-amber-600/35 bg-amber-500/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-900"
+                    className="inline-flex items-center gap-1 rounded-full border border-amber-600/35 bg-amber-500/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-900 sm:px-2.5 sm:py-1 sm:text-[10px]"
                   >
-                    <TriangleAlert size={11} aria-hidden="true" />
+                    <TriangleAlert size={10} aria-hidden="true" />
                     {t('alertsEngine.fallbackBadge')}
                   </span>
                 )}
               </div>
             </div>
             <div className="text-right">
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-ink-600">
+              <p className="text-[9px] font-bold uppercase tracking-[0.1em] text-ink-600 sm:text-[10px] sm:tracking-[0.18em]">
                 {t('alertsEngine.rainfall')}
               </p>
               <p
-                className="mt-0.5 font-display text-2xl font-extrabold tracking-tight text-ink-950 sm:text-3xl"
+                className="mt-0.5 font-display text-xl font-extrabold leading-none tracking-tight text-ink-950 sm:text-3xl"
                 data-role="alert-rainfall-mm"
               >
                 {metric(evaluation.rainfall_mm, 1)}{' '}
-                <span className="text-sm font-bold text-ink-600">{unit}</span>
+                <span className="text-[11px] font-bold text-ink-600 sm:text-sm">{unit}</span>
               </p>
             </div>
           </div>
 
-          <p className="mt-2.5 text-sm leading-relaxed text-ink-800">
+          <p className="mt-1.5 text-xs leading-snug text-ink-800 sm:mt-2.5 sm:text-sm sm:leading-relaxed">
             {evaluation.is_live
               ? t(`alertsEngine.levelHints.${evaluation.level}`)
               : t('alertsEngine.fallbackTitle')}
@@ -408,21 +411,25 @@ export default function ActiveAlertsPanel({ state }) {
 
           {evaluation.is_live ? (
             <>
-              <dl className="mt-3 grid gap-2 sm:grid-cols-2">
-                <div className="flex items-center justify-between gap-2 rounded-xl border border-ink-950/[0.08] bg-white/70 px-3 py-2">
-                  <dt className="text-[11px] text-ink-600">{t('alertsEngine.observed')}</dt>
-                  <dd className="text-xs font-semibold text-ink-900">
+              <dl className="mt-2 grid grid-cols-2 gap-1.5 sm:mt-3 sm:gap-2">
+                <div className="flex flex-col items-start gap-0.5 rounded-lg border border-ink-950/[0.08] bg-white/70 px-2.5 py-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2 sm:rounded-xl sm:px-3 sm:py-2">
+                  <dt className="text-[10px] leading-tight text-ink-600 sm:text-[11px]">
+                    {t('alertsEngine.observed')}
+                  </dt>
+                  <dd className="text-[11px] font-semibold leading-tight text-ink-900 sm:text-xs">
                     {metric(evaluation.observed_24h_mm, 1)} {unit}
                   </dd>
                 </div>
-                <div className="flex items-center justify-between gap-2 rounded-xl border border-ink-950/[0.08] bg-white/70 px-3 py-2">
-                  <dt className="text-[11px] text-ink-600">{t('alertsEngine.forecast')}</dt>
-                  <dd className="text-xs font-semibold text-ink-900">
+                <div className="flex flex-col items-start gap-0.5 rounded-lg border border-ink-950/[0.08] bg-white/70 px-2.5 py-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2 sm:rounded-xl sm:px-3 sm:py-2">
+                  <dt className="text-[10px] leading-tight text-ink-600 sm:text-[11px]">
+                    {t('alertsEngine.forecast')}
+                  </dt>
+                  <dd className="text-[11px] font-semibold leading-tight text-ink-900 sm:text-xs">
                     {metric(evaluation.forecast_24h_mm, 1)} {unit}
                   </dd>
                 </div>
               </dl>
-              <p className="mt-2 text-xs leading-relaxed text-ink-600">
+              <p className="mt-1.5 text-[10px] leading-snug text-ink-600 sm:mt-2 sm:text-xs sm:leading-relaxed">
                 {t('alertsEngine.basisLine', {
                   basis: t(`alertsEngine.basisLabels.${evaluation.rainfall_basis}`),
                 })}
@@ -430,21 +437,21 @@ export default function ActiveAlertsPanel({ state }) {
             </>
           ) : (
             <div
-              className="mt-3 rounded-xl border border-amber-600/30 bg-white/70 px-3 py-2.5 text-xs leading-relaxed text-amber-900"
+              className="mt-2 rounded-lg border border-amber-600/30 bg-white/70 px-2.5 py-2 text-[11px] leading-snug text-amber-900 sm:mt-3 sm:rounded-xl sm:px-3 sm:py-2.5 sm:text-xs sm:leading-relaxed"
               data-role="alert-fallback-note"
             >
               <p>{t('alertsEngine.fallbackText', { area: evaluation.area_name || areaName })}</p>
               {evaluation.fallback_reason ? (
-                <p className="mt-1 text-[11px] text-amber-800/80">
+                <p className="mt-1 text-[10px] text-amber-800/80 sm:text-[11px]">
                   {t('alertsEngine.fallbackReason', { reason: evaluation.fallback_reason })}
                 </p>
               ) : null}
             </div>
           )}
 
-          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-600">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-ink-600 sm:mt-3 sm:text-[11px]">
             <span className="inline-flex items-center gap-1">
-              <Clock3 size={12} aria-hidden="true" />
+              <Clock3 size={11} aria-hidden="true" />
               {t('alertsEngine.checkedAt', {
                 time: formatTime(evaluation.evaluated_at, language),
               })}
@@ -463,18 +470,23 @@ export default function ActiveAlertsPanel({ state }) {
       !hasActive &&
       ['low', 'moderate'].includes(evaluation.level) ? (
         <div
-          className="mt-4 rounded-2xl border border-emerald-600/25 bg-emerald-600/[0.06] p-4"
+          className="mt-2.5 rounded-xl border border-emerald-600/25 bg-emerald-600/[0.06] p-2.5 sm:mt-4 sm:rounded-2xl sm:p-4"
           data-role="alert-clear"
         >
-          <p className="flex items-start gap-2 font-display text-base font-bold text-emerald-900">
+          <p className="flex items-start gap-1.5 font-display text-xs font-bold text-emerald-900 sm:gap-2 sm:text-base">
+            <CheckCircle2
+              size={15}
+              className="mt-0.5 shrink-0 text-emerald-700 sm:hidden"
+              aria-hidden="true"
+            />
             <CheckCircle2
               size={18}
-              className="mt-0.5 shrink-0 text-emerald-700"
+              className="mt-0.5 hidden shrink-0 text-emerald-700 sm:block"
               aria-hidden="true"
             />
             {t('alertsEngine.clearTitle', { area: evaluation.area_name || areaName })}
           </p>
-          <p className="mt-1 text-xs leading-relaxed text-emerald-800/85">
+          <p className="mt-0.5 text-[11px] leading-snug text-emerald-800/85 sm:mt-1 sm:text-xs sm:leading-relaxed">
             {t('alertsEngine.clearText', {
               level: t(`alertsEngine.levelLabels.${evaluation.level}`),
               mm: metric(evaluation.rainfall_mm, 1),
@@ -485,29 +497,31 @@ export default function ActiveAlertsPanel({ state }) {
 
       {showCurrent && !evaluation.is_live && !hasActive ? (
         <p
-          className="mt-4 flex items-start gap-2 rounded-2xl border border-amber-600/30 bg-amber-500/[0.06] px-3.5 py-3 text-xs leading-relaxed text-amber-900"
+          className="mt-2.5 flex items-start gap-2 rounded-xl border border-amber-600/30 bg-amber-500/[0.06] px-2.5 py-2 text-[11px] leading-snug text-amber-900 sm:mt-4 sm:rounded-2xl sm:px-3.5 sm:py-3 sm:text-xs sm:leading-relaxed"
           data-role="alert-fallback-summary"
         >
-          <Info size={15} className="mt-0.5 shrink-0 text-amber-700" aria-hidden="true" />
+          <Info size={14} className="mt-0.5 shrink-0 text-amber-700 sm:hidden" aria-hidden="true" />
+          <Info size={15} className="mt-0.5 hidden shrink-0 text-amber-700 sm:block" aria-hidden="true" />
           <span>{t('alertsEngine.fallbackText', { area: evaluation.area_name || areaName })}</span>
         </p>
       ) : null}
 
       {/* Manual Test Alert */}
       <div
-        className="mt-5 rounded-2xl border border-ink-950/10 bg-white/75 p-4"
+        className="mt-3 rounded-xl border border-ink-950/10 bg-white/75 p-2.5 sm:mt-5 sm:rounded-2xl sm:p-4"
         data-role="test-alert-box"
         data-test-state={
           testBusy ? 'sending' : result ? `result-${deliveryStatus || 'unknown'}` : testError ? 'error' : 'idle'
         }
       >
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:flex-nowrap sm:items-start sm:gap-3">
           <div className="min-w-0">
-            <p className="flex items-center gap-2 font-display text-sm font-bold text-ink-950">
-              <FlaskConical size={15} className="shrink-0 text-brand-700" aria-hidden="true" />
+            <p className="flex items-center gap-1.5 font-display text-xs font-bold text-ink-950 sm:gap-2 sm:text-sm">
+              <FlaskConical size={14} className="shrink-0 text-brand-700 sm:hidden" aria-hidden="true" />
+              <FlaskConical size={15} className="hidden shrink-0 text-brand-700 sm:block" aria-hidden="true" />
               {t('alertsEngine.test.title')}
             </p>
-            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-ink-600">
+            <p className="sr-only mt-1 max-w-2xl text-xs leading-relaxed text-ink-600 sm:not-sr-only sm:block">
               {t('alertsEngine.test.text')}
             </p>
           </div>
@@ -516,7 +530,7 @@ export default function ActiveAlertsPanel({ state }) {
             onClick={testAlert.send}
             disabled={testDisabled}
             data-action="send-test-alert"
-            className="btn btn-secondary min-h-[44px] shrink-0 px-4 py-2 text-xs"
+            className="btn btn-secondary min-h-[44px] shrink-0 px-2.5 py-1.5 text-[11px] sm:px-4 sm:py-2 sm:text-xs"
           >
             {testBusy ? (
               <Loader2 size={14} className="animate-spin" aria-hidden="true" />
@@ -594,8 +608,9 @@ export default function ActiveAlertsPanel({ state }) {
       </div>
 
       {/* Prototype disclaimer */}
-      <p className="mt-4 flex items-start gap-2 text-[11px] leading-relaxed text-ink-600">
-        <Info size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
+      <p className="mt-2.5 flex items-start gap-1.5 text-[10px] leading-snug text-ink-600 sm:mt-4 sm:gap-2 sm:text-[11px] sm:leading-relaxed">
+        <Info size={12} className="mt-0.5 shrink-0 sm:hidden" aria-hidden="true" />
+        <Info size={13} className="mt-0.5 hidden shrink-0 sm:block" aria-hidden="true" />
         <span>{t('alertsEngine.disclaimer')}</span>
       </p>
     </section>

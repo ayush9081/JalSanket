@@ -77,8 +77,17 @@ class Shelter(Base):
         onupdate=func.now(),
     )
 
+    @property
+    def status(self) -> str:
+        """Derived status kept in sync with the stored flag and spaces."""
+        if not self.is_operational:
+            return "standby"
+        if self.available_spots == 0:
+            return "full"
+        return "operational"
+
     def __repr__(self) -> str:  # pragma: no cover - debugging helper
         return (
             f"<Shelter id={self.id} name={self.name!r} "
-            f"label={self.data_label!r} open={self.is_operational}>"
+            f"label={self.data_label!r} status={self.status!r}>"
         )

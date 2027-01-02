@@ -12,13 +12,16 @@ from app.models.report import FloodReport
 from app.models.timeline import TimelineEvent
 from app.models.user import User
 from app.schemas.report import (
+    AutomatedRiskSignal,
     FloodReportCreate,
     FloodReportResponse,
     PhotoUploadRequest,
     PhotoUploadResponse,
 )
+from app.services.automated_risk_service import build_automated_risk_signals
 from app.services.geo import haversine_km
 from app.services.uploads import save_report_photo, validate_photo_url
+from app.services.weather_service import fetch_weather
 from app.utils.security import get_current_verified_user
 
 router = APIRouter(prefix="/reports", tags=["Community Reports"])
@@ -54,7 +57,9 @@ def list_reports(
     lat: Annotated[float | None, Query(ge=-90, le=90)] = None,
     lng: Annotated[float | None, Query(ge=-180, le=180)] = None,
 ) -> list[FloodReportResponse]:
-    stmt = select(FloodReport)
+    # Community listing contains real citizen submissions only; seeded
+    # sample_prototype rows are never shown as if they were live reports.
+    stmt = select(FloodReport).where(FloodReport.data_label == "user_submitted")
     if status_filter != "all":
         stmt = stmt.where(FloodReport.status == status_filter)
     if category != "all":
@@ -92,6 +97,33 @@ def list_my_reports(
         .limit(limit)
     )
     return [FloodReportResponse.model_validate(row) for row in rows]
+
+
+@router.get(
+    "/automated-risk",
+    response_model=list[AutomatedRiskSignal],
+    summary="Live automated flood/heavy-rain risk signals for an area",
+    description=(
+        "Returns clearly labelled live automated risk signals derived from "
+        "Open-Meteo rainfall and NDMA SACHET/Open-Meteo alerts for the given "
+        "coordinates. These are not user-submitted reports and are never "
+        "written into the community reports table."
+    ),
+)
+def list_automated_risk_signals(
+    current_user: CurrentUser,
+    lat: Annotated[float, Query(ge=-90, le=90)],
+    lng: Annotated[float, Query(ge=-180, le=180)],
+    area_name: Annotated[str | None, Query(max_length=120)] = None,
+) -> list[AutomatedRiskSignal]:
+    clean_area = " ".join((area_name or "").split())[:120] or None
+    snapshot = fetch_weather(lat, lng)
+    return build_automated_risk_signals(
+        snapshot=snapshot,
+        lat=lat,
+        lng=lng,
+        area_name=clean_area,
+    )
 
 
 @router.post(

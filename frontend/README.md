@@ -34,9 +34,8 @@ Copy `.env.example` to `.env` if you need to override defaults:
 | Variable | Default | Description |
 | --- | --- | --- |
 | `VITE_API_URL` | `http://localhost:8000` | Backend base URL (no trailing slash, no `/api` suffix). Report photos are resolved against this origin (`/uploads/...`) |
-| `VITE_SHOW_DEMO_CREDENTIALS` | unset | `true` shows the local demo-account quick-fill panel in production builds too |
 
-During `npm run dev`, the login page always shows the demo quick-fill panel for the seeded local accounts. Weather, place search, AI, upload and OSRM settings live in `backend/.env` (see the root README).
+Weather, place search, AI, upload and OSRM settings live in `backend/.env` (see the root README).
 
 ## Source layout
 

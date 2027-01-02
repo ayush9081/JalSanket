@@ -1,4 +1,12 @@
-import { Clock, CloudRain, Droplets, Info, Radio, Thermometer } from 'lucide-react'
+import {
+  Clock,
+  CloudRain,
+  Droplets,
+  Info,
+  Radio,
+  RefreshCw,
+  Thermometer,
+} from 'lucide-react'
 import { useLanguage } from '../../context/LanguageContext'
 import useLiveWeather from '../../hooks/useLiveWeather'
 import { formatTime, metric } from '../../utils/format'
@@ -8,17 +16,17 @@ import LiveDataBadge from '../weather/LiveDataBadge'
  * Compact live-weather strip for the public landing page.
  *
  * It calls GET /api/weather/live without coordinates, so the backend uses its
- * default zone: Bhagalpur's Ganga riverside ward. Only live Open-Meteo
- * temperature/rainfall are shown here; the flood indicators in the Zone
- * preview card stay clearly labelled as illustrative samples.
+ * default zone: Bhagalpur's Ganga riverside ward. Live Open-Meteo temperature,
+ * rainfall and humidity are shown with source and freshness badges.
  */
 export default function LiveWeatherStrip() {
   const { t, language } = useLanguage()
-  const { live, loading, error } = useLiveWeather({ useDefault: true })
+  const { live, loading, refreshing, error, refresh } = useLiveWeather({ useDefault: true })
 
   const current = live?.current
   const rainfall = live?.rainfall
   const isLive = live?.is_live === true
+  const cached = isLive && live?.cache?.hit === true
   const areaLabel = live?.location?.is_default
     ? t('landing.liveWeather.defaultZone')
     : live?.location?.area_name || t('landing.liveWeather.defaultZone')
@@ -47,7 +55,7 @@ export default function LiveWeatherStrip() {
             <Radio size={13} aria-hidden="true" />
             {t('landing.liveWeather.eyebrow')}
           </span>
-          <LiveDataBadge isLive={isLive} loading={loading && !live} />
+          <LiveDataBadge isLive={isLive} cached={cached} loading={loading && !live} />
           <p className="min-w-0 text-sm font-semibold leading-snug text-ink-950">
             {live
               ? t('landing.liveWeather.title', { area: areaLabel })
@@ -106,14 +114,59 @@ export default function LiveWeatherStrip() {
           </dl>
           <p className="mt-2.5 flex items-start gap-2 text-[11px] leading-relaxed text-ink-600">
             <Info size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
-            <span>{isLive ? t('landing.liveWeather.note') : t('landing.liveWeather.fallback')}</span>
+            <span>
+              {isLive
+                ? cached
+                  ? t('landing.liveWeather.cached')
+                  : t('landing.liveWeather.note')
+                : t('landing.liveWeather.fallback')}
+            </span>
           </p>
+          {error ? (
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+              <p
+                role="status"
+                className="flex items-start gap-2 text-xs leading-relaxed text-amber-800"
+              >
+                <Info size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+                <span>{t('weather.liveData.staleRefreshNote')}</span>
+              </p>
+              <button
+                type="button"
+                onClick={refresh}
+                disabled={refreshing}
+                className="btn btn-secondary min-h-[44px] shrink-0 px-3 py-2 text-xs"
+              >
+                <RefreshCw
+                  size={13}
+                  className={refreshing ? 'animate-spin' : undefined}
+                  aria-hidden="true"
+                />
+                {refreshing ? t('weather.refreshing') : t('weather.retry')}
+              </button>
+            </div>
+          ) : null}
         </>
       ) : error ? (
-        <p className="mt-1 flex items-start gap-2 text-xs leading-relaxed text-amber-800">
-          <Info size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-          <span>{t('landing.liveWeather.error')}</span>
-        </p>
+        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <p className="flex items-start gap-2 text-xs leading-relaxed text-amber-800">
+            <Info size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+            <span>{t('landing.liveWeather.error')}</span>
+          </p>
+          <button
+            type="button"
+            onClick={refresh}
+            disabled={refreshing}
+            className="btn btn-secondary min-h-[44px] shrink-0 px-3 py-2 text-xs"
+          >
+            <RefreshCw
+              size={13}
+              className={refreshing ? 'animate-spin' : undefined}
+              aria-hidden="true"
+            />
+            {refreshing ? t('weather.refreshing') : t('weather.retry')}
+          </button>
+        </div>
       ) : null}
     </section>
   )

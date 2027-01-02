@@ -1,4 +1,4 @@
-import { CloudOff, Loader2, Radio } from 'lucide-react'
+import { Clock, CloudOff, Loader2, Radio } from 'lucide-react'
 import { useLanguage } from '../../context/LanguageContext'
 
 const BASE =
@@ -6,11 +6,14 @@ const BASE =
 
 /**
  * Explicit source pill for live-weather cards fed by GET /api/weather/live:
- * green "Live Data" when Open-Meteo answered, amber "Fallback estimate" when
- * the backend had to fall back, and a neutral loading state.
+ * - green "Live Data" when Open-Meteo answered with a fresh fetch
+ * - blue "Cached data" when that live answer came from the in-process cache
+ * - amber "Fallback estimate" / "Partly live" for fallback or mixed payloads
+ * - neutral loading state
  */
 export default function LiveDataBadge({
   isLive = false,
+  cached = false,
   partial = false,
   loading = false,
   className = '',
@@ -25,6 +28,18 @@ export default function LiveDataBadge({
       >
         <Loader2 size={12} className="animate-spin" aria-hidden="true" />
         {t('weather.liveData.loadingBadge')}
+      </span>
+    )
+  }
+
+  if (isLive && cached) {
+    return (
+      <span
+        className={`${BASE} border-sky-600/35 bg-sky-600/10 text-sky-800 ${className}`}
+        data-live-state="cached"
+      >
+        <Clock size={12} aria-hidden="true" />
+        {t('weather.liveData.cachedBadge')}
       </span>
     )
   }

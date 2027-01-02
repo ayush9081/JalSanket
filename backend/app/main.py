@@ -3,25 +3,30 @@
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.config import DEV_JWT_SECRET, settings
 from app.database import init_db
+from app.services.rate_limit import RateLimitMiddleware
 from app.routers import (
+    admin,
     alert_engine,
     alerts,
     auth,
     circle,
     flood_risk,
     help_requests,
+    places,
     reports,
     routes,
     safety_directory,
     shelters,
     sos,
     timeline,
+    water,
     weather,
 )
 
@@ -57,8 +62,8 @@ async def lifespan(_app: FastAPI):
     else:
         logger.warning(
             "Email delivery is not configured (EMAIL_PROVIDER=%s). New sign-ups "
-            "stay unverified; in development the verification link is written to "
-            "this log only. See backend/.env.example to configure Resend or SMTP.",
+            "stay unverified and no verification code is logged or returned. "
+            "See backend/.env.example to configure Resend or SMTP.",
             settings.email_provider,
         )
     yield
@@ -92,25 +97,55 @@ app = FastAPI(
         "and a transparent reference directory of Bihar relief camps / safe "
         "shelters and published emergency helpline numbers. SOS check-ins are "
         "prototype notifications and are never dispatched to police, NDRF, "
-        "ambulances or other emergency responders - call 112 in real danger."
+        "ambulances or other emergency responders - call 112 in real danger. "
+        "The /api/alerts/live feed adds live All-India alerts from the public "
+        "NDMA SACHET feed (cached in-process, with a labelled Open-Meteo "
+        "rainfall fallback when SACHET is unreachable); dispatch previews stay "
+        "simulated and send nothing. Feature 4 adds clean public /api/weather/current and "
+        "/api/weather/forecast endpoints, modelled daily river discharge from "
+        "the keyless Open-Meteo Flood API (/api/water/river) and coastal / "
+        "sea-level context from the Open-Meteo Marine API for coastal points "
+        "only (/api/water/coastal). Inland locations such as Patna and "
+        "Bhagalpur are explicitly marked inland with no sea-level readings, "
+        "river discharge is modelled rather than an official gauge reading, "
+        "and none of this is an official flood warning."
     ),
     lifespan=lifespan,
 )
 
+# Rate limiting wraps the API routes; CORS is added last so it stays the
+# outermost layer and 429 responses still carry CORS + Retry-After headers.
+app.add_middleware(RateLimitMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Retry-After", "X-RateLimit-Limit", "X-RateLimit-Remaining"],
 )
 
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Return a clean JSON 500 without leaking internals or tracebacks."""
+    logger.exception(
+        "Unhandled error on %s %s: %s", request.method, request.url.path, type(exc).__name__
+    )
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Something went wrong on the server. Please try again."},
+    )
+
 app.include_router(auth.router, prefix=settings.api_prefix)
+app.include_router(admin.router, prefix=settings.api_prefix)
 app.include_router(weather.router, prefix=settings.api_prefix)
 app.include_router(flood_risk.router, prefix=settings.api_prefix)
+app.include_router(water.router, prefix=settings.api_prefix)
 app.include_router(shelters.router, prefix=settings.api_prefix)
 app.include_router(reports.router, prefix=settings.api_prefix)
 app.include_router(routes.router, prefix=settings.api_prefix)
+app.include_router(places.router, prefix=settings.api_prefix)
 app.include_router(timeline.router, prefix=settings.api_prefix)
 app.include_router(alerts.router, prefix=settings.api_prefix)
 app.include_router(alert_engine.router, prefix=settings.api_prefix)
@@ -143,9 +178,14 @@ def read_root() -> dict[str, str]:
             "Alert. Feature 3 adds Emergency SOS and I'm Safe check-ins emailed "
             "to the account holder and verified Family Circle contacts, plus a "
             "reference directory of Bihar relief camps / safe shelters and "
-            "published helpline numbers. Simulated alerts, help requests and SOS "
-            "check-ins are never sent to carriers, responders or authorities, "
-            "and alert emails are not an official flood warning service."
+            "published helpline numbers. Feature 4 adds clean public weather "
+            "current/forecast endpoints, modelled daily river discharge from "
+            "the keyless Open-Meteo Flood API and coastal / sea-level context "
+            "for coastal points only (inland cities show no sea-level "
+            "readings). Simulated alerts, help requests and SOS check-ins are "
+            "never sent to carriers, responders or authorities, river "
+            "discharge is not an official gauge reading, and alert emails are "
+            "not an official flood warning service."
         ),
     }
 

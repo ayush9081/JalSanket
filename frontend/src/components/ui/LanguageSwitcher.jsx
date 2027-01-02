@@ -7,7 +7,8 @@ const OPTIONS = [
 ]
 
 /**
- * EN / हिंदी segmented toggle.
+ * EN / हिंदी segmented toggle inside a pressed inset track; the active
+ * language sits on a compact raised pill.
  * Saves locally via LanguageContext and syncs to the backend when logged in.
  */
 export default function LanguageSwitcher({ className = '' }) {
@@ -27,7 +28,7 @@ export default function LanguageSwitcher({ className = '' }) {
     <div
       role="group"
       aria-label={t('nav.languageGroup')}
-      className={`inline-flex shrink-0 items-center rounded-xl border border-ink-950/15 bg-paper-light/95 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9)] backdrop-blur ${className}`}
+      className={`neu-inset-sm inline-flex shrink-0 items-center gap-0.5 rounded-full p-1 ${className}`}
     >
       {OPTIONS.map((option) => {
         const active = language === option.code
@@ -40,10 +41,10 @@ export default function LanguageSwitcher({ className = '' }) {
             aria-label={t(option.ariaKey)}
             title={t(option.ariaKey)}
             onClick={() => handleSelect(option.code)}
-            className={`inline-flex h-11 min-w-[44px] items-center justify-center rounded-[11px] px-2.5 text-xs font-bold transition duration-200 sm:px-3.5 ${
+            className={`inline-flex h-11 min-w-[44px] items-center justify-center rounded-full px-2.5 text-xs font-bold transition duration-200 sm:px-3 ${
               active
-                ? 'bg-brand-700 text-white shadow-[0_6px_16px_-8px_rgba(15,76,58,0.8)]'
-                : 'text-ink-800 hover:bg-ink-950/[0.06] hover:text-ink-950'
+                ? 'neu-raised-sm text-brand-800'
+                : 'text-ink-600 hover:text-ink-950'
             }`}
           >
             {option.label}

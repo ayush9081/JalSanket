@@ -73,10 +73,10 @@ export function formatDayLabel(timeString, language) {
   }
 }
 
-export function relativeTimeParts(value) {
+export function relativeTimeParts(value, now = Date.now()) {
   const date = toDate(value)
   if (!date) return null
-  const diffMs = Date.now() - date.getTime()
+  const diffMs = now - date.getTime()
   if (diffMs < 60_000) return { unit: 'justNow', value: 0 }
   const minutes = Math.floor(diffMs / 60_000)
   if (minutes < 60) return { unit: 'minute', value: Math.max(1, minutes) }
@@ -85,9 +85,12 @@ export function relativeTimeParts(value) {
   return { unit: 'day', value: Math.floor(hours / 24) }
 }
 
-/** Translated relative time, e.g. "3 h ago" / "3 घंटे पहले". */
-export function formatRelative(value, t) {
-  const parts = relativeTimeParts(value)
+/**
+ * Translated relative time, e.g. "3 h ago" / "3 घंटे पहले".
+ * Pass `now` (ms) to re-render cleanly from a ticking clock.
+ */
+export function formatRelative(value, t, now = Date.now()) {
+  const parts = relativeTimeParts(value, now)
   if (!parts) return '—'
   if (parts.unit === 'justNow') return t('common.ago.justNow')
   return t(`common.ago.${parts.unit}`, { n: parts.value })

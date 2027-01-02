@@ -9,7 +9,7 @@ export default function AppLayout() {
     <div className="relative flex min-h-screen flex-col">
       <PageBackground />
       <div className="relative z-10 flex min-h-screen flex-col">
-        <Navbar />
+        <Navbar quickNav />
         <main className="flex-1">
           <Outlet />
         </main>

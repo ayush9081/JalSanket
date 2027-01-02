@@ -15,12 +15,16 @@ import LocationBar from '../components/location/LocationBar'
 import FloodMapTabs from '../components/map/FloodMapTabs'
 import MapView from '../components/map/MapView'
 import {
+  buildAutomatedRiskPopupHtml,
   buildReportPopupHtml,
   buildShelterPopupHtml,
   buildUserPopupHtml,
   escapeHtml,
 } from '../components/map/mapUtils'
+import InfoDisclosureChip from '../components/ui/InfoDisclosureChip'
+import PhotoSlider from '../components/ui/PhotoSlider'
 import DataSourceBadges from '../components/weather/DataSourceBadges'
+import WaterContextCards from '../components/weather/WaterContextCards'
 import { locationDisplayLabel } from '../config/locations'
 import { RISK_TONES, SEVERITY_COLORS, SHELTER_MARKER_COLORS } from '../config/mapStyles'
 import { useLanguage } from '../context/LanguageContext'
@@ -32,6 +36,7 @@ const MINI_USER_POPUP = (label) =>
   `<div class="js-popup"><div class="js-popup__eyebrow">${escapeHtml(label)}</div></div>`
 
 const LAYER_KEYS = ['you', 'shelters', 'reports']
+const EMPTY_RISK_SIGNALS = []
 
 export default function FloodMapPage() {
   const { t, language } = useLanguage()
@@ -85,9 +90,14 @@ export default function FloodMapPage() {
   }, [loadLayers])
 
   const activeReports = useMemo(
-    () => layerData.reports.filter((report) => report.status !== 'rejected'),
+    () =>
+      layerData.reports.filter(
+        (report) =>
+          report.status !== 'rejected' && report.data_label !== 'sample_prototype',
+      ),
     [layerData.reports],
   )
+  const automatedRiskSignals = overview?.automated_risk_signals || EMPTY_RISK_SIGNALS
 
   // ?focus=shelter&id=3 or ?focus=report&id=5
   const focusKind = searchParams.get('focus')
@@ -174,10 +184,38 @@ export default function FloodMapPage() {
           popup: buildReportPopupHtml(report, t, language),
         })
       })
+      automatedRiskSignals.forEach((signal) => {
+        if (!Number.isFinite(Number(signal.lat)) || !Number.isFinite(Number(signal.lng))) {
+          return
+        }
+        items.push({
+          key: `automated-${signal.id}`,
+          kind: 'automated',
+          id: signal.id,
+          lat: Number(signal.lat),
+          lng: Number(signal.lng),
+          color: SEVERITY_COLORS[signal.severity] || SEVERITY_COLORS.moderate,
+          size: 28,
+          pulse: true,
+          title: signal.title,
+          popup: buildAutomatedRiskPopupHtml(signal, t, language),
+        })
+      })
     }
 
     return items
-  }, [layers, overview, layerData.shelters, activeReports, lat, lng, locationLabel, t, language])
+  }, [
+    layers,
+    overview,
+    layerData.shelters,
+    activeReports,
+    automatedRiskSignals,
+    lat,
+    lng,
+    locationLabel,
+    t,
+    language,
+  ])
 
   const weather = overview?.weather
   const analysis = overview?.ai_analysis
@@ -208,15 +246,15 @@ export default function FloodMapPage() {
   }
 
   return (
-    <div className="section-shell py-6 sm:py-8 lg:py-9">
+    <div className="section-shell py-4 sm:py-8 lg:py-9">
       {/* Header */}
       <nav
         aria-label={t('map.breadcrumbLabel')}
-        className="mb-3 flex flex-wrap items-center gap-1.5 text-xs text-ink-600"
+        className="mb-1 flex flex-wrap items-center gap-1.5 text-xs text-ink-600 sm:mb-3"
       >
         <Link
           to="/dashboard"
-          className="inline-flex min-h-[36px] items-center rounded px-1 font-medium text-ink-600 transition hover:text-brand-700"
+          className="inline-flex min-h-[44px] items-center rounded px-2 font-medium text-ink-600 transition hover:text-brand-700"
         >
           {t('common.dashboard')}
         </Link>
@@ -230,10 +268,10 @@ export default function FloodMapPage() {
             <span className="h-1.5 w-1.5 rounded-full bg-brand-700" aria-hidden="true" />
             {t('map.eyebrow')}
           </span>
-          <h1 className="mt-3 font-display text-2xl font-bold leading-tight tracking-tight text-ink-950 sm:text-3xl lg:text-4xl">
+          <h1 className="mt-1.5 font-display text-[22px] font-bold leading-tight tracking-tight text-ink-950 sm:mt-2.5 sm:text-3xl lg:text-4xl">
             {t('map.title')}
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-ink-700/90 sm:text-base">
+          <p className="mt-1 text-[13px] leading-snug text-ink-700/90 sm:mt-1.5 sm:text-base">
             {t('map.subtitle')}
           </p>
         </div>
@@ -244,7 +282,7 @@ export default function FloodMapPage() {
             loadLayers()
           }}
           disabled={layersLoading || overviewLoading}
-          className="btn btn-secondary w-full shrink-0 px-4 text-sm sm:w-auto"
+          className="btn btn-secondary hidden min-h-[44px] shrink-0 px-4 text-sm lg:inline-flex"
         >
           <RefreshCw
             size={15}
@@ -255,12 +293,33 @@ export default function FloodMapPage() {
         </button>
       </div>
 
-      <FloodMapTabs active="local" />
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+        <FloodMapTabs active="local" className="min-w-0" />
+        <button
+          type="button"
+          onClick={() => {
+            refreshOverview()
+            loadLayers()
+          }}
+          disabled={layersLoading || overviewLoading}
+          aria-label={
+            layersLoading || overviewLoading ? t('weather.refreshing') : t('weather.refresh')
+          }
+          title={layersLoading || overviewLoading ? t('weather.refreshing') : t('weather.refresh')}
+          className="btn btn-secondary ml-auto inline-flex h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center px-0 lg:hidden"
+        >
+          <RefreshCw
+            size={16}
+            className={layersLoading || overviewLoading ? 'animate-spin' : undefined}
+            aria-hidden="true"
+          />
+        </button>
+      </div>
 
       {focusMissing ? (
         <div
           role="alert"
-          className="mt-4 flex flex-col gap-3 rounded-2xl border border-amber-600/30 bg-amber-600/10 p-4 text-sm text-amber-800 sm:flex-row sm:items-center sm:justify-between"
+          className="mt-3 flex flex-col gap-3 rounded-2xl border border-amber-600/30 bg-amber-600/10 p-4 text-sm text-amber-800 sm:flex-row sm:items-center sm:justify-between"
         >
           <p className="flex items-start gap-2 leading-relaxed">
             <TriangleAlert size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
@@ -272,9 +331,9 @@ export default function FloodMapPage() {
         </div>
       ) : null}
 
-      <div className="mt-5 grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-6">
+      <div className="mt-4 grid gap-4 sm:mt-5 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-6">
         {/* Map — first on mobile */}
-        <div className="order-1 min-w-0 lg:order-2">
+        <div className="order-1 min-w-0 lg:order-2 lg:col-start-2 lg:row-start-1">
           <div className="relative z-0 isolate h-[380px] overflow-hidden rounded-3xl border border-brand-500/20 bg-paper-light shadow-card-deep sm:h-[500px] lg:h-[calc(100vh-250px)] lg:min-h-[560px] lg:max-h-[820px]">
             <MapView
               center={mapCenter}
@@ -301,6 +360,11 @@ export default function FloodMapPage() {
                   <span className="rounded-full border border-amber-600/25 bg-white/90 px-3 py-1.5 text-[11px] font-semibold text-amber-800 backdrop-blur">
                     {t('map.chip.reports', { shown: counts.reports, total: activeReports.length })}
                   </span>
+                  {layers.reports && automatedRiskSignals.length > 0 ? (
+                    <span className="rounded-full border border-rose-600/25 bg-white/90 px-3 py-1.5 text-[11px] font-semibold text-rose-800 backdrop-blur">
+                      {t('map.chip.automatedRisks', { count: automatedRiskSignals.length })}
+                    </span>
+                  ) : null}
                 </>
               )}
             </div>
@@ -336,7 +400,7 @@ export default function FloodMapPage() {
             >
               <span className="flex items-start gap-2">
                 <Info size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-                {t('map.weatherUnavailable')}
+                {overview ? t('map.weatherStale') : t('map.weatherUnavailable')}
               </span>
               <button
                 type="button"
@@ -350,7 +414,7 @@ export default function FloodMapPage() {
         </div>
 
         {/* Sidebar */}
-        <aside className="order-2 min-w-0 space-y-4 lg:order-1">
+        <aside className="order-2 min-w-0 space-y-4 lg:order-1 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <LocationBar compact />
 
           {/* Conditions */}
@@ -568,6 +632,17 @@ export default function FloodMapPage() {
                 </span>
                 {t('map.legend.reportHigh')}
               </li>
+              {automatedRiskSignals.length > 0 ? (
+                <li className="flex items-center gap-2.5 text-xs text-ink-700">
+                  <span
+                    className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border border-dashed border-rose-700 text-[8px] font-black text-rose-800"
+                    aria-hidden="true"
+                  >
+                    !
+                  </span>
+                  {t('map.legend.automatedRisk')}
+                </li>
+              ) : null}
             </ul>
           </section>
 
@@ -582,17 +657,16 @@ export default function FloodMapPage() {
           <p className="-mt-1 text-center text-[11px] text-ink-600">{t('map.recenterHint')}</p>
 
           {!layersLoading && !layersError ? (
-            <p className="flex items-start gap-2 rounded-2xl border border-ink-950/10 bg-white/70 px-3.5 py-3 text-[11px] leading-relaxed text-ink-600">
-              <Info size={14} className="mt-0.5 shrink-0 text-ink-700" aria-hidden="true" />
-              <span>
-                {t('map.disclaimer')}
-                {layerData.reports.length - activeReports.length > 0
+            <InfoDisclosureChip
+              label={t('map.disclaimerChip')}
+              details={`${t('map.disclaimer')}${
+                layerData.reports.length - activeReports.length > 0
                   ? ` ${t('map.hiddenRejected', {
                       count: layerData.reports.length - activeReports.length,
                     })}`
-                  : ''}
-              </span>
-            </p>
+                  : ''
+              }`}
+            />
           ) : null}
 
           <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 lg:grid-cols-1">
@@ -606,6 +680,22 @@ export default function FloodMapPage() {
             </Link>
           </div>
         </aside>
+
+        {/* Water/coastal context + reference gallery share the full right column */}
+        <div className="order-3 grid min-w-0 grid-cols-1 lg:grid-cols-2 gap-6 items-start lg:order-2 lg:col-start-2 lg:row-start-2">
+          {/* Feature 4: river discharge + coastal / sea-level context */}
+          <section aria-label={t('water.title')} className="glass-card min-w-0 p-4 sm:p-5">
+            <WaterContextCards
+              areaLabel={locationLabel}
+              elevationM={weather?.elevation_m ?? null}
+              compact
+            />
+          </section>
+
+          <div className="min-w-0">
+            <PhotoSlider galleryKey="map" />
+          </div>
+        </div>
       </div>
     </div>
   )

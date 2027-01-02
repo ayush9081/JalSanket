@@ -25,6 +25,7 @@ from app.models.user import User
 from app.services.email import (
     EmailContent,
     EmailDeliveryError,
+    deliver_email,
     get_email_sender,
 )
 from app.utils.contact import mask_email, normalize_email
@@ -460,7 +461,7 @@ def deliver_alert_emails(
             is_test=is_test,
         )
         try:
-            sender.send(content)
+            deliver_email(sender, content)
             sent += 1
         except EmailDeliveryError as exc:
             failed += 1

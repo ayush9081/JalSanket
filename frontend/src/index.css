@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ===========================================================================
+ * JalSanket — Global Soft UI (Neumorphism) design system
+ * Base surface: #e6ebf2 · soft raised: 6/6/14 rgba slate/white · inset: 4/4/8
+ * ========================================================================= */
+
 @layer base {
   :root {
     color-scheme: light;
@@ -15,10 +20,8 @@
   body {
     @apply min-h-screen bg-paper font-sans text-ink-950 antialiased;
     text-rendering: optimizeLegibility;
-    background-image:
-      radial-gradient(1100px 560px at 6% -10%, rgba(19, 93, 71, 0.07), transparent 60%),
-      radial-gradient(900px 520px at 98% 0%, rgba(201, 133, 43, 0.07), transparent 62%);
-    background-attachment: fixed;
+    background-color: #e6ebf2;
+    background-image: none;
   }
 
   #root {
@@ -27,8 +30,8 @@
   }
 
   ::selection {
-    background: rgba(19, 93, 71, 0.18);
-    color: #0c3d2f;
+    background: rgba(19, 107, 102, 0.2);
+    color: #0f172a;
   }
 
   button,
@@ -40,10 +43,11 @@
   button:focus-visible,
   select:focus-visible,
   summary:focus-visible,
+  textarea:focus-visible,
   [role='tab']:focus-visible,
   input[type='checkbox']:focus-visible,
   input[type='radio']:focus-visible {
-    @apply outline-none ring-2 ring-brand-600/60 ring-offset-2 ring-offset-paper;
+    @apply outline-none ring-2 ring-brand-600/70 ring-offset-2 ring-offset-paper;
   }
 
   input:-webkit-autofill,
@@ -52,9 +56,9 @@
   textarea:-webkit-autofill,
   textarea:-webkit-autofill:hover,
   textarea:-webkit-autofill:focus {
-    -webkit-text-fill-color: #141816;
-    -webkit-box-shadow: 0 0 0 1000px #fbfaf7 inset;
-    caret-color: #141816;
+    -webkit-text-fill-color: #0f172a;
+    -webkit-box-shadow: inset 2px 2px 5px rgba(163, 177, 198, 0.45), inset -2px -2px 5px rgba(255, 255, 255, 0.85), 0 0 0 1000px #e6ebf2 inset;
+    caret-color: #0f172a;
     transition: background-color 9999s ease-out;
   }
 }
@@ -64,22 +68,24 @@
     @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
   }
 
-  /* Frosted light-glass card: translucent white over the cream paper canvas,
-     hairline ink border, soft highlight on the top edge and a gentle diffused shadow. */
+  /* Raised soft-UI card shells. Surface colour, border and shadows are layered
+     in the Soft UI block below so card utilities such as `bg-*` cannot turn
+     them back into flat white glass. */
   .glass-card {
-    @apply rounded-2xl border border-ink-950/[0.10] bg-white/80 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.92),0_22px_48px_-30px_rgba(24,40,32,0.38)] backdrop-blur-xl;
+    @apply rounded-3xl border;
+    border-left-color: rgba(255, 255, 255, 0.6);
   }
 
   .glass-panel {
-    @apply rounded-3xl border border-ink-950/[0.10] bg-white/85 shadow-card-deep backdrop-blur-xl;
+    @apply rounded-[2rem] border;
+    border-left-color: rgba(255, 255, 255, 0.6);
   }
 
   .glass-dark {
-    @apply rounded-3xl border border-white/15 bg-brand-900 text-paper-light shadow-[0_30px_70px_-34px_rgba(6,33,26,0.65)] backdrop-blur-xl;
+    @apply rounded-3xl text-paper-light;
   }
 
-  /* Small pill tag / eyebrow: semi-solid cream fill, hairline border, dark ink text.
-     Tone utilities (text-amber-900, border-amber-700/40…) can be layered on top. */
+  /* Pill tags / eyebrows — compact raised pills on the soft surface. */
   .eyebrow,
   .badge-pill {
     display: inline-flex;
@@ -88,35 +94,29 @@
     border-radius: 9999px;
     border-style: solid;
     border-width: 1px;
-    border-color: rgba(20, 24, 22, 0.16);
-    background-color: rgba(251, 250, 247, 0.92);
-    color: #141816;
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
-      0 2px 8px -4px rgba(24, 40, 32, 0.28);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
+    border-color: rgba(255, 255, 255, 0.7);
+    background-color: #e6ebf2;
+    color: #334155;
   }
 
   .eyebrow {
     @apply px-3 py-1.5 text-[11px] font-semibold uppercase leading-none tracking-[0.16em];
-    border-color: rgba(15, 76, 58, 0.28);
-    color: #0c3d2f;
+    color: #475569;
   }
 
   .badge-pill {
     @apply px-2.5 py-1 text-[10px] font-bold uppercase leading-none tracking-wider;
   }
 
-  /* Editorial emerald → sea-teal gradient text (deepened for crisp contrast on cream) */
+  /* Light teal → white gradient text for the accent line on the dark river hero. */
   .text-gradient {
     background-image: linear-gradient(
       100deg,
-      #0c3d2f 0%,
-      #135d47 30%,
-      #1f5f5b 58%,
-      #0f4c3a 82%,
-      #0c3d2f 100%
+      #f8fafc 0%,
+      #a5f3ec 26%,
+      #5eead4 48%,
+      #bae6fd 72%,
+      #f8fafc 100%
     );
     background-size: 200% auto;
     -webkit-background-clip: text;
@@ -126,7 +126,7 @@
   }
 
   .section-title {
-    @apply font-display text-3xl font-semibold leading-[1.08] tracking-[-0.015em] text-ink-950 sm:text-4xl lg:text-[2.75rem] lg:leading-[1.06];
+    @apply font-display text-3xl font-bold leading-[1.08] tracking-[-0.025em] text-ink-950 sm:text-4xl lg:text-[2.75rem] lg:leading-[1.06];
   }
 
   .section-copy {
@@ -134,76 +134,168 @@
   }
 
   .btn {
-    @apply inline-flex min-h-[44px] select-none items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold tracking-[-0.005em] transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-[44px] select-none items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold tracking-[-0.005em] transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/70 focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:cursor-not-allowed disabled:opacity-60;
   }
 
-  /* Deep emerald pill — the primary, high-contrast CTA */
+  /* Primary CTA — deep teal gradient with a raised soft outer shadow. */
   .btn-primary {
-    color: #fbfaf7;
-    background-image: linear-gradient(115deg, #135d47 0%, #0f4c3a 52%, #0b3a2c 100%);
-    background-size: 170% auto;
+    color: #f8fafc;
+    background-color: #0f5f58;
+    background-image: linear-gradient(135deg, #14837b 0%, #0f5f58 48%, #0f3d3e 100%);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
-      0 16px 32px -16px rgba(15, 76, 58, 0.62),
-      0 2px 6px -2px rgba(15, 76, 58, 0.35);
+      4px 4px 10px rgba(163, 177, 198, 0.42),
+      -4px -4px 10px rgba(255, 255, 255, 0.85),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22);
     transition:
-      background-position 0.35s ease,
-      box-shadow 0.3s ease,
-      transform 0.15s ease;
+      box-shadow 0.22s ease,
+      transform 0.16s ease,
+      filter 0.22s ease;
   }
 
   .btn-primary:hover {
-    background-position: right center;
+    filter: brightness(1.06);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
-      0 20px 40px -16px rgba(15, 76, 58, 0.68),
-      0 3px 8px -2px rgba(15, 76, 58, 0.4);
+      6px 6px 14px rgba(163, 177, 198, 0.45),
+      -6px -6px 14px rgba(255, 255, 255, 0.85),
+      inset 0 1px 0 rgba(255, 255, 255, 0.28);
   }
 
   .btn-primary:active {
     transform: translateY(1px);
     box-shadow:
-      inset 0 2px 5px 0 rgba(0, 0, 0, 0.3),
-      0 8px 20px -14px rgba(15, 76, 58, 0.5);
+      inset 4px 4px 8px rgba(6, 40, 38, 0.6),
+      inset -2px -2px 6px rgba(255, 255, 255, 0.12);
   }
 
   .btn-secondary {
-    @apply border border-ink-950/15 bg-paper-light/95 text-ink-950 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.95),0_10px_24px_-18px_rgba(24,40,32,0.38)] backdrop-blur-md hover:border-brand-700/45 hover:bg-white hover:text-brand-800 active:translate-y-px;
+    @apply border text-ink-950;
+    border-color: rgba(255, 255, 255, 0.65);
+    background-color: #e6ebf2;
+    box-shadow: 4px 4px 10px rgba(163, 177, 198, 0.42), -4px -4px 10px rgba(255, 255, 255, 0.85);
+  }
+
+  .btn-secondary:hover {
+    color: #0f5551;
+    background-color: #e6ebf2;
+    box-shadow: 6px 6px 14px rgba(163, 177, 198, 0.45), -6px -6px 14px rgba(255, 255, 255, 0.85);
+  }
+
+  .btn-secondary:active {
+    transform: translateY(1px);
+    box-shadow: inset 2px 2px 5px rgba(163, 177, 198, 0.45), inset -2px -2px 5px rgba(255, 255, 255, 0.85);
   }
 
   .btn-ghost {
-    @apply text-ink-800 hover:bg-ink-950/[0.07] hover:text-ink-950 active:translate-y-px;
+    @apply text-ink-800;
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  .btn-ghost:hover {
+    @apply text-ink-950;
+    background-color: #e6ebf2;
+    box-shadow: 4px 4px 10px rgba(163, 177, 198, 0.42), -4px -4px 10px rgba(255, 255, 255, 0.85);
+  }
+
+  .btn-ghost:active {
+    transform: translateY(1px);
+    box-shadow: inset 2px 2px 5px rgba(163, 177, 198, 0.45), inset -2px -2px 5px rgba(255, 255, 255, 0.85);
   }
 
   .btn-danger-soft {
-    @apply border border-rose-700/30 bg-rose-50 text-rose-800 hover:border-rose-700/45 hover:bg-rose-100 active:translate-y-px;
+    @apply text-rose-800;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    background-color: #e6ebf2;
+    box-shadow:
+      4px 4px 10px rgba(163, 177, 198, 0.42),
+      -4px -4px 10px rgba(255, 255, 255, 0.85),
+      inset 0 0 0 1px rgba(190, 18, 60, 0.18);
   }
 
-  /* Light-on-dark pill for use inside the deep emerald cards */
+  .btn-danger-soft:hover {
+    color: #881337;
+    background-color: #e6ebf2;
+    box-shadow:
+      6px 6px 14px rgba(163, 177, 198, 0.45),
+      -6px -6px 14px rgba(255, 255, 255, 0.85),
+      inset 0 0 0 1px rgba(190, 18, 60, 0.3);
+  }
+
+  .btn-danger-soft:active {
+    transform: translateY(1px);
+    box-shadow: inset 2px 2px 5px rgba(163, 177, 198, 0.45), inset -2px -2px 5px rgba(255, 255, 255, 0.85);
+  }
+
+  /* Light-on-dark pill for use inside deep teal/slate cards and over the
+     dark river hero — frosted glass with a clean dark drop shadow. */
   .btn-on-dark {
-    @apply border border-white/30 bg-white/15 text-paper-light hover:border-white/45 hover:bg-white/20 active:translate-y-px;
+    @apply border text-paper-light;
+    border-color: rgba(255, 255, 255, 0.22);
+    background-color: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  .btn-on-dark:hover {
+    border-color: rgba(255, 255, 255, 0.36);
+    background-color: rgba(255, 255, 255, 0.18);
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.22);
   }
 
   .btn-light {
-    @apply bg-paper-light text-ink-950 shadow-[0_14px_30px_-18px_rgba(0,0,0,0.55)] hover:bg-white active:translate-y-px;
+    @apply bg-paper-light text-ink-950;
+    box-shadow: 0 10px 24px -14px rgba(2, 6, 23, 0.6);
   }
 
-  /* Pill toggles for quick locations and filters; pressed state follows aria-pressed */
+  .btn-light:hover {
+    background-color: #ffffff;
+  }
+
+  /* Pill toggles for quick locations and filters: raised at rest, pressed
+     inset when selected. */
   .chip-toggle {
-    @apply inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-ink-950/15 bg-paper-light/85 px-3.5 text-xs font-semibold text-ink-800 transition duration-200 hover:border-brand-700/40 hover:bg-white hover:text-ink-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-paper active:translate-y-px;
+    @apply inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-xs font-semibold transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/70 focus-visible:ring-offset-2 focus-visible:ring-offset-paper;
+    color: #1e293b;
+    border-color: rgba(255, 255, 255, 0.65);
+    background-color: #e6ebf2;
+    box-shadow: 4px 4px 10px rgba(163, 177, 198, 0.42), -4px -4px 10px rgba(255, 255, 255, 0.85);
+  }
+
+  .chip-toggle:hover {
+    color: #0f172a;
+    border-color: #ffffff;
+    box-shadow: 6px 6px 14px rgba(163, 177, 198, 0.45), -6px -6px 14px rgba(255, 255, 255, 0.85);
+  }
+
+  .chip-toggle:active {
+    transform: translateY(1px);
+    box-shadow: inset 2px 2px 5px rgba(163, 177, 198, 0.45), inset -2px -2px 5px rgba(255, 255, 255, 0.85);
   }
 
   .chip-toggle[aria-pressed='true'] {
-    border-color: rgba(15, 76, 58, 0.55);
-    background-color: rgba(15, 76, 58, 0.12);
-    color: #0c3d2f;
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.75),
-      0 10px 22px -14px rgba(15, 76, 58, 0.45);
+    color: #0f5551;
+    border-color: rgba(255, 255, 255, 0.45);
+    background-color: #e6ebf2;
+    box-shadow: inset 4px 4px 8px rgba(163, 177, 198, 0.48), inset -4px -4px 8px rgba(255, 255, 255, 0.85);
   }
 
   .card-interactive {
-    @apply transition duration-300 hover:-translate-y-1 hover:border-brand-700/35 hover:bg-white/95 hover:shadow-[0_26px_55px_-32px_rgba(15,76,58,0.4)] motion-reduce:hover:translate-y-0;
+    transition:
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.28s ease,
+      background-color 0.28s ease;
+  }
+
+  .card-interactive:hover {
+    transform: translateY(-2px);
+    background-color: #e6ebf2;
+    box-shadow: 8px 8px 20px rgba(163, 177, 198, 0.48), -8px -8px 20px rgba(255, 255, 255, 0.88);
+  }
+
+  .card-interactive:active {
+    transform: translateY(0);
+    box-shadow: inset 4px 4px 8px rgba(163, 177, 198, 0.48), inset -4px -4px 8px rgba(255, 255, 255, 0.85);
   }
 
   .field-label {
@@ -211,35 +303,446 @@
   }
 
   .input-field {
-    @apply min-h-[48px] w-full min-w-0 rounded-xl border border-ink-950/15 bg-paper-light/90 px-4 py-3 text-[15px] text-ink-950 shadow-[inset_0_1px_2px_0_rgba(24,40,32,0.05)] placeholder:text-ink-500 transition duration-200 hover:border-ink-950/25 focus:border-brand-700/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-700/15;
+    @apply min-h-[48px] w-full min-w-0 rounded-2xl border px-4 py-3 text-[15px] text-ink-950 transition duration-200 placeholder:text-ink-500 focus:outline-none;
+    border-color: rgba(255, 255, 255, 0.5);
+    background-color: #e6ebf2;
+    box-shadow: inset 4px 4px 8px rgba(163, 177, 198, 0.48), inset -4px -4px 8px rgba(255, 255, 255, 0.85);
+  }
+
+  .input-field:hover {
+    border-color: rgba(255, 255, 255, 0.85);
+  }
+
+  .input-field:focus {
+    border-color: rgba(19, 107, 102, 0.55);
+    background-color: #e6ebf2;
+    box-shadow:
+      inset 2px 2px 5px rgba(163, 177, 198, 0.45),
+      inset -2px -2px 5px rgba(255, 255, 255, 0.85),
+      0 0 0 3px rgba(19, 107, 102, 0.18);
+  }
+
+  /* Compact route-endpoint input used by the connected Safe Routes card. */
+  .route-input {
+    @apply h-12 w-full min-w-0 rounded-xl border pl-9 pr-10 text-sm font-semibold text-ink-950 transition duration-200 placeholder:font-medium placeholder:text-ink-500 focus:outline-none;
+    border-color: rgba(255, 255, 255, 0.55);
+    background-color: #e6ebf2;
+    box-shadow: inset 2px 2px 5px rgba(163, 177, 198, 0.42), inset -2px -2px 5px rgba(255, 255, 255, 0.85);
+  }
+
+  .route-input:hover {
+    border-color: rgba(255, 255, 255, 0.9);
+  }
+
+  .route-input:focus {
+    border-color: rgba(19, 107, 102, 0.55);
+    box-shadow:
+      inset 2px 2px 5px rgba(163, 177, 198, 0.42),
+      inset -2px -2px 5px rgba(255, 255, 255, 0.85),
+      0 0 0 3px rgba(19, 107, 102, 0.16);
+  }
+
+  /* Floating unified location-picker dropdown panel. */
+  .location-picker-panel {
+    background-color: #eef2f7;
+    border-color: rgba(19, 107, 102, 0.25);
+    box-shadow:
+      0 22px 44px -22px rgba(15, 23, 42, 0.5),
+      4px 4px 10px rgba(163, 177, 198, 0.32);
   }
 
   .input-field-error {
-    @apply border-rose-600/60 focus:border-rose-600 focus:ring-rose-600/15;
+    border-color: rgba(225, 29, 72, 0.6);
+    box-shadow:
+      inset 2px 2px 5px rgba(163, 177, 198, 0.45),
+      inset -2px -2px 5px rgba(255, 255, 255, 0.85),
+      0 0 0 3px rgba(225, 29, 72, 0.14);
+  }
+
+  .input-field-error:focus {
+    border-color: rgba(225, 29, 72, 0.75);
+    box-shadow:
+      inset 2px 2px 5px rgba(163, 177, 198, 0.45),
+      inset -2px -2px 5px rgba(255, 255, 255, 0.85),
+      0 0 0 3px rgba(225, 29, 72, 0.2);
   }
 
   .field-error {
     @apply mt-1.5 flex items-start gap-1.5 text-xs font-medium leading-relaxed text-rose-700;
   }
 
+  /* Icon wells: pressed inset container on the soft surface. */
   .icon-tile {
-    @apply grid h-11 w-11 shrink-0 place-items-center rounded-xl border;
+    @apply grid h-11 w-11 shrink-0 place-items-center rounded-2xl border;
+    border-color: transparent;
+    background-color: #e6ebf2;
+    box-shadow: inset 4px 4px 8px rgba(163, 177, 198, 0.48), inset -4px -4px 8px rgba(255, 255, 255, 0.85);
   }
 
   .link-accent {
-    @apply rounded font-semibold text-brand-700 underline-offset-4 transition hover:text-brand-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-paper;
+    @apply rounded font-semibold text-brand-700 underline-offset-4 transition hover:text-brand-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/70 focus-visible:ring-offset-2 focus-visible:ring-offset-paper;
   }
 }
 
-/* Rotating emerald radar sweep used in the landing-page preview card */
+/* ---------------------------------------------------------------------------
+ * Flat-surface normalisation — any leftover `bg-white/xx` or `bg-paper-light`
+ * utility on the page is repainted with the Soft UI canvas colour so no flat
+ * white panels survive the redesign. Cards, buttons and chips layered below
+ * add their raised/inset depth on top of this surface.
+ * ------------------------------------------------------------------------- */
+:is(
+    [class~='bg-white'],
+    [class~='bg-white/60'],
+    [class~='bg-white/65'],
+    [class~='bg-white/70'],
+    [class~='bg-white/75'],
+    [class~='bg-white/80'],
+    [class~='bg-white/85'],
+    [class~='bg-white/88'],
+    [class~='bg-white/90'],
+    [class~='bg-white/92'],
+    [class~='bg-white/95'],
+    [class~='bg-paper-light'],
+    [class~='bg-paper-light/70'],
+    [class~='bg-paper-light/80'],
+    [class~='bg-paper-light/85'],
+    [class~='bg-paper-light/90'],
+    [class~='bg-paper-light/95'],
+    [class~='bg-[rgba(251,250,247,0.92)]'],
+    [class~='bg-[#fbfaf7]/90'],
+    [class~='bg-[#fbfaf7]']
+  ) {
+  background-color: var(--neu-surface);
+}
+
+:is(
+    [class~='hover:bg-white']:hover,
+    [class~='hover:bg-white/80']:hover,
+    [class~='hover:bg-white/85']:hover,
+    [class~='hover:bg-white/90']:hover,
+    [class~='hover:bg-white/95']:hover,
+    [class~='hover:bg-paper-light']:hover
+  ) {
+  background-color: #eef2f7;
+}
+
+/* Loose chips, filter bars and floating controls on the canvas (not inside a
+   soft card, where the descendant rule below presses them inward) read as
+   compact raised pills on the soft surface. */
+:is(
+    [class~='bg-white'],
+    [class~='bg-white/60'],
+    [class~='bg-white/65'],
+    [class~='bg-white/70'],
+    [class~='bg-white/75'],
+    [class~='bg-white/80'],
+    [class~='bg-white/85'],
+    [class~='bg-white/88'],
+    [class~='bg-white/90'],
+    [class~='bg-white/92'],
+    [class~='bg-white/95'],
+    [class~='bg-paper-light'],
+    [class~='bg-paper-light/70'],
+    [class~='bg-paper-light/80'],
+    [class~='bg-paper-light/85'],
+    [class~='bg-paper-light/90'],
+    [class~='bg-paper-light/95'],
+    [class~='bg-[rgba(251,250,247,0.92)]'],
+    [class~='bg-[#fbfaf7]/90'],
+    [class~='bg-[#fbfaf7]']
+  ) {
+  border-color: rgba(255, 255, 255, 0.65);
+  box-shadow: var(--neu-raised-sm);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Dark river hero helpers (landing hero + dashboard banner).
+   Everything sitting over the dark photo/gradient uses frosted glass and a
+   clean dark drop shadow — never the white neumorphic halo. */
+.eyebrow.hero-pill,
+.badge-pill.hero-pill {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #f8fafc;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* Keeps the dashboard greeting on the `p.text-brand-700` hook while making it
+   readable on the dark banner. */
+.hero-kicker {
+  color: #99f6e4;
+}
+
+.hero-chip,
+.hero-chip-soft {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #f1f5f9;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* Frosted-white floating sheets over the dark hero (landing preview card,
+   dashboard live-weather sheet): crisp border + clean dark elevation. */
+.hero-floating-card {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background-color: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* Hero CTAs sit on the dark photo: dark elevation instead of soft white glow. */
+.hero-actions .btn-primary {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 16px 34px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.hero-actions .btn-primary:hover {
+  filter: brightness(1.06);
+  box-shadow:
+    0 20px 42px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.hero-actions .btn-primary:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 4px 4px 8px rgba(6, 40, 38, 0.6),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.12);
+}
+
+/* ---------------------------------------------------------------------------
+ * Soft UI overrides — intentionally emitted after Tailwind utilities so the
+ * raised/inset surfaces always win over leftover flat/white utility classes.
+ * ------------------------------------------------------------------------- */
+:root {
+  --neu-surface: #e6ebf2;
+  --neu-dark: rgba(163, 177, 198, 0.45);
+  --neu-light: rgba(255, 255, 255, 0.85);
+  --neu-raised: 6px 6px 14px rgba(163, 177, 198, 0.45), -6px -6px 14px rgba(255, 255, 255, 0.85);
+  --neu-raised-sm: 4px 4px 10px rgba(163, 177, 198, 0.4), -4px -4px 10px rgba(255, 255, 255, 0.82);
+  --neu-raised-lg: 8px 8px 20px rgba(163, 177, 198, 0.45), -8px -8px 20px rgba(255, 255, 255, 0.85);
+  --neu-inset: inset 4px 4px 8px rgba(163, 177, 198, 0.48), inset -4px -4px 8px rgba(255, 255, 255, 0.85);
+  --neu-inset-sm: inset 2px 2px 5px rgba(163, 177, 198, 0.42), inset -2px -2px 5px rgba(255, 255, 255, 0.85);
+}
+
+.neu-raised,
+.neu-card {
+  background-color: var(--neu-surface);
+  box-shadow: var(--neu-raised);
+}
+
+.neu-raised-sm {
+  background-color: var(--neu-surface);
+  box-shadow: var(--neu-raised-sm);
+}
+
+.neu-raised-lg {
+  background-color: var(--neu-surface);
+  box-shadow: var(--neu-raised-lg);
+}
+
+.neu-inset {
+  background-color: var(--neu-surface);
+  box-shadow: var(--neu-inset);
+}
+
+.neu-inset-sm {
+  background-color: var(--neu-surface);
+  box-shadow: var(--neu-inset-sm);
+}
+
+.neu-hover-raised {
+  transition:
+    box-shadow 0.2s ease,
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.neu-hover-raised:hover {
+  box-shadow: var(--neu-raised-sm);
+}
+
+.neu-press {
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.16s ease;
+}
+
+.neu-press:active {
+  transform: translateY(1px);
+  box-shadow: var(--neu-inset);
+}
+
+.neu-divider {
+  border: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(197, 205, 216, 0.3), rgba(197, 205, 216, 0.9), rgba(255, 255, 255, 0.9));
+}
+
+/* Choice pills and filter chips: raised at rest, pressed inset once selected.
+   Emitted after utilities so semantic tone colours stay on the text only. */
+.neu-pill {
+  border-color: rgba(255, 255, 255, 0.65);
+  background-color: var(--neu-surface);
+  box-shadow: var(--neu-raised-sm);
+  transition:
+    box-shadow 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.16s ease;
+}
+
+.neu-pill:hover {
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow: var(--neu-raised);
+}
+
+.neu-pill:active {
+  transform: translateY(1px);
+  box-shadow: var(--neu-inset-sm);
+}
+
+.neu-pill[aria-pressed='true'] {
+  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow: var(--neu-inset-sm);
+}
+
+.glass-card,
+.glass-panel {
+  background-color: var(--neu-surface);
+  border-top-color: rgba(255, 255, 255, 0.6);
+  border-right-color: rgba(255, 255, 255, 0.6);
+  border-bottom-color: rgba(255, 255, 255, 0.6);
+  box-shadow: var(--neu-raised);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.glass-panel {
+  box-shadow: var(--neu-raised-lg);
+}
+
+.glass-dark {
+  background-color: #0f2f33;
+  background-image: linear-gradient(140deg, #1e293b 0%, #123c3e 55%, #0b2a2c 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #eef2f7;
+  box-shadow: var(--neu-raised-lg);
+}
+
+.eyebrow,
+.badge-pill {
+  background-color: var(--neu-surface);
+  border-color: rgba(255, 255, 255, 0.7);
+  box-shadow: var(--neu-raised-sm);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.icon-tile {
+  background-color: var(--neu-surface);
+  border-color: transparent;
+  box-shadow: var(--neu-inset);
+}
+
+/* Inner rows, stat wells and list items inside a soft card become pressed
+   inset wells on the same surface instead of flat white boxes. */
+:is(.glass-card, .glass-panel) :is(
+    [class~='bg-white'],
+    [class~='bg-white/60'],
+    [class~='bg-white/65'],
+    [class~='bg-white/70'],
+    [class~='bg-white/75'],
+    [class~='bg-white/80'],
+    [class~='bg-white/85'],
+    [class~='bg-white/88'],
+    [class~='bg-white/90'],
+    [class~='bg-white/92'],
+    [class~='bg-white/95'],
+    [class~='bg-paper-light'],
+    [class~='bg-paper-light/70'],
+    [class~='bg-paper-light/80'],
+    [class~='bg-paper-light/85'],
+    [class~='bg-paper-light/90'],
+    [class~='bg-paper-light/95'],
+    [class~='bg-[rgba(251,250,247,0.92)]']
+  ) {
+  background-color: var(--neu-surface);
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow: var(--neu-inset);
+}
+
+/* Mobile/tablet quick navigation: a recessed pill track holding raised soft-UI
+   tabs; the active destination sits on a deep teal gradient. */
+.quick-nav-track {
+  background-color: #e8eef2;
+  box-shadow:
+    inset 2px 2px 5px rgba(163, 177, 198, 0.45),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.9);
+}
+
+.quick-nav-tab {
+  background-color: var(--neu-surface);
+  color: #475569;
+  box-shadow:
+    3px 3px 7px rgba(163, 177, 198, 0.42),
+    -3px -3px 7px rgba(255, 255, 255, 0.85);
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.2s ease,
+    color 0.2s ease;
+}
+
+.quick-nav-tab:hover {
+  color: #1e293b;
+}
+
+.quick-nav-tab:active {
+  transform: scale(0.96);
+  box-shadow:
+    inset 2px 2px 5px rgba(163, 177, 198, 0.45),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.85);
+}
+
+.quick-nav-tab.is-active {
+  background-color: #0e5870;
+  background-image: linear-gradient(135deg, #0f627d 0%, #0c4d63 100%);
+  color: #ffffff;
+  box-shadow:
+    0 4px 10px rgba(12, 77, 99, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -2px 4px rgba(6, 40, 52, 0.35);
+}
+
+.quick-nav-tab.is-active:active {
+  transform: scale(0.97);
+}
+
+.quick-nav-tab:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px #e8eef2,
+    0 0 0 4px rgba(15, 85, 81, 0.65),
+    3px 3px 7px rgba(163, 177, 198, 0.42);
+}
+
+/* Rotating teal radar sweep used in the landing-page preview card */
 .radar-sweep {
   background: conic-gradient(
     from 0deg,
-    rgba(15, 76, 58, 0) 0deg,
-    rgba(15, 76, 58, 0.2) 32deg,
-    rgba(47, 111, 106, 0.22) 56deg,
-    rgba(194, 91, 72, 0) 86deg,
-    rgba(15, 76, 58, 0) 360deg
+    rgba(15, 85, 81, 0) 0deg,
+    rgba(15, 85, 81, 0.2) 32deg,
+    rgba(33, 133, 127, 0.22) 56deg,
+    rgba(190, 18, 60, 0) 86deg,
+    rgba(15, 85, 81, 0) 360deg
   );
   animation: radar-spin 9s linear infinite;
 }
@@ -291,11 +794,11 @@
 
 /* ---------------------------------------------------------------------------
  * Leaflet map (flood map page + dashboard preview)
- * Standard daylight OSM tiles, lightly desaturated to sit calmly on the cream
- * canvas, with paper-glass controls, pops and pins in the editorial palette.
+ * Daylight OSM tiles over the soft surface, with neumorphic controls, popups
+ * and pins in the slate / teal palette.
  * ------------------------------------------------------------------------- */
 .jalsanket-map {
-  background: #e7ede8;
+  background: #dbe2ec;
   font-family: inherit;
   outline: none;
 }
@@ -315,10 +818,10 @@
 }
 
 .jalsanket-map .leaflet-bar {
-  border: 1px solid rgba(20, 24, 22, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.7);
   border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 14px 30px -18px rgba(24, 40, 32, 0.45);
+  box-shadow: var(--neu-raised-sm);
 }
 
 .jalsanket-map.leaflet-touch .leaflet-bar a,
@@ -328,38 +831,51 @@
   width: 44px;
   height: 44px;
   line-height: 44px;
-  background: rgba(251, 250, 247, 0.95);
-  color: #1b211e;
-  border-bottom-color: rgba(20, 24, 22, 0.08);
+  background: #e6ebf2;
+  color: #0f172a;
+  border-bottom-color: rgba(197, 205, 216, 0.55);
   font-size: 20px;
   font-weight: 600;
 }
 
 .jalsanket-map.leaflet-touch .leaflet-bar a:hover,
 .jalsanket-map .leaflet-bar a:hover {
-  background: #ffffff;
-  color: #0f4c3a;
+  background: #eef2f7;
+  color: #0f5551;
 }
 
 .jalsanket-map.leaflet-touch .leaflet-bar a.leaflet-disabled,
 .jalsanket-map .leaflet-bar a.leaflet-disabled {
-  background: rgba(251, 250, 247, 0.78);
-  color: #7d8a82;
+  background: #e6ebf2;
+  color: #94a3b8;
 }
 
 .jalsanket-map .leaflet-control-attribution {
-  background: rgba(251, 250, 247, 0.88) !important;
-  color: #47524c !important;
+  background: rgba(230, 235, 242, 0.92) !important;
+  color: #475569 !important;
   font-size: 10px;
   padding: 3px 7px;
   border-top-left-radius: 10px;
 }
 
 .jalsanket-map .leaflet-control-attribution a {
-  color: #0f4c3a !important;
+  color: #0f5551 !important;
 }
 
-.jalsanket-marker {
+/* Attribution links stay compact visually but meet 44px touch height. */
+@media (max-width: 1023px) {
+  .jalsanket-map .leaflet-control-attribution a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 2px;
+    margin: -15px 0;
+  }
+}
+
+.jalsanket-map .jalsanket-marker {
+  display: grid;
+  place-items: center;
   background: transparent;
   border: 0;
 }
@@ -369,8 +885,9 @@
   display: grid;
   place-items: center;
   border-radius: 9999px;
-  border: 2px solid #fbfaf7;
+  border: 2px solid #f8fafc;
   transition: transform 0.18s ease;
+  box-shadow: 2px 2px 6px rgba(15, 23, 42, 0.28);
 }
 
 .jalsanket-marker:hover .js-pin,
@@ -426,7 +943,7 @@
   position: absolute;
   inset: -8px;
   border-radius: 9999px;
-  border: 2px solid rgba(15, 76, 58, 0.5);
+  border: 2px solid rgba(19, 107, 102, 0.5);
   animation: pin-pulse 2.4s ease-out infinite;
   pointer-events: none;
 }
@@ -447,11 +964,11 @@
 }
 
 .jalsanket-map .leaflet-popup-content-wrapper {
-  background: #fbfaf7;
-  color: #141816;
-  border: 1px solid rgba(20, 24, 22, 0.1);
-  border-radius: 16px;
-  box-shadow: 0 24px 55px -24px rgba(24, 40, 32, 0.45);
+  background: #e6ebf2;
+  color: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 18px;
+  box-shadow: var(--neu-raised);
   padding: 0;
 }
 
@@ -464,8 +981,8 @@
 }
 
 .jalsanket-map .leaflet-popup-tip {
-  background: #fbfaf7;
-  border: 1px solid rgba(20, 24, 22, 0.1);
+  background: #e6ebf2;
+  border: 1px solid rgba(255, 255, 255, 0.7);
   box-shadow: none;
 }
 
@@ -479,19 +996,19 @@
   height: 44px !important;
   padding: 0 !important;
   border-radius: 12px;
-  color: #47524c !important;
+  color: #475569 !important;
   font-size: 22px !important;
   font-weight: 400 !important;
   line-height: 1 !important;
 }
 
 .jalsanket-map .leaflet-popup-close-button:hover {
-  background: rgba(20, 24, 22, 0.06);
-  color: #141816 !important;
+  background: rgba(15, 23, 42, 0.06);
+  color: #0f172a !important;
 }
 
 .js-popup {
-  color: #141816;
+  color: #0f172a;
   font-size: 13px;
   line-height: 1.45;
 }
@@ -501,7 +1018,7 @@
   align-items: center;
   gap: 6px;
   padding-right: 30px;
-  color: #47524c;
+  color: #475569;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -519,10 +1036,10 @@
 .js-popup__title {
   margin: 4px 0 0;
   padding-right: 30px;
-  color: #141816;
-  font-family: Newsreader, 'Noto Serif Devanagari', Georgia, ui-serif, serif;
+  color: #0f172a;
+  font-family: inherit;
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.25;
 }
 
@@ -536,8 +1053,10 @@
 .js-popup__badge {
   display: inline-flex;
   align-items: center;
-  border: 1px solid rgba(20, 24, 22, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.7);
   border-radius: 9999px;
+  background: #e6ebf2;
+  box-shadow: 2px 2px 5px rgba(163, 177, 198, 0.4), -2px -2px 5px rgba(255, 255, 255, 0.82);
   padding: 3px 8px;
   font-size: 10px;
   font-weight: 700;
@@ -547,26 +1066,20 @@
 }
 
 .js-popup__badge--prototype {
-  border-color: rgba(190, 18, 60, 0.28);
-  background: rgba(225, 29, 72, 0.08);
   color: #9f1239;
 }
 
 .js-popup__badge--sample {
-  border-color: rgba(15, 76, 58, 0.28);
-  background: rgba(15, 76, 58, 0.08);
-  color: #0f4c3a;
+  color: #0f5551;
 }
 
 .js-popup__badge--verified {
-  border-color: rgba(4, 120, 87, 0.32);
-  background: rgba(5, 150, 105, 0.1);
   color: #065f46;
 }
 
 .js-popup__text {
   margin: 8px 0 0;
-  color: #343f39;
+  color: #334155;
   font-size: 12.5px;
   line-height: 1.5;
 }
@@ -580,14 +1093,15 @@
 
 .js-popup__cell {
   min-width: 0;
-  border: 1px solid rgba(20, 24, 22, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.5);
   border-radius: 10px;
-  background: rgba(20, 24, 22, 0.035);
+  background: rgba(230, 235, 242, 0.6);
+  box-shadow: var(--neu-inset-sm);
   padding: 6px 8px;
 }
 
 .js-popup__cell dt {
-  color: #47524c;
+  color: #475569;
   font-size: 9.5px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -596,7 +1110,7 @@
 
 .js-popup__cell dd {
   margin: 2px 0 0;
-  color: #141816;
+  color: #0f172a;
   font-size: 12px;
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -604,7 +1118,7 @@
 
 .js-popup__note {
   margin: 9px 0 0;
-  color: #47524c;
+  color: #475569;
   font-size: 11px;
   line-height: 1.5;
 }
@@ -615,14 +1129,52 @@
   min-height: 44px;
   margin-top: 4px;
   padding: 0 2px;
-  color: #0f4c3a;
+  color: #0f5551;
   font-size: 12px;
   font-weight: 700;
   text-decoration: none;
 }
 
 .js-popup__link:hover {
-  color: #06211a;
+  color: #0d4a47;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* Horizontally scrollable pill bars keep a clean, scrollbar-free look. */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Compact auth sheets on phones so each form fits a single screen. */
+@media (max-width: 639px) {
+  .auth-shell .glass-panel {
+    padding: 1rem;
+    border-radius: 1.5rem;
+  }
+
+  .auth-shell .field-label {
+    margin-bottom: 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .auth-shell .input-field {
+    min-height: 44px;
+    padding-top: 0.45rem;
+    padding-bottom: 0.45rem;
+    border-radius: 0.9rem;
+  }
+
+  .auth-shell .field-error {
+    margin-top: 0.25rem;
+    font-size: 0.7rem;
+    line-height: 1.15rem;
+  }
+}
+

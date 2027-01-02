@@ -222,6 +222,8 @@ export default function MapView({
     markers.forEach((marker) => {
       if (!marker || !Number.isFinite(marker.lat) || !Number.isFinite(marker.lng)) return
       const size = marker.size || 30
+      // Keep the visible pin compact while giving it a comfortable 44px hit area.
+      const hitSize = Math.max(44, size)
       const icon = L.divIcon({
         className: 'jalsanket-marker',
         html: markerIconHtml({
@@ -231,8 +233,8 @@ export default function MapView({
           size,
           pulse: marker.pulse,
         }),
-        iconSize: [size, size],
-        iconAnchor: [size / 2, size / 2],
+        iconSize: [hitSize, hitSize],
+        iconAnchor: [hitSize / 2, hitSize / 2],
         popupAnchor: [0, -size / 2 - 4],
       })
       const leafletMarker = L.marker([marker.lat, marker.lng], {

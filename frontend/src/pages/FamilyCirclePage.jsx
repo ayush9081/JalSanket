@@ -26,9 +26,11 @@ import {
   X,
 } from 'lucide-react'
 import api from '../api/client'
+import PlaceAutocomplete from '../components/location/PlaceAutocomplete'
 import { useLanguage } from '../context/LanguageContext'
 import { extractApiError } from '../utils/apiError'
 import { formatDateTime, formatRelative } from '../utils/format'
+import { placeShortLabel } from '../utils/places'
 
 const STATUSES = ['safe', 'need_help', 'evacuating', 'unknown']
 
@@ -272,6 +274,16 @@ function MemberCard({
     })
   }
 
+  const setEditArea = (value) => {
+    setEditValues((prev) => ({ ...prev, area: value }))
+    setEditErrors((prev) => {
+      if (!prev.area) return prev
+      const next = { ...prev }
+      delete next.area
+      return next
+    })
+  }
+
   const emailCooldownRemaining =
     emailCooldownUntil > emailClock
       ? Math.max(1, Math.ceil((emailCooldownUntil - emailClock) / 1000))
@@ -481,10 +493,10 @@ function MemberCard({
                     setStatus(key)
                     setStatusSaved(false)
                   }}
-                  className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-2 py-1.5 text-[11px] font-semibold transition ${
+                  className={`neu-pill inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-2 py-1.5 text-[11px] font-semibold ${
                     active
-                      ? itemTone.ring
-                      : 'border-ink-950/10 bg-white/75 text-ink-700 hover:border-ink-950/20 hover:text-ink-950'
+                      ? itemTone.badge
+                      : 'text-ink-700 hover:text-ink-950'
                   }`}
                 >
                   <span className={`h-1.5 w-1.5 rounded-full ${itemTone.dot}`} aria-hidden="true" />
@@ -687,17 +699,21 @@ function MemberCard({
               <label htmlFor={`edit-area-${member.id}`} className="field-label text-xs">
                 {t('circlePage.form.area')}
               </label>
-              <input
+              <PlaceAutocomplete
                 id={`edit-area-${member.id}`}
-                type="text"
                 value={editValues.area}
-                onChange={editField('area')}
+                onChange={setEditArea}
+                onSelect={(place) => setEditArea(placeShortLabel(place, 120))}
                 maxLength={120}
-                autoComplete="off"
-                className={`input-field py-2 text-sm ${editErrors.area ? 'input-field-error' : ''}`}
+                placeholder={t('circlePage.form.areaPlaceholder')}
+                ariaInvalid={Boolean(editErrors.area)}
+                ariaDescribedBy={editErrors.area ? `edit-area-error-${member.id}` : undefined}
+                inputClassName={editErrors.area ? 'input-field-error' : ''}
               />
               {editErrors.area ? (
-                <p className="field-error">{t('circlePage.errors.area.long')}</p>
+                <p id={`edit-area-error-${member.id}`} className="field-error">
+                  {t('circlePage.errors.area.long')}
+                </p>
               ) : null}
             </div>
             <div className="min-w-0 sm:col-span-2">
@@ -935,6 +951,16 @@ export default function FamilyCirclePage() {
     })
   }
 
+  const setArea = (value) => {
+    setForm((prev) => ({ ...prev, area: value }))
+    setFormErrors((prev) => {
+      if (!prev.area) return prev
+      const next = { ...prev }
+      delete next.area
+      return next
+    })
+  }
+
   const submitMember = async (event) => {
     event.preventDefault()
     const errors = validateMemberForm(form)
@@ -975,14 +1001,14 @@ export default function FamilyCirclePage() {
   const showInitialLoading = loading && !circle
 
   return (
-    <div className="section-shell py-6 sm:py-8 lg:py-9">
+    <div className="section-shell py-4 sm:py-8 lg:py-9">
       <nav
         aria-label={t('map.breadcrumbLabel')}
         className="mb-3 flex flex-wrap items-center gap-1.5 text-xs text-ink-600"
       >
         <Link
           to="/dashboard"
-          className="inline-flex min-h-[44px] items-center rounded px-1 font-medium text-ink-600 transition hover:text-brand-700"
+          className="inline-flex min-h-[44px] items-center rounded px-2 font-medium text-ink-600 transition hover:text-brand-700"
         >
           {t('common.dashboard')}
         </Link>
@@ -1159,10 +1185,10 @@ export default function FamilyCirclePage() {
                         setSelfStatus(key)
                         setSelfSaved(false)
                       }}
-                      className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                      className={`neu-pill inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold ${
                         active
-                          ? tone.ring
-                          : 'border-ink-950/10 bg-white/75 text-ink-700 hover:border-ink-950/20 hover:text-ink-950'
+                          ? tone.badge
+                          : 'text-ink-700 hover:text-ink-950'
                       }`}
                     >
                       <span className={`h-1.5 w-1.5 rounded-full ${tone.dot}`} aria-hidden="true" />
@@ -1389,18 +1415,21 @@ export default function FamilyCirclePage() {
                     <label htmlFor="member-area" className="field-label text-xs">
                       {t('circlePage.form.area')}
                     </label>
-                    <input
+                    <PlaceAutocomplete
                       id="member-area"
-                      type="text"
                       value={form.area}
-                      onChange={field('area')}
+                      onChange={setArea}
+                      onSelect={(place) => setArea(placeShortLabel(place, 120))}
                       maxLength={120}
-                      autoComplete="off"
                       placeholder={t('circlePage.form.areaPlaceholder')}
-                      className={`input-field py-2 text-sm ${formErrors.area ? 'input-field-error' : ''}`}
+                      ariaInvalid={Boolean(formErrors.area)}
+                      ariaDescribedBy={formErrors.area ? 'member-area-error' : undefined}
+                      inputClassName={formErrors.area ? 'input-field-error' : ''}
                     />
                     {formErrors.area ? (
-                      <p className="field-error">{t('circlePage.errors.area.long')}</p>
+                      <p id="member-area-error" className="field-error">
+                        {t('circlePage.errors.area.long')}
+                      </p>
                     ) : null}
                   </div>
                   <div className="min-w-0 sm:col-span-2">

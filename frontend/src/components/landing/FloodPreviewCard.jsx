@@ -1,95 +1,125 @@
 import {
-  Building2,
   CloudRain,
+  Droplets,
   Info,
   MapPin,
-  MessagesSquare,
   Radar,
-  TriangleAlert,
+  Thermometer,
 } from 'lucide-react'
 import { useLanguage } from '../../context/LanguageContext'
+import useLiveWeather from '../../hooks/useLiveWeather'
+import { metric } from '../../utils/format'
 
 /**
- * Floating "Illustrative Preview" card for the landing hero.
- * Every indicator is sample data: the card carries a permanent
- * "Illustrative Preview" tag, each label says "(sample)", and the
- * footnote states that no live flood data is shown or implied.
- *
- * Styled as a bright cartographic sheet on frosted paper-glass so it sits
- * calmly on the light editorial canvas.
+ * Floating live-weather card for the landing hero.
+ * Shows the current Open-Meteo conditions for the default ward alongside a
+ * decorative ward map. Styled as a crisp frosted-white sheet with a clean dark
+ * drop shadow so it floats legibly over the dark river hero photograph.
  */
 export default function FloodPreviewCard() {
   const { t } = useLanguage()
+  const { live, loading, error } = useLiveWeather({ useDefault: true })
+
+  const current = live?.current
+  const rainfall = live?.rainfall
+  const isLive = live?.is_live === true
+  const cached = isLive && live?.cache?.hit === true
+  const unavailable = Boolean(error && !live)
+
+  const temperature =
+    current?.temperature_c !== null && current?.temperature_c !== undefined
+      ? `${Math.round(Number(current.temperature_c))}°C`
+      : '—'
+  const last24 = metric(rainfall?.last_24h_mm, 1)
+  const next24 = metric(rainfall?.next_24h_mm, 1)
+  const humidity =
+    current?.humidity_pct !== null && current?.humidity_pct !== undefined
+      ? `${Math.round(Number(current.humidity_pct))}%`
+      : '—'
+
+  const status =
+    loading && !live
+      ? {
+          label: t('landing.preview.loading'),
+          tone: 'border-sky-700/30 bg-sky-50 text-sky-900',
+          dot: 'bg-sky-600',
+        }
+      : unavailable
+        ? {
+            label: t('landing.preview.unavailable'),
+            tone: 'border-amber-700/35 bg-amber-50 text-amber-900',
+            dot: 'bg-amber-600',
+          }
+        : cached
+          ? {
+              label: t('landing.preview.cachedBadge'),
+              tone: 'border-sky-700/30 bg-sky-50 text-sky-900',
+              dot: 'bg-sky-600',
+            }
+          : isLive
+            ? {
+                label: t('landing.preview.liveBadge'),
+                tone: 'border-emerald-700/30 bg-emerald-50 text-emerald-900',
+                dot: 'bg-emerald-600',
+              }
+            : {
+              label: t('landing.preview.fallbackBadge'),
+              tone: 'border-amber-700/35 bg-amber-50 text-amber-900',
+              dot: 'bg-amber-600',
+            }
 
   const indicators = [
     {
-      key: 'rainfall',
+      key: 'temperature',
+      icon: Thermometer,
+      label: t('landing.preview.temperatureLabel'),
+      value: temperature,
+      iconTile: 'text-rose-700',
+      valueClass: 'text-rose-800',
+      dot: 'bg-rose-500',
+      halo: 'bg-rose-500/10',
+    },
+    {
+      key: 'rainLast',
       icon: CloudRain,
-      label: t('landing.preview.rainfallLabel'),
-      value: t('landing.preview.rainfallValue'),
-      tile: 'border-brand-700/30 bg-brand-50 hover:border-brand-700/55',
-      iconTile: 'bg-brand-700 text-white',
-      valueClass: 'text-brand-900',
-      dot: 'bg-brand-700',
-      halo: 'bg-brand-600/10',
+      label: t('landing.preview.rainLastLabel'),
+      value: last24 !== null ? t('weather.mm', { value: last24 }) : '—',
+      iconTile: 'text-teal-700',
+      valueClass: 'text-teal-800',
+      dot: 'bg-teal-600',
+      halo: 'bg-teal-600/10',
     },
     {
-      key: 'alert',
-      icon: TriangleAlert,
-      label: t('landing.preview.alertLabel'),
-      value: t('landing.preview.alertValue'),
-      tile: 'border-amber-700/30 bg-amber-50 hover:border-amber-700/55',
-      iconTile: 'bg-amber-700 text-white',
-      valueClass: 'text-amber-900',
-      dot: 'bg-amber-700',
-      halo: 'bg-amber-600/10',
+      key: 'rainNext',
+      icon: CloudRain,
+      label: t('landing.preview.rainNextLabel'),
+      value: next24 !== null ? t('weather.mm', { value: next24 }) : '—',
+      iconTile: 'text-blue-700',
+      valueClass: 'text-blue-800',
+      dot: 'bg-blue-600',
+      halo: 'bg-blue-600/10',
     },
     {
-      key: 'shelter',
-      icon: Building2,
-      label: t('landing.preview.shelterLabel'),
-      value: t('landing.preview.shelterValue'),
-      tile: 'border-emerald-700/30 bg-emerald-50 hover:border-emerald-700/55',
-      iconTile: 'bg-emerald-700 text-white',
-      valueClass: 'text-emerald-900',
-      dot: 'bg-emerald-700',
-      halo: 'bg-emerald-600/10',
-    },
-    {
-      key: 'activity',
-      icon: MessagesSquare,
-      label: t('landing.preview.activityLabel'),
-      value: t('landing.preview.activityValue'),
-      tile: 'border-indigo-700/30 bg-indigo-50 hover:border-indigo-700/55',
-      iconTile: 'bg-indigo-700 text-white',
-      valueClass: 'text-indigo-900',
-      dot: 'bg-indigo-700',
-      halo: 'bg-indigo-600/10',
+      key: 'humidity',
+      icon: Droplets,
+      label: t('landing.preview.humidityLabel'),
+      value: humidity,
+      iconTile: 'text-indigo-700',
+      valueClass: 'text-indigo-800',
+      dot: 'bg-indigo-500',
+      halo: 'bg-indigo-500/10',
     },
   ]
 
   return (
     <div className="relative mx-auto w-full max-w-xl lg:max-w-none lg:animate-float-slow">
-      {/* Soft paper-glass glow bed behind the card */}
-      <div
-        aria-hidden="true"
-        className="absolute -inset-5 -z-10 rounded-[2.4rem] bg-gradient-to-br from-brand-700/20 via-white/30 to-amber-500/20 blur-2xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-5 -top-6 -z-10 h-24 w-24 rounded-full bg-amber-500/20 blur-2xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-7 -left-5 -z-10 h-28 w-28 rounded-full bg-brand-600/20 blur-2xl"
-      />
-
-      {/* Fine gradient border frame around the frosted sheet */}
-      <div className="relative rounded-[1.75rem] bg-gradient-to-br from-brand-700/35 via-white/90 to-amber-500/35 p-px shadow-card-deep">
-        <div className="relative overflow-hidden rounded-[calc(1.75rem-1px)] bg-paper-light/95 p-5 backdrop-blur-xl sm:p-6">
+      {/* Frosted-white hero sheet with a clean dark drop shadow (no white
+          neumorphic halo against the dark river photo). */}
+      <div className="hero-floating-card relative rounded-[1.75rem] p-2">
+        <div className="relative overflow-hidden rounded-[1.45rem] p-5 sm:p-6 lg:p-4 xl:p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-700 text-white shadow-[0_12px_24px_-14px_rgba(15,76,58,0.9)]">
+              <span className="icon-tile h-11 w-11 rounded-2xl text-teal-700">
                 <Radar size={20} aria-hidden="true" />
               </span>
               <div className="min-w-0">
@@ -97,17 +127,16 @@ export default function FloodPreviewCard() {
                 <p className="mt-0.5 truncate text-xs font-medium text-ink-600">{t('landing.preview.subtitle')}</p>
               </div>
             </div>
-            <span className="badge-pill shrink-0 border-amber-700/35 text-amber-900 normal-case tracking-wide">
-              <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-500 opacity-70" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-amber-600" />
-              </span>
-              {t('landing.preview.badge')}
+            <span
+              className={`badge-pill shrink-0 normal-case tracking-wide ${status.tone}`}
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} aria-hidden="true" />
+              {status.label}
             </span>
           </div>
 
           {/* Fixed 480:280 aspect ratio keeps SVG coordinates aligned with HTML markers */}
-          <div className="relative mt-4 aspect-[480/280] w-full overflow-hidden rounded-2xl border border-ink-950/15 bg-[#edf4ef] sm:mt-5">
+          <div className="relative mt-4 aspect-[480/280] w-full overflow-hidden rounded-2xl border border-ink-950/15 bg-[#edf4ef] sm:mt-5 lg:mt-3.5 xl:mt-4">
             <svg
               viewBox="0 0 480 280"
               className="absolute inset-0 h-full w-full"
@@ -216,12 +245,12 @@ export default function FloodPreviewCard() {
               <MapPin size={11} aria-hidden="true" />
               {t('landing.preview.mapLabel')}
             </span>
-            <span className="badge-pill absolute right-2.5 top-2.5 border-amber-700/40 text-amber-900">
-              <span className="h-1.5 w-1.5 rounded-full bg-amber-600" aria-hidden="true" />
-              {t('landing.preview.notLive')}
+            <span className="badge-pill absolute right-2.5 top-2.5 border-emerald-700/35 text-emerald-900">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
+              {t('landing.preview.sourceLabel')}
             </span>
 
-            {/* Decorative markers (no real-world meaning) */}
+            {/* Decorative ward markers */}
             <span
               aria-hidden="true"
               className="absolute left-[62.5%] top-1/2 flex h-4 w-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center"
@@ -244,14 +273,14 @@ export default function FloodPreviewCard() {
             </span>
           </div>
 
-          {/* Four status indicators (all sample values) */}
-          <div className="mt-4 grid grid-cols-2 gap-2.5">
+          {/* Four live Open-Meteo readings for the default ward */}
+          <div className="mt-4 grid grid-cols-2 gap-2.5 lg:mt-3 lg:gap-2 xl:mt-3.5 xl:gap-2.5">
             {indicators.map((item) => {
               const Icon = item.icon
               return (
                 <div
                   key={item.key}
-                  className={`relative overflow-hidden rounded-xl border p-3 transition duration-200 sm:p-3.5 ${item.tile}`}
+                  className="relative overflow-hidden rounded-xl border border-white/60 bg-[#e6ebf2] p-3 shadow-[inset_2px_2px_5px_rgba(163,177,198,0.42),inset_-2px_-2px_5px_rgba(255,255,255,0.85)] sm:p-3.5 lg:p-2.5 xl:p-3"
                 >
                   <span
                     aria-hidden="true"
@@ -259,7 +288,7 @@ export default function FloodPreviewCard() {
                   />
                   <div className="relative flex items-center justify-between gap-2">
                     <span
-                      className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg ${item.iconTile}`}
+                      className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#e6ebf2] shadow-[2px_2px_5px_rgba(163,177,198,0.4),-2px_-2px_5px_rgba(255,255,255,0.82)] lg:h-6 lg:w-6 xl:h-7 xl:w-7 ${item.iconTile}`}
                     >
                       <Icon size={15} aria-hidden="true" />
                     </span>
@@ -270,7 +299,7 @@ export default function FloodPreviewCard() {
                       <span className={`relative inline-flex h-2 w-2 rounded-full ${item.dot}`} />
                     </span>
                   </div>
-                  <p className="relative mt-2.5 text-[11px] font-semibold leading-snug text-ink-800 sm:text-xs">
+                  <p className="relative mt-2.5 text-[11px] font-semibold leading-snug text-ink-800 sm:text-xs lg:mt-2 xl:mt-2.5">
                     {item.label}
                   </p>
                   <p
@@ -283,7 +312,7 @@ export default function FloodPreviewCard() {
             })}
           </div>
 
-          <p className="mt-4 flex items-start gap-2 text-[11px] leading-relaxed text-ink-600">
+          <p className="mt-4 flex items-start gap-2 text-[11px] leading-relaxed text-ink-600 lg:mt-3 xl:mt-3.5">
             <Info size={14} className="mt-0.5 shrink-0 text-brand-700" aria-hidden="true" />
             <span>{t('landing.preview.footnote')}</span>
           </p>

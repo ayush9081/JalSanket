@@ -6,7 +6,14 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, field_serializer
 
 TimelineEventType = Literal["alert", "rainfall", "report", "risk_change", "admin_update"]
-TimelineSourceLabel = Literal["sample_prototype", "user_submitted", "system_generated"]
+TimelineSourceLabel = Literal[
+    "sample_prototype",
+    "user_submitted",
+    "system_generated",
+    "ndma_sachet",
+    "open_meteo_rainfall",
+    "open_meteo_weather",
+]
 
 
 class TimelineEventResponse(BaseModel):

@@ -46,6 +46,7 @@ export default function VerifyCircleEmailPage() {
         const code = typeof detail === 'object' && detail !== null ? detail.code : undefined
         let errorKind = 'invalid'
         if (!error?.response) errorKind = 'network'
+        else if (status === 429) errorKind = 'rateLimited'
         else if (code === 'token_expired') errorKind = 'expired'
         else if (status && status >= 500) errorKind = 'generic'
         setResult({ status: 'error', memberName: '', errorKind })
@@ -72,15 +73,15 @@ export default function VerifyCircleEmailPage() {
 
   if (result.status === 'verifying') {
     return (
-      <div className="glass-panel p-6 text-center sm:p-8" data-verify-circle-page="verifying">
+      <div className="glass-panel p-4 text-center sm:p-8" data-verify-circle-page="verifying">
         <div className="flex justify-center">{badge}</div>
-        <span className="mx-auto mt-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-brand-600/20 bg-brand-600/[0.08] text-brand-700">
+        <span className="mx-auto mt-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl sm:mt-5 sm:h-14 sm:w-14 border border-brand-600/20 bg-brand-600/[0.08] text-brand-700">
           <Loader2 size={26} className="animate-spin" aria-hidden="true" />
         </span>
-        <h1 className="mt-4 font-display text-2xl font-bold tracking-tight text-ink-950 sm:text-3xl">
+        <h1 className="mt-2 font-display text-[22px] font-bold leading-tight tracking-tight text-ink-950 sm:mt-4 sm:text-3xl">
           {t('verifyCircleEmail.verifyingTitle')}
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-ink-600">
+        <p className="mt-1 text-[13px] leading-snug text-ink-600 sm:mt-2 sm:text-sm sm:leading-relaxed">
           {t('verifyCircleEmail.verifyingBody')}
         </p>
       </div>
@@ -96,16 +97,16 @@ export default function VerifyCircleEmailPage() {
       ? t('verifyCircleEmail.alreadyBody', { name: result.memberName || '—' })
       : t('verifyCircleEmail.successBody', { name: result.memberName || '—' })
     return (
-      <div className="glass-panel p-6 text-center sm:p-8" data-verify-circle-page={result.status}>
+      <div className="glass-panel p-4 text-center sm:p-8" data-verify-circle-page={result.status}>
         <div className="flex justify-center">{badge}</div>
-        <span className="mx-auto mt-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-600/25 bg-emerald-600/10 text-emerald-700">
+        <span className="mx-auto mt-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl sm:mt-5 sm:h-14 sm:w-14 border border-emerald-600/25 bg-emerald-600/10 text-emerald-700">
           <BadgeCheck size={28} aria-hidden="true" />
         </span>
-        <h1 className="mt-4 font-display text-2xl font-bold tracking-tight text-ink-950 sm:text-3xl">
+        <h1 className="mt-2 font-display text-[22px] font-bold leading-tight tracking-tight text-ink-950 sm:mt-4 sm:text-3xl">
           {title}
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-ink-600">{body}</p>
-        <div className="mt-6 space-y-2.5">
+        <p className="mt-1 text-[13px] leading-snug text-ink-600 sm:mt-2 sm:text-sm sm:leading-relaxed">{body}</p>
+        <div className="mt-3 space-y-2 sm:mt-6 sm:space-y-2.5">
           <button
             type="button"
             onClick={() => navigate(familyTarget, { replace: true })}
@@ -129,29 +130,31 @@ export default function VerifyCircleEmailPage() {
     errorText = t('verifyCircleEmail.networkError')
   } else if (result.errorKind === 'generic') {
     errorText = t('verifyCircleEmail.genericError')
+  } else if (result.errorKind === 'rateLimited') {
+    errorText = t('verifyCircleEmail.rateLimited')
   }
 
   return (
-    <div className="glass-panel p-6 text-center sm:p-8" data-verify-circle-page="error">
+    <div className="glass-panel p-4 text-center sm:p-8" data-verify-circle-page="error">
       <div className="flex justify-center">{badge}</div>
-      <span className="mx-auto mt-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-rose-600/25 bg-rose-600/10 text-rose-700">
+      <span className="mx-auto mt-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl sm:mt-5 sm:h-14 sm:w-14 border border-rose-600/25 bg-rose-600/10 text-rose-700">
         <AlertCircle size={28} aria-hidden="true" />
       </span>
-      <h1 className="mt-4 font-display text-2xl font-bold tracking-tight text-ink-950 sm:text-3xl">
+      <h1 className="mt-2 font-display text-[22px] font-bold leading-tight tracking-tight text-ink-950 sm:mt-4 sm:text-3xl">
         {t('verifyCircleEmail.errorTitle')}
       </h1>
       <div
         role="alert"
         data-role="verify-circle-error"
-        className="mt-4 flex items-start gap-2.5 rounded-xl border border-rose-600/30 bg-rose-600/10 px-4 py-3 text-left text-sm leading-relaxed text-rose-800"
+        className="mt-3 flex items-start gap-2.5 rounded-xl border border-rose-600/30 bg-rose-600/10 px-3 py-2.5 text-left text-[13px] leading-snug text-rose-800 sm:mt-4 sm:px-4 sm:py-3 sm:text-sm sm:leading-relaxed"
       >
         <AlertCircle size={18} className="mt-0.5 shrink-0 text-rose-700" aria-hidden="true" />
         <span>{errorText}</span>
       </div>
-      <p className="mt-3 text-sm leading-relaxed text-ink-600">
+      <p className="mt-2 text-[13px] leading-snug text-ink-600 sm:mt-3 sm:text-sm sm:leading-relaxed">
         {t('verifyCircleEmail.errorBody')}
       </p>
-      <div className="mt-6 space-y-2.5">
+      <div className="mt-3 space-y-2 sm:mt-6 sm:space-y-2.5">
         <Link to={familyTarget} className="btn btn-primary w-full">
           {primaryLabel}
           <ArrowRight size={17} aria-hidden="true" />

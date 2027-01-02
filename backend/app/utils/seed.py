@@ -19,7 +19,9 @@ Seeds:
     and "Sample alert:" at the start of every title. No real warnings are
     issued and nothing is sent to any recipient.
 
-Existing rows are never overwritten, so this is safe to run repeatedly.
+Existing rows are preserved, so this is safe to run repeatedly. Re-running the
+seed also refreshes the illustrative `updated_at` timestamps of the
+`sample_prototype` shelters so demo entries stay recent (minutes, not days).
 """
 
 from datetime import datetime, timedelta, timezone
@@ -69,7 +71,7 @@ def _seed_shelters() -> list[dict[str, object]]:
             "capacity": 150,
             "available_spots": 92,
             "is_operational": True,
-            "hours_since_update": 5,
+            "minutes_since_update": 0,
         },
         {
             "name": "Patliputra Sports Complex Relief Camp",
@@ -79,7 +81,7 @@ def _seed_shelters() -> list[dict[str, object]]:
             "capacity": 220,
             "available_spots": 140,
             "is_operational": True,
-            "hours_since_update": 4,
+            "minutes_since_update": 4,
         },
         {
             "name": "Danapur Town Hall Shelter",
@@ -89,7 +91,7 @@ def _seed_shelters() -> list[dict[str, object]]:
             "capacity": 100,
             "available_spots": 38,
             "is_operational": True,
-            "hours_since_update": 7,
+            "minutes_since_update": 7,
         },
         {
             "name": "Rajendra Nagar High School Shelter",
@@ -99,7 +101,7 @@ def _seed_shelters() -> list[dict[str, object]]:
             "capacity": 120,
             "available_spots": 120,
             "is_operational": True,
-            "hours_since_update": 3,
+            "minutes_since_update": 3,
         },
         {
             "name": "Gandhi Maidan Emergency Camp",
@@ -109,7 +111,7 @@ def _seed_shelters() -> list[dict[str, object]]:
             "capacity": 300,
             "available_spots": 0,
             "is_operational": True,
-            "hours_since_update": 2,
+            "minutes_since_update": 2,
         },
         {
             "name": "Kurji Multi-Purpose Hall",
@@ -119,7 +121,7 @@ def _seed_shelters() -> list[dict[str, object]]:
             "capacity": 80,
             "available_spots": 55,
             "is_operational": True,
-            "hours_since_update": 6,
+            "minutes_since_update": 6,
         },
         {
             "name": "Kumhrar Community Centre",
@@ -130,7 +132,7 @@ def _seed_shelters() -> list[dict[str, object]]:
             "capacity": None,
             "available_spots": None,
             "is_operational": True,
-            "hours_since_update": 10,
+            "minutes_since_update": 10,
         },
         {
             "name": "Digha Riverside School Shelter",
@@ -140,7 +142,7 @@ def _seed_shelters() -> list[dict[str, object]]:
             "capacity": 110,
             "available_spots": 30,
             "is_operational": False,
-            "hours_since_update": 12,
+            "minutes_since_update": 12,
         },
         {
             "name": "Gulzarbagh Flood Shelter",
@@ -150,7 +152,7 @@ def _seed_shelters() -> list[dict[str, object]]:
             "capacity": 140,
             "available_spots": 76,
             "is_operational": True,
-            "hours_since_update": 8,
+            "minutes_since_update": 8,
         },
         # --- Bhagalpur (built-in city preset) ---------------------------------
         {
@@ -161,7 +163,7 @@ def _seed_shelters() -> list[dict[str, object]]:
             "capacity": 160,
             "available_spots": 95,
             "is_operational": True,
-            "hours_since_update": 4,
+            "minutes_since_update": 4,
         },
         {
             "name": "T.N.B. College Indoor Shelter",
@@ -171,7 +173,7 @@ def _seed_shelters() -> list[dict[str, object]]:
             "capacity": 200,
             "available_spots": 130,
             "is_operational": True,
-            "hours_since_update": 6,
+            "minutes_since_update": 6,
         },
         {
             "name": "Barari Riverside Community Hall",
@@ -181,7 +183,7 @@ def _seed_shelters() -> list[dict[str, object]]:
             "capacity": 90,
             "available_spots": 0,
             "is_operational": False,
-            "hours_since_update": 11,
+            "minutes_since_update": 11,
         },
         # --- New Delhi (built-in city preset) ---------------------------------
         {
@@ -192,7 +194,7 @@ def _seed_shelters() -> list[dict[str, object]]:
             "capacity": 180,
             "available_spots": 110,
             "is_operational": True,
-            "hours_since_update": 3,
+            "minutes_since_update": 3,
         },
         {
             "name": "Kasturba Gandhi Marg School Shelter",
@@ -202,7 +204,7 @@ def _seed_shelters() -> list[dict[str, object]]:
             "capacity": 140,
             "available_spots": 84,
             "is_operational": True,
-            "hours_since_update": 5,
+            "minutes_since_update": 5,
         },
         {
             "name": "Lajpat Nagar Relief Camp",
@@ -212,7 +214,7 @@ def _seed_shelters() -> list[dict[str, object]]:
             "capacity": 220,
             "available_spots": 150,
             "is_operational": True,
-            "hours_since_update": 7,
+            "minutes_since_update": 7,
         },
         # --- Mumbai (built-in city preset) ------------------------------------
         {
@@ -223,7 +225,7 @@ def _seed_shelters() -> list[dict[str, object]]:
             "capacity": 260,
             "available_spots": 140,
             "is_operational": True,
-            "hours_since_update": 4,
+            "minutes_since_update": 4,
         },
         {
             "name": "Bandra Municipal School Shelter",
@@ -233,7 +235,7 @@ def _seed_shelters() -> list[dict[str, object]]:
             "capacity": 150,
             "available_spots": 42,
             "is_operational": True,
-            "hours_since_update": 6,
+            "minutes_since_update": 6,
         },
         {
             "name": "Powai Community Hall",
@@ -243,7 +245,7 @@ def _seed_shelters() -> list[dict[str, object]]:
             "capacity": 120,
             "available_spots": 70,
             "is_operational": True,
-            "hours_since_update": 8,
+            "minutes_since_update": 8,
         },
     ]
 
@@ -501,17 +503,27 @@ def _seed_sample_alerts(db) -> tuple[int, int]:
 
 
 def _seed_sample_shelters(db) -> tuple[int, int]:
-    created = skipped = 0
+    """Create missing sample shelters and refresh demo timestamps to "minutes ago".
+
+    Existing sample rows keep their saved status/capacity values, but their
+    illustrative `updated_at` is refreshed so re-seeding keeps the demo data
+    looking current instead of aging into "Updated 5 d ago".
+    """
+    created = refreshed = 0
     now_naive = datetime.now(timezone.utc).replace(tzinfo=None)
     for row in _seed_shelters():
         name = str(row["name"])
+        recent_updated_at = now_naive - timedelta(
+            minutes=int(row.get("minutes_since_update", 0))
+        )
         existing = db.scalar(
             select(Shelter).where(
                 Shelter.name == name, Shelter.data_label == "sample_prototype"
             )
         )
         if existing is not None:
-            skipped += 1
+            existing.updated_at = recent_updated_at
+            refreshed += 1
             continue
         db.add(
             Shelter(
@@ -524,13 +536,12 @@ def _seed_sample_shelters(db) -> tuple[int, int]:
                 available_spots=row["available_spots"],
                 is_operational=bool(row["is_operational"]),
                 data_label="sample_prototype",
-                updated_at=now_naive
-                - timedelta(hours=int(row.get("hours_since_update", 6))),
+                updated_at=recent_updated_at,
             )
         )
         created += 1
     db.commit()
-    return created, skipped
+    return created, refreshed
 
 
 def _seed_sample_reports(db) -> tuple[int, int]:
@@ -789,8 +800,10 @@ def _seed_sample_timeline_events(db) -> tuple[int, int]:
 def seed_database() -> dict[str, str]:
     """Create the seed accounts, sample shelters, reports and timeline events.
 
-    Existing rows are never modified, so this is safe to run repeatedly and
-    will not overwrite passwords changed later (or admin-verified data).
+    Existing rows are preserved, so this is safe to run repeatedly and will not
+    overwrite passwords changed later (or admin-verified data). The illustrative
+    `updated_at` timestamps of existing `sample_prototype` shelters are refreshed
+    so demo timestamps stay recent.
     """
     init_db()  # creates missing tables and upgrades an older SQLite flood_reports table
     results: dict[str, str] = {}
@@ -829,10 +842,10 @@ def seed_database() -> dict[str, str]:
             db.commit()
             results[str(account["role"])] = f"created ({email})"
 
-        shelter_created, shelter_skipped = _seed_sample_shelters(db)
+        shelter_created, shelter_refreshed = _seed_sample_shelters(db)
         results["shelters"] = (
             f"created {shelter_created} sample shelters "
-            f"({shelter_skipped} already existed)"
+            f"({shelter_refreshed} existing demo timestamps refreshed)"
         )
         report_created, report_skipped = _seed_sample_reports(db)
         results["reports"] = (
@@ -857,7 +870,7 @@ def main() -> None:
     print("Seeding JalSanket database ...")
     for key, result in seed_database().items():
         print(f"  [{key}] {result}")
-    print("Done. Existing records were left untouched.")
+    print("Done. Existing demo shelter timestamps were refreshed.")
 
 
 if __name__ == "__main__":

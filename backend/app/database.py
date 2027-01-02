@@ -207,10 +207,39 @@ def _migrate_circle_member_emails() -> None:
         )
 
 
+def _migrate_users_token_version() -> None:
+    """Add the ``users.token_version`` column used to revoke old JWTs.
+
+    Existing rows default to version 0, so tokens issued before this column
+    existed (which have no ``ver`` claim) stay valid until that account resets
+    its password, at which point its version is bumped and all older tokens
+    are rejected. Fresh databases already have the column from ``create_all``.
+    """
+    from sqlalchemy import inspect, text
+
+    inspector = inspect(engine)
+    if "users" not in inspector.get_table_names():
+        return
+    existing = {column["name"] for column in inspector.get_columns("users")}
+    if "token_version" in existing:
+        return
+
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "ALTER TABLE users ADD COLUMN token_version "
+                "INTEGER NOT NULL DEFAULT 0"
+            )
+        )
+
+
 def init_db() -> None:
     """Create missing tables and apply small built-in migrations.
 
     Importing ``app.models`` registers every model on ``Base.metadata``.
+    SQLite is the local database; PostgreSQL deployments can additionally apply
+    the Row-Level Security policies in ``backend/migrations/postgres_rls.sql``
+    (defence in depth on top of the API's server-side ownership checks).
     For larger schema changes in production, use Alembic migrations later.
     """
     from app import models  # noqa: F401  (ensures models are registered)
@@ -218,4 +247,5 @@ def init_db() -> None:
     Base.metadata.create_all(bind=engine)
     _migrate_flood_reports_sqlite()
     _migrate_users_email_verification()
+    _migrate_users_token_version()
     _migrate_circle_member_emails()

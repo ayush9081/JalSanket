@@ -5,15 +5,15 @@ import {
   ArrowLeftRight,
   CheckCircle2,
   Clock3,
-  Flag,
-  Info,
+  CloudOff,
+  CloudRain,
   Loader2,
   LocateFixed,
   MapPin,
   Navigation,
+  Radio,
   Route as RouteIcon,
   Search,
-  ShieldAlert,
   TriangleAlert,
   X,
 } from 'lucide-react'
@@ -23,12 +23,14 @@ import {
   buildRouteHazardPopupHtml,
   buildRoutePointPopupHtml,
 } from '../components/map/mapUtils'
+import InfoDisclosureChip from '../components/ui/InfoDisclosureChip'
 import { PRESET_LOCATIONS, getPreset } from '../config/locations'
 import { ROUTE_COLORS, ROUTE_HAZARD_COLORS } from '../config/mapStyles'
 import { useLanguage } from '../context/LanguageContext'
 import { useLocation } from '../context/LocationContext'
 import { extractApiError } from '../utils/apiError'
 import { formatCoordinates, formatDateTime, formatDistance, haversineKm } from '../utils/format'
+import { placeShortLabel, placeSourceLabelKey } from '../utils/places'
 
 /** Wait this long after the last keystroke before asking the backend for suggestions. */
 const SEARCH_DEBOUNCE_MS = 450
@@ -39,12 +41,38 @@ function endpointFromPreset(preset) {
 }
 
 function initialEndpoints(activeLocation) {
-  const activePreset = activeLocation.kind === 'preset' ? getPreset(activeLocation.id) : null
-  const startPreset = activePreset && activePreset.local ? activePreset : getPreset('patna')
-  const destinationId = startPreset.id === 'kankarbagh' ? 'patna' : 'kankarbagh'
+  const localDefault = getPreset('patna')
+  const localOther = getPreset('kankarbagh')
+  let start = endpointFromPreset(localDefault)
+
+  if (activeLocation?.kind === 'preset') {
+    const activePreset = getPreset(activeLocation.id)
+    if (activePreset) start = endpointFromPreset(activePreset)
+  } else if (activeLocation) {
+    const lat = Number(activeLocation.lat)
+    const lng = Number(activeLocation.lng)
+    if (
+      Number.isFinite(lat) &&
+      Number.isFinite(lng) &&
+      Math.abs(lat) <= 90 &&
+      Math.abs(lng) <= 180
+    ) {
+      start = {
+        presetId: null,
+        label:
+          String(activeLocation.label || activeLocation.areaName || '').trim().slice(0, 120) ||
+          formatCoordinates(lat, lng),
+        lat,
+        lng,
+      }
+    }
+  }
+
+  const destinationPreset =
+    start.presetId === 'patna' || !start.presetId ? localOther : localDefault
   return {
-    start: endpointFromPreset(startPreset),
-    destination: endpointFromPreset(getPreset(destinationId)),
+    start,
+    destination: endpointFromPreset(destinationPreset),
   }
 }
 
@@ -67,27 +95,181 @@ function formatKm(value, t) {
   return t('routesPage.results.km', { value: Number(value || 0).toFixed(1) })
 }
 
-function EndpointCard({
+function toFiniteNumber(value) {
+  if (value === null || value === undefined || value === '') return null
+  const number = Number(value)
+  return Number.isFinite(number) ? number : null
+}
+
+/**
+ * Live Open-Meteo conditions for one selected route point (GET /weather/current).
+ * Results are stored with the coordinate key they were fetched for, so moving the
+ * point never shows the previous place's numbers under the new label.
+ */
+function PointWeatherRow({ which, endpoint, t, language }) {
+  const isStart = which === 'start'
+  const lat = toFiniteNumber(endpoint?.lat)
+  const lng = toFiniteNumber(endpoint?.lng)
+  const coordsKey = lat !== null && lng !== null ? `${lat.toFixed(5)},${lng.toFixed(5)}` : ''
+  const [tick, setTick] = useState(0)
+  const [state, setState] = useState({ key: '', status: 'idle', data: null })
+  const requestKey = `${coordsKey}:${tick}`
+
+  useEffect(() => {
+    if (!coordsKey) return undefined
+    const controller = new AbortController()
+    const [latValue, lngValue] = coordsKey.split(',').map(Number)
+    api
+      .get('/weather/current', {
+        params: { lat: latValue, lng: lngValue },
+        signal: controller.signal,
+      })
+      .then(({ data }) => {
+        if (controller.signal.aborted) return
+        setState({ key: requestKey, status: 'done', data })
+      })
+      .catch((err) => {
+        if (controller.signal.aborted || err?.code === 'ERR_CANCELED') return
+        setState({ key: requestKey, status: 'error', data: null })
+      })
+    return () => controller.abort()
+  }, [coordsKey, requestKey])
+
+  const settled = state.key === requestKey ? state : null
+  const invalid = !coordsKey
+  const loading = !invalid && !settled
+  const failed = invalid || settled?.status === 'error'
+  const data = settled?.status === 'done' ? settled.data : null
+
+  const label = displayLabel(endpoint, t)
+  const roleLabel = isStart ? t('routesPage.start') : t('routesPage.destination')
+  const dotColor = isStart ? ROUTE_COLORS.start : ROUTE_COLORS.destination
+
+  const liveState = !data
+    ? null
+    : !data.is_live
+      ? {
+          key: 'fallback',
+          Icon: CloudOff,
+          className: 'border-amber-600/35 bg-amber-600/10 text-amber-800',
+          label: t('weather.liveData.fallbackBadge'),
+        }
+      : data.cache?.hit
+        ? {
+            key: 'cached',
+            Icon: Clock3,
+            className: 'border-sky-600/35 bg-sky-600/10 text-sky-800',
+            label: t('weather.liveData.cachedBadge'),
+          }
+        : {
+            key: 'live',
+            Icon: Radio,
+            className: 'border-emerald-600/35 bg-emerald-600/10 text-emerald-800',
+            label: t('weather.liveData.badge'),
+          }
+  const LiveIcon = liveState?.Icon
+
+  const current = data?.current || null
+  const temperature = toFiniteNumber(current?.temperature_c)
+  const rainMm =
+    toFiniteNumber(current?.rain_mm) ?? toFiniteNumber(current?.precipitation_mm)
+  const conditionKey = String(current?.condition_key || 'unknown')
+  const rainText =
+    rainMm !== null && rainMm > 0
+      ? t('routesPage.liveContext.rainNow', {
+          value: rainMm >= 10 ? String(Math.round(rainMm)) : rainMm.toFixed(1),
+        })
+      : t('routesPage.liveContext.noRain')
+
+  return (
+    <li
+      data-point-weather={which}
+      data-weather-state={
+        loading ? 'loading' : failed ? 'unavailable' : liveState?.key || 'unknown'
+      }
+      className="rounded-2xl border border-ink-950/10 bg-white/75 p-3"
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 items-start gap-2">
+          <span
+            className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-ink-950/10"
+            style={{ backgroundColor: dotColor }}
+            aria-hidden="true"
+          />
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-600">
+              {roleLabel}
+            </p>
+            <p className="break-words text-xs font-semibold leading-snug text-ink-950">{label}</p>
+          </div>
+        </div>
+        {liveState && LiveIcon ? (
+          <span
+            className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${liveState.className}`}
+          >
+            <LiveIcon size={11} aria-hidden="true" />
+            {liveState.label}
+          </span>
+        ) : null}
+      </div>
+
+      {loading ? (
+        <p role="status" className="mt-2 flex items-center gap-1.5 text-[11px] text-ink-600">
+          <Loader2 size={12} className="animate-spin text-brand-700" aria-hidden="true" />
+          {t('weather.liveData.loadingBadge')}
+        </p>
+      ) : failed ? (
+        <p className="mt-2 flex flex-wrap items-center gap-x-2 text-[11px] text-ink-600">
+          <span role="status">{t('routesPage.liveContext.unavailable')}</span>
+          {invalid ? null : (
+            <button
+              type="button"
+              onClick={() => setTick((value) => value + 1)}
+              className="link-accent inline-flex min-h-[44px] items-center font-semibold"
+            >
+              {t('weather.retry')}
+            </button>
+          )}
+        </p>
+      ) : (
+        <p
+          role="status"
+          className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-ink-800"
+        >
+          {temperature !== null ? (
+            <span className="font-display text-sm font-bold text-ink-950">
+              {Math.round(temperature)}°C
+            </span>
+          ) : null}
+          <span>{t(`weather.condition.${conditionKey}`)}</span>
+          <span className="inline-flex items-center gap-1 text-ink-700">
+            <CloudRain size={12} className="text-ink-600" aria-hidden="true" />
+            {rainText}
+          </span>
+        </p>
+      )}
+
+      {data?.fetched_at ? (
+        <p className="mt-1 text-[10px] text-ink-600">
+          {t('weather.updatedAt', { time: formatDateTime(data.fetched_at, language) })}
+        </p>
+      ) : null}
+    </li>
+  )
+}
+
+function EndpointField({
   which,
   endpoint,
   t,
   language,
   picking,
-  onPresetChange,
+  onActivate,
   onSelectPlace,
-  onPickToggle,
-  onUseMyLocation,
-  gpsBusy,
 }) {
   const isStart = which === 'start'
   const inputId = `route-${which}-search`
   const listboxId = `${inputId}-listbox`
-  const roleLabel = isStart ? t('routesPage.start') : t('routesPage.destination')
-  const Icon = isStart ? Navigation : Flag
-  const accent = isStart
-    ? 'border-brand-600/25 bg-brand-600/10 text-brand-700'
-    : 'border-indigo-600/25 bg-indigo-600/10 text-indigo-700'
-  const pickLabel = isStart ? t('routesPage.pickStart') : t('routesPage.pickDestination')
   const currentLabel = displayLabel(endpoint, t)
 
   const wrapRef = useRef(null)
@@ -129,13 +311,13 @@ function EndpointCard({
     setOpen(true)
     const timer = window.setTimeout(() => {
       api
-        .get('/routes/geocode', {
-          params: { q: query, lang: language },
+        .get('/places/search', {
+          params: { q: query, lang: language, limit: 8 },
           signal: controller.signal,
         })
         .then(({ data }) => {
           if (controller.signal.aborted) return
-          setOptions(Array.isArray(data?.results) ? data.results.slice(0, 6) : [])
+          setOptions(Array.isArray(data?.results) ? data.results.slice(0, 8) : [])
           setSearchState('done')
         })
         .catch((err) => {
@@ -158,7 +340,7 @@ function EndpointCard({
     setText(currentLabel)
   }
 
-  // Close the suggestion list when clicking/tapping outside this card block.
+  // Close the suggestion list when clicking/tapping outside this field block.
   useEffect(() => {
     if (!open) return undefined
     const handlePointerDown = (event) => {
@@ -257,205 +439,146 @@ function EndpointCard({
 
   return (
     <div
+      ref={wrapRef}
       data-endpoint={which}
       data-preset={endpoint.presetId || 'custom'}
-      className={`rounded-2xl border bg-white/75 p-3 transition sm:p-3.5 ${
-        picking ? 'border-amber-600/60 ring-1 ring-amber-600/30' : 'border-ink-950/10'
+      className={`relative rounded-xl transition ${
+        picking ? 'ring-2 ring-amber-600/50 ring-offset-1 ring-offset-[#e6ebf2]' : ''
       }`}
     >
-      <div className="flex items-center justify-between gap-2">
-        <span className="flex min-w-0 items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-ink-700">
-          <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg border ${accent}`}>
-            <Icon size={14} aria-hidden="true" />
-          </span>
-          {roleLabel}
-        </span>
-        <span className="shrink-0 text-[11px] font-medium text-ink-600">
-          {formatCoordinates(endpoint.lat, endpoint.lng)}
-        </span>
-      </div>
-
-      <div ref={wrapRef} className="relative mt-2">
-        <label htmlFor={inputId} className="sr-only">
-          {isStart ? t('routesPage.startSearchLabel') : t('routesPage.destinationSearchLabel')}
-        </label>
-        <Search
-          size={15}
-          className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-brand-700/80"
-          aria-hidden="true"
-        />
-        <input
-          ref={inputRef}
-          id={inputId}
-          type="text"
-          role="combobox"
-          aria-expanded={showList}
-          aria-controls={showList ? listboxId : undefined}
-          aria-autocomplete="list"
-          aria-activedescendant={activeOptionId}
-          value={text}
-          onChange={handleInputChange}
-          onKeyDown={handleKeyDown}
-          onBlur={handleBlur}
-          onFocus={(event) => event.target.select()}
-          placeholder={placeholder}
-          autoComplete="off"
-          autoCorrect="off"
-          spellCheck={false}
-          maxLength={120}
-          className="input-field min-h-[48px] py-2 pl-10 pr-11 text-sm font-semibold"
-        />
-        {text ? (
-          <button
-            type="button"
-            onClick={handleClear}
-            aria-label={t('routesPage.searchClear')}
-            title={t('routesPage.searchClear')}
-            className="absolute right-1 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-ink-600 transition hover:bg-ink-950/[0.04] hover:text-ink-950"
-          >
-            {searching ? (
-              <Loader2 size={15} className="animate-spin text-brand-700" aria-hidden="true" />
-            ) : (
-              <X size={16} aria-hidden="true" />
-            )}
-          </button>
-        ) : null}
-
-        {showList ? (
-          <div className="absolute inset-x-0 top-[calc(100%+6px)] z-30 overflow-hidden rounded-2xl border border-brand-600/25 bg-paper-light/95 shadow-card-deep backdrop-blur-xl">
-            {options.length > 0 ? (
-              <ul
-                id={listboxId}
-                role="listbox"
-                aria-label={t('routesPage.search.suggestions')}
-                className="max-h-64 overflow-y-auto p-1.5"
-              >
-                {options.map((place, index) => {
-                  const active = index === activeIndex
-                  return (
-                    <li key={`${place.place_id}-${index}`} role="presentation">
-                      <button
-                        id={`${listboxId}-option-${index}`}
-                        type="button"
-                        role="option"
-                        aria-selected={active}
-                        tabIndex={-1}
-                        onMouseEnter={() => setActiveIndex(index)}
-                        onMouseDown={(event) => event.preventDefault()}
-                        onClick={() => choosePlace(place)}
-                        className={`flex min-h-[48px] w-full items-start gap-2.5 rounded-xl px-3 py-2 text-left transition ${
-                          active ? 'bg-brand-600/15 text-ink-950' : 'hover:bg-white/85'
-                        }`}
-                      >
-                        <MapPin
-                          size={15}
-                          className={`mt-0.5 shrink-0 ${active ? 'text-brand-700' : 'text-brand-700/80'}`}
-                          aria-hidden="true"
-                        />
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-semibold text-ink-950">
-                            {place.name}
-                          </span>
-                          <span className="mt-0.5 block text-[11px] leading-snug text-ink-600 [overflow-wrap:anywhere]">
-                            {place.label}
-                          </span>
-                        </span>
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
-            ) : searchState === 'error' ? (
-              <p
-                id={listboxId}
-                role="alert"
-                className="flex items-start gap-2 px-3.5 py-3 text-xs leading-relaxed text-amber-800"
-              >
-                <TriangleAlert size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-                <span>{t('routesPage.search.error')}</span>
-              </p>
-            ) : searchState === 'done' ? (
-              <p
-                id={listboxId}
-                role="status"
-                className="px-3.5 py-3 text-xs leading-relaxed text-ink-700"
-              >
-                {t('routesPage.search.empty')}
-              </p>
-            ) : (
-              <p
-                id={listboxId}
-                role="status"
-                className="flex items-center gap-2 px-3.5 py-3 text-xs text-ink-700"
-              >
-                <Loader2 size={14} className="animate-spin text-brand-700" aria-hidden="true" />
-                {t('routesPage.search.searching')}
-              </p>
-            )}
-          </div>
-        ) : null}
-      </div>
-
-      <div className="mt-2.5">
-        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink-600">
-          {t('routesPage.quickLabel')}
-        </p>
-        <div
-          role="group"
-          aria-label={`${t('routesPage.quickLabel')} — ${roleLabel}`}
-          className="mt-1.5 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:thin]"
-        >
-          {PRESET_LOCATIONS.map((preset) => {
-            const active = endpoint.presetId === preset.id
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                data-preset-id={preset.id}
-                aria-pressed={active}
-                onClick={() => onPresetChange(preset.id)}
-                className="chip-toggle px-3"
-              >
-                {t(`location.presets.${preset.id}`)}
-              </button>
-            )
-          })}
-        </div>
-      </div>
-
-      <div className="mt-1.5 grid grid-cols-1 gap-2">
+      <label htmlFor={inputId} className="sr-only">
+        {isStart ? t('routesPage.startSearchLabel') : t('routesPage.destinationSearchLabel')}
+      </label>
+      <Search
+        size={14}
+        className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-brand-700/80"
+        aria-hidden="true"
+      />
+      <input
+        ref={inputRef}
+        id={inputId}
+        type="text"
+        role="combobox"
+        aria-expanded={showList}
+        aria-controls={showList ? listboxId : undefined}
+        aria-autocomplete="list"
+        aria-activedescendant={activeOptionId}
+        value={text}
+        onChange={handleInputChange}
+        onKeyDown={handleKeyDown}
+        onBlur={handleBlur}
+        onFocus={(event) => {
+          onActivate(which)
+          event.target.select()
+        }}
+        placeholder={placeholder}
+        autoComplete="off"
+        autoCorrect="off"
+        spellCheck={false}
+        maxLength={120}
+        className="route-input"
+      />
+      {text ? (
         <button
           type="button"
-          aria-pressed={picking}
-          onClick={onPickToggle}
-          className={`btn min-h-[44px] w-full border px-3 py-2 text-xs ${
-            picking
-              ? 'border-amber-600/60 bg-amber-600/15 text-amber-800'
-              : 'border-ink-950/10 bg-white/80 text-ink-900 hover:border-brand-600/40 hover:text-ink-950'
-          }`}
+          onClick={handleClear}
+          aria-label={t('routesPage.searchClear')}
+          title={t('routesPage.searchClear')}
+          className="absolute right-1 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-ink-600 transition hover:bg-ink-950/[0.05] hover:text-ink-950"
         >
-          <MapPin size={14} aria-hidden="true" />
-          {pickLabel}
+          {searching ? (
+            <Loader2 size={15} className="animate-spin text-brand-700" aria-hidden="true" />
+          ) : (
+            <X size={16} aria-hidden="true" />
+          )}
         </button>
-        {isStart ? (
-          <button
-            type="button"
-            onClick={onUseMyLocation}
-            disabled={gpsBusy}
-            className="btn btn-secondary min-h-[44px] w-full px-3 py-2 text-xs"
-          >
-            {gpsBusy ? (
-              <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-            ) : (
-              <LocateFixed size={14} aria-hidden="true" />
-            )}
-            {gpsBusy ? t('routesPage.locating') : t('routesPage.useMyLocation')}
-          </button>
-        ) : null}
-      </div>
-      <p className="mt-2 text-[11px] font-medium leading-snug text-ink-600 [overflow-wrap:anywhere]">
-        {currentLabel}
-      </p>
+      ) : null}
+
+      {showList ? (
+        <div className="absolute -left-[22px] -right-[46px] top-[calc(100%+4px)] z-30 overflow-hidden rounded-2xl border border-brand-600/25 bg-paper-light/95 shadow-card-deep backdrop-blur-xl">
+          {options.length > 0 ? (
+            <ul
+              id={listboxId}
+              role="listbox"
+              aria-label={t('routesPage.search.suggestions')}
+              className="max-h-64 overflow-y-auto p-1.5"
+            >
+              {options.map((place, index) => {
+                const active = index === activeIndex
+                return (
+                  <li key={`${place.place_id}-${index}`} role="presentation">
+                    <button
+                      id={`${listboxId}-option-${index}`}
+                      type="button"
+                      role="option"
+                      aria-selected={active}
+                      tabIndex={-1}
+                      onMouseEnter={() => setActiveIndex(index)}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => choosePlace(place)}
+                      className={`flex min-h-[48px] w-full items-start gap-2.5 rounded-xl px-3 py-2 text-left transition ${
+                        active ? 'bg-brand-600/15 text-ink-950' : 'hover:bg-white/85'
+                      }`}
+                    >
+                      <MapPin
+                        size={15}
+                        className={`mt-0.5 shrink-0 ${active ? 'text-brand-700' : 'text-brand-700/80'}`}
+                        aria-hidden="true"
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                          <span className="truncate text-sm font-semibold text-ink-950">
+                            {place.name}
+                          </span>
+                          {place.type ? (
+                            <span className="rounded-full border border-ink-950/10 bg-white/70 px-1.5 py-0.5 text-[10px] font-semibold capitalize text-ink-600">
+                              {String(place.type).replace(/_/g, ' ')}
+                            </span>
+                          ) : null}
+                        </span>
+                        <span className="mt-0.5 block text-[11px] leading-snug text-ink-600 [overflow-wrap:anywhere]">
+                          {place.label}
+                        </span>
+                        {placeSourceLabelKey(place) ? (
+                          <span className="mt-0.5 block text-[10px] font-medium text-ink-500">
+                            {t(placeSourceLabelKey(place))}
+                          </span>
+                        ) : null}
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          ) : searchState === 'error' ? (
+            <p
+              id={listboxId}
+              role="alert"
+              className="flex items-start gap-2 px-3.5 py-3 text-xs leading-relaxed text-amber-800"
+            >
+              <TriangleAlert size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <span>{t('routesPage.search.error')}</span>
+            </p>
+          ) : searchState === 'done' ? (
+            <p
+              id={listboxId}
+              role="status"
+              className="px-3.5 py-3 text-xs leading-relaxed text-ink-700"
+            >
+              {t('routesPage.search.empty')}
+            </p>
+          ) : (
+            <p
+              id={listboxId}
+              role="status"
+              className="flex items-center gap-2 px-3.5 py-3 text-xs text-ink-700"
+            >
+              <Loader2 size={14} className="animate-spin text-brand-700" aria-hidden="true" />
+              {t('routesPage.search.searching')}
+            </p>
+          )}
+        </div>
+      ) : null}
     </div>
   )
 }
@@ -469,6 +592,7 @@ export default function SafeRoutePage() {
 
   const [start, setStart] = useState(initial.start)
   const [destination, setDestination] = useState(initial.destination)
+  const [activeField, setActiveField] = useState('start')
   const [pickTarget, setPickTarget] = useState(null)
   const [result, setResult] = useState(null)
   const [selectedIndex, setSelectedIndex] = useState(null)
@@ -598,6 +722,7 @@ export default function SafeRoutePage() {
     const nextLat = Number(lat.toFixed(5))
     const nextLng = Number(lng.toFixed(5))
     const label =
+      placeShortLabel(place, 120) ||
       String(place.label || place.name || '').trim().slice(0, 120) ||
       formatCoordinates(nextLat, nextLng)
     setGpsStatus('idle')
@@ -730,20 +855,25 @@ export default function SafeRoutePage() {
         ? t('routesPage.pickingDestination')
         : null
 
+  const activeEndpoint = activeField === 'start' ? start : destination
+  const activeRoleLabel =
+    activeField === 'start' ? t('routesPage.start') : t('routesPage.destination')
+  const activePickLabel =
+    activeField === 'start' ? t('routesPage.pickStart') : t('routesPage.pickDestination')
   const sourceIsLive = result?.data_source === 'osrm_live'
   const startLabel = displayLabel(start, t)
   const destinationLabel = displayLabel(destination, t)
   const hazardsFlagged = activeAlternative?.hazards?.length || 0
 
   return (
-    <div className="section-shell py-6 sm:py-8 lg:py-9">
+    <div className="section-shell py-4 sm:py-8 lg:py-9">
       <nav
         aria-label={t('map.breadcrumbLabel')}
         className="mb-3 flex flex-wrap items-center gap-1.5 text-xs text-ink-600"
       >
         <Link
           to="/dashboard"
-          className="inline-flex min-h-[44px] items-center rounded px-1 font-medium text-ink-600 transition hover:text-brand-700"
+          className="inline-flex min-h-[44px] items-center rounded px-2 font-medium text-ink-600 transition hover:text-brand-700"
         >
           {t('common.dashboard')}
         </Link>
@@ -756,39 +886,12 @@ export default function SafeRoutePage() {
           <span className="h-1.5 w-1.5 rounded-full bg-blue-500" aria-hidden="true" />
           {t('routesPage.eyebrow')}
         </span>
-        <h1 className="mt-3 font-display text-2xl font-bold leading-tight tracking-tight text-ink-950 sm:text-3xl lg:text-4xl">
+        <h1 className="mt-2 font-display text-2xl font-bold leading-tight tracking-tight text-ink-950 sm:mt-3 sm:text-3xl lg:text-4xl">
           {t('routesPage.title')}
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-ink-700/90 sm:text-base">
+        <p className="mt-1 text-sm leading-snug text-ink-700/90 sm:mt-2 sm:text-base">
           {t('routesPage.subtitle')}
         </p>
-      </div>
-
-      {/* Prominent honest disclaimer */}
-      <div
-        role="note"
-        aria-labelledby="route-disclaimer-title"
-        className="mt-4 rounded-2xl border border-amber-600/40 bg-gradient-to-br from-amber-600/[0.14] via-amber-600/[0.06] to-rose-600/[0.05] p-4 sm:p-5"
-      >
-        <div className="flex items-start gap-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-amber-600/40 bg-amber-600/15 text-amber-800">
-            <ShieldAlert size={21} aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <p
-              id="route-disclaimer-title"
-              className="font-display text-[11px] font-bold uppercase tracking-[0.16em] text-amber-800"
-            >
-              {t('routesPage.disclaimerTitle')}
-            </p>
-            <p className="mt-1 font-display text-base font-bold leading-snug text-amber-900 sm:text-lg">
-              {t('routesPage.disclaimer')}
-            </p>
-            <p className="mt-1.5 text-xs leading-relaxed text-amber-800/75">
-              {t('routesPage.disclaimerNote', { radius: hazardRadius })}
-            </p>
-          </div>
-        </div>
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:items-start">
@@ -808,52 +911,133 @@ export default function SafeRoutePage() {
           >
             {t('routesPage.planner.title')}
           </h2>
-          <p className="mt-1.5 text-xs leading-relaxed text-ink-600">
+          <p className="mt-1.5 hidden text-xs leading-relaxed text-ink-600 sm:block">
             {t('routesPage.planner.hint')}
           </p>
 
-          <div className="mt-3 space-y-2">
-            <EndpointCard
-              which="start"
-              endpoint={start}
-              t={t}
-              language={language}
-              picking={pickTarget === 'start'}
-              onPresetChange={(presetId) => handlePresetChange('start', presetId)}
-              onSelectPlace={(place) => handlePlaceSelect('start', place)}
-              onPickToggle={() =>
-                setPickTarget((current) => (current === 'start' ? null : 'start'))
-              }
-              onUseMyLocation={handleUseMyLocation}
-              gpsBusy={gpsStatus === 'requesting'}
-            />
+          <div
+            data-role="route-endpoints"
+            className="relative mt-3 rounded-2xl border border-ink-950/10 bg-white/75 p-2.5"
+          >
+            <div className="flex items-stretch gap-1.5">
+              {/* Start → Destination connector rail */}
+              <div className="relative w-4 shrink-0" aria-hidden="true">
+                <span className="absolute left-1/2 top-6 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-brand-700 bg-paper-light" />
+                <span className="absolute bottom-6 left-1/2 top-6 -translate-x-1/2 border-l-2 border-dotted border-ink-950/40" />
+                <span className="absolute bottom-6 left-1/2 flex h-4 w-4 -translate-x-1/2 translate-y-1/2 items-center justify-center text-indigo-700">
+                  <MapPin size={15} aria-hidden="true" />
+                </span>
+              </div>
 
-            <div className="flex items-center justify-center">
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <EndpointField
+                  which="start"
+                  endpoint={start}
+                  t={t}
+                  language={language}
+                  picking={pickTarget === 'start'}
+                  onActivate={setActiveField}
+                  onSelectPlace={(place) => handlePlaceSelect('start', place)}
+                />
+                <EndpointField
+                  which="destination"
+                  endpoint={destination}
+                  t={t}
+                  language={language}
+                  picking={pickTarget === 'destination'}
+                  onActivate={setActiveField}
+                  onSelectPlace={(place) => handlePlaceSelect('destination', place)}
+                />
+              </div>
+
+              {/* Floating swap between the two rows */}
+              <div className="flex shrink-0 items-center">
+                <button
+                  type="button"
+                  onClick={handleSwap}
+                  aria-label={t('routesPage.swap')}
+                  title={t('routesPage.swap')}
+                  className="neu-raised-sm neu-press inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-800 transition hover:text-brand-800 active:scale-95"
+                >
+                  <ArrowLeftRight size={16} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            {/* One quick-location row that fills the active field */}
+            <div className="mt-2.5">
+              <p className="flex items-center gap-1 px-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-600">
+                <span>{t('routesPage.quickLabel')}</span>
+                <span aria-hidden="true">·</span>
+                <span className="text-brand-800">{activeRoleLabel}</span>
+              </p>
+              <div
+                role="group"
+                aria-label={`${t('routesPage.quickLabel')} — ${activeRoleLabel}`}
+                className="no-scrollbar -mx-0.5 mt-1.5 flex gap-1.5 overflow-x-auto px-0.5 pb-0.5"
+              >
+                {PRESET_LOCATIONS.map((preset) => {
+                  const selected = activeEndpoint.presetId === preset.id
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      data-preset-id={preset.id}
+                      aria-pressed={selected}
+                      onClick={() => handlePresetChange(activeField, preset.id)}
+                      className="chip-toggle px-3"
+                    >
+                      {t(`location.presets.${preset.id}`)}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Compact map-pick and GPS pills on one row */}
+            <div className="mt-2 grid grid-cols-2 gap-1.5">
               <button
                 type="button"
-                onClick={handleSwap}
-                aria-label={t('routesPage.swap')}
-                title={t('routesPage.swap')}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-ink-950/15 bg-white/85 text-ink-900 transition hover:border-brand-600/50 hover:bg-brand-600/10 hover:text-ink-950"
+                aria-pressed={pickTarget === activeField}
+                aria-label={activePickLabel}
+                title={activePickLabel}
+                onClick={() =>
+                  setPickTarget((current) => (current === activeField ? null : activeField))
+                }
+                className={`neu-pill inline-flex min-h-[44px] min-w-0 items-center justify-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold ${
+                  pickTarget === activeField
+                    ? 'text-amber-800'
+                    : 'text-ink-900 hover:text-brand-800'
+                }`}
               >
-                <ArrowLeftRight size={17} aria-hidden="true" />
+                <MapPin size={14} className="shrink-0" aria-hidden="true" />
+                <span className="truncate">{t('routesPage.pickOnMap')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleUseMyLocation}
+                disabled={gpsStatus === 'requesting'}
+                aria-label={t('routesPage.useMyLocation')}
+                title={t('routesPage.useMyLocation')}
+                className="btn btn-secondary min-h-[44px] min-w-0 px-2.5 py-1.5 text-xs"
+              >
+                {gpsStatus === 'requesting' ? (
+                  <Loader2 size={14} className="shrink-0 animate-spin" aria-hidden="true" />
+                ) : (
+                  <LocateFixed size={14} className="shrink-0" aria-hidden="true" />
+                )}
+                <span className="truncate">
+                  {gpsStatus === 'requesting'
+                    ? t('routesPage.locatingShort')
+                    : t('routesPage.currentLocation')}
+                </span>
               </button>
             </div>
 
-            <EndpointCard
-              which="destination"
-              endpoint={destination}
-              t={t}
-              language={language}
-              picking={pickTarget === 'destination'}
-              onPresetChange={(presetId) => handlePresetChange('destination', presetId)}
-              onSelectPlace={(place) => handlePlaceSelect('destination', place)}
-              onPickToggle={() =>
-                setPickTarget((current) =>
-                  current === 'destination' ? null : 'destination',
-                )
-              }
-            />
+            {/* Subtle inline coordinates for the focused field */}
+            <p className="mt-1.5 truncate px-0.5 text-center text-[10px] font-medium tracking-wide text-ink-500">
+              {activeRoleLabel} · {formatCoordinates(activeEndpoint.lat, activeEndpoint.lng)}
+            </p>
           </div>
 
           {gpsMessageKey ? (
@@ -908,11 +1092,7 @@ export default function SafeRoutePage() {
             {loading ? t('routesPage.finding') : t('routesPage.find')}
           </button>
 
-          <p className="mt-3 flex items-start gap-2 rounded-xl border border-ink-950/10 bg-white/70 px-3 py-2 text-[11px] leading-relaxed text-ink-600">
-            <Info size={14} className="mt-0.5 shrink-0 text-ink-700" aria-hidden="true" />
-            <span>{t('routesPage.planner.sampleAreaNote')}</span>
-          </p>
-          <p className="mt-2 flex flex-wrap items-center gap-x-1 text-[10px] leading-relaxed text-ink-600">
+          <p className="mt-3 flex flex-wrap items-center gap-x-1 text-[10px] leading-relaxed text-ink-600">
             <span>{t('routesPage.search.attribution')}</span>
             <a
               href="https://www.openstreetmap.org/copyright"
@@ -923,6 +1103,13 @@ export default function SafeRoutePage() {
               {t('routesPage.search.attributionLink')}
             </a>
           </p>
+
+          <div className="mt-1">
+            <InfoDisclosureChip
+              label={t('routesPage.awarenessChip')}
+              details={t('routesPage.awarenessNote')}
+            />
+          </div>
         </form>
 
         {/* -------------------------------------------------------------- Map */}
@@ -1033,17 +1220,67 @@ export default function SafeRoutePage() {
           aria-labelledby="route-results-title"
           className="min-w-0 space-y-4 lg:col-start-1 lg:row-start-2"
         >
+          {/* Live weather & rainfall at the selected start and destination */}
+          <div className="glass-card min-w-0 p-4 sm:p-5" data-route-live-context>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-ink-600">
+                  {t('routesPage.liveContext.eyebrow')}
+                </p>
+                <h2
+                  id="route-live-title"
+                  className="mt-1 font-display text-base font-bold tracking-tight text-ink-950 sm:text-lg"
+                >
+                  {t('routesPage.liveContext.title')}
+                </h2>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-ink-950/15 bg-white/80 px-2.5 py-1 text-[10px] font-semibold text-ink-700">
+                <Radio size={11} className="text-brand-700" aria-hidden="true" />
+                {t('routesPage.liveContext.source')}
+              </span>
+            </div>
+            <ul
+              aria-label={t('routesPage.liveContext.title')}
+              className="mt-3 grid gap-2.5 sm:grid-cols-2"
+            >
+              <PointWeatherRow which="start" endpoint={start} t={t} language={language} />
+              <PointWeatherRow
+                which="destination"
+                endpoint={destination}
+                t={t}
+                language={language}
+              />
+            </ul>
+            <p className="mt-2 text-[10px] leading-relaxed text-ink-600">
+              <a
+                href="https://open-meteo.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                title={t('weather.liveData.attributionAria')}
+                className="link-accent inline-flex min-h-[44px] items-center"
+              >
+                {t('weather.liveData.attribution')}
+              </a>
+            </p>
+          </div>
+
           {!result && !loading ? (
             <div className="glass-card flex items-start gap-3 p-4 sm:p-5">
               <span className="icon-tile border-blue-600/25 bg-blue-600/10 text-blue-700">
                 <RouteIcon size={19} aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <h2 className="font-display text-base font-bold text-ink-950">
+                <h2
+                  id="route-results-title"
+                  className="font-display text-base font-bold text-ink-950"
+                >
                   {t('routesPage.results.resetTitle')}
                 </h2>
                 <p className="mt-1 text-xs leading-relaxed text-ink-600">
-                  {t('routesPage.results.recommendedNote')} {t('routesPage.disclaimerNote', { radius: hazardRadius })}
+                  {t('routesPage.results.resetText')}
+                </p>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-ink-600">
+                  {t('routesPage.results.recommendedNote')}
                 </p>
               </div>
             </div>
@@ -1138,12 +1375,12 @@ export default function SafeRoutePage() {
                           aria-pressed={selected}
                           data-route-index={alternative.index}
                           onClick={() => setSelectedIndex(alternative.index)}
-                          className={`block min-h-[44px] w-full rounded-2xl border p-3.5 text-left transition sm:p-4 ${
+                          className={`neu-pill block min-h-[44px] w-full rounded-2xl border p-3.5 text-left sm:p-4 ${
                             selected
                               ? flagged
-                                ? 'border-orange-600/60 bg-orange-600/[0.08]'
-                                : 'border-brand-600/60 bg-brand-600/[0.07]'
-                              : 'border-ink-950/10 bg-white/75 hover:border-brand-600/35 hover:bg-white/85'
+                                ? 'text-orange-900'
+                                : 'text-brand-900'
+                              : 'text-ink-800 hover:text-ink-950'
                           }`}
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1208,14 +1445,23 @@ export default function SafeRoutePage() {
               </div>
 
               {activeAlternative ? (
-                <div className="glass-card min-w-0 p-4 sm:p-5">
-                  <h3 className="font-display text-base font-bold text-ink-950">
-                    {hazardsFlagged > 0
-                      ? t('routesPage.results.hazardsTitle')
-                      : t('routesPage.results.noHazardsTitle')}
-                  </h3>
+                <div
+                  className="glass-card min-w-0 p-4 sm:p-5"
+                  data-hazard-state={hazardsFlagged > 0 ? 'flagged' : 'clear'}
+                >
                   {hazardsFlagged > 0 ? (
-                    <ul className="mt-3 space-y-2.5">
+                    <>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-display text-base font-bold text-ink-950">
+                          {t('routesPage.results.hazardsTitle')}
+                        </h3>
+                        <span className="inline-flex items-center rounded-full border border-amber-600/40 bg-amber-600/10 px-2.5 py-1 text-[11px] font-bold text-amber-800">
+                          {hazardsFlagged === 1
+                            ? t('routesPage.results.hazardsOne', { count: hazardsFlagged })
+                            : t('routesPage.results.hazardsMany', { count: hazardsFlagged })}
+                        </span>
+                      </div>
+                      <ul className="mt-3 space-y-2.5">
                       {activeAlternative.hazards.map((hazard) => {
                         const color = ROUTE_HAZARD_COLORS[hazard.severity] || ROUTE_HAZARD_COLORS.low
                         return (
@@ -1249,11 +1495,6 @@ export default function SafeRoutePage() {
                                   >
                                     {t(`reports.status.${hazard.status}`)}
                                   </span>
-                                  {hazard.data_label === 'sample_prototype' ? (
-                                    <span className="rounded-full border border-indigo-600/30 bg-indigo-600/10 px-2 py-0.5 text-[10px] font-semibold text-indigo-800">
-                                      {t('reports.sampleBadge')}
-                                    </span>
-                                  ) : null}
                                 </div>
                                 <p className="mt-1.5 text-[11px] text-ink-600">
                                   {hazard.area_name} ·{' '}
@@ -1277,16 +1518,35 @@ export default function SafeRoutePage() {
                           </li>
                         )
                       })}
-                    </ul>
+                      </ul>
+                    </>
                   ) : (
-                    <p className="mt-2 text-xs leading-relaxed text-ink-600">
-                      {t('routesPage.results.noHazardsText', { radius: hazardRadius })}
-                    </p>
+                    <div className="flex items-start gap-3">
+                      <span className="icon-tile border-emerald-600/30 bg-emerald-600/10 text-emerald-700">
+                        <CheckCircle2 size={18} aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="font-display text-base font-bold text-ink-950">
+                            {t('routesPage.results.noHazardsTitle')}
+                          </h3>
+                          <span
+                            data-hazard-count="0"
+                            className="inline-flex items-center gap-1 rounded-full border border-emerald-600/35 bg-emerald-600/10 px-2.5 py-1 text-[11px] font-bold text-emerald-800"
+                          >
+                            <CheckCircle2 size={12} aria-hidden="true" />
+                            {t('routesPage.results.zeroHazards')}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-xs leading-relaxed text-ink-700">
+                          {t('routesPage.results.noHazardsText', { radius: hazardRadius })}
+                        </p>
+                        <p className="mt-1.5 text-[11px] leading-relaxed text-ink-600">
+                          {t('routesPage.results.clearContextNote')}
+                        </p>
+                      </div>
+                    </div>
                   )}
-                  <p className="mt-3 flex items-start gap-2 rounded-xl border border-ink-950/10 bg-white/70 px-3 py-2 text-[11px] leading-relaxed text-ink-600">
-                    <Info size={14} className="mt-0.5 shrink-0 text-ink-700" aria-hidden="true" />
-                    <span>{t('routesPage.disclaimer')}</span>
-                  </p>
                 </div>
               ) : null}
             </>

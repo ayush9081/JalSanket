@@ -23,9 +23,11 @@ import {
   XCircle,
 } from 'lucide-react'
 import api from '../api/client'
+import PlaceAutocomplete from '../components/location/PlaceAutocomplete'
 import { useLanguage } from '../context/LanguageContext'
 import { extractApiError } from '../utils/apiError'
 import { formatDateTime } from '../utils/format'
+import { placeShortLabel } from '../utils/places'
 
 const NEED_TYPES = ['rescue', 'evacuation', 'medical', 'food', 'water', 'other']
 const SEVERITIES = ['low', 'moderate', 'high']
@@ -365,6 +367,16 @@ export default function AssistancePage() {
     })
   }
 
+  const setArea = (value) => {
+    setForm((prev) => ({ ...prev, area: value }))
+    setFormErrors((prev) => {
+      if (!prev.area) return prev
+      const next = { ...prev }
+      delete next.area
+      return next
+    })
+  }
+
   const setChoice = (key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }))
     setFormErrors((prev) => {
@@ -427,14 +439,14 @@ export default function AssistancePage() {
   const detailsLength = form.details.trim().length
 
   return (
-    <div className="section-shell py-6 sm:py-8 lg:py-9">
+    <div className="section-shell py-4 sm:py-8 lg:py-9">
       <nav
         aria-label={t('map.breadcrumbLabel')}
         className="mb-3 flex flex-wrap items-center gap-1.5 text-xs text-ink-600"
       >
         <Link
           to="/dashboard"
-          className="inline-flex min-h-[44px] items-center rounded px-1 font-medium text-ink-600 transition hover:text-brand-700"
+          className="inline-flex min-h-[44px] items-center rounded px-2 font-medium text-ink-600 transition hover:text-brand-700"
         >
           {t('common.dashboard')}
         </Link>
@@ -554,10 +566,10 @@ export default function AssistancePage() {
                       data-need-type={key}
                       aria-pressed={active}
                       onClick={() => setChoice('needType', key)}
-                      className={`inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border px-2.5 py-2 text-left text-[11px] font-semibold leading-tight transition ${
+                      className={`neu-pill inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border px-2.5 py-2 text-left text-[11px] font-semibold leading-tight ${
                         active
                           ? style.chip
-                          : 'border-ink-950/10 bg-white/75 text-ink-700 hover:border-ink-950/20 hover:text-ink-950'
+                          : 'text-ink-700 hover:text-ink-950'
                       }`}
                     >
                       <Icon size={15} className="shrink-0" aria-hidden="true" />
@@ -587,10 +599,10 @@ export default function AssistancePage() {
                       data-severity={key}
                       aria-pressed={active}
                       onClick={() => setChoice('severity', key)}
-                      className={`inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border px-2 py-2 text-xs font-semibold transition ${
+                      className={`neu-pill inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border px-2 py-2 text-xs font-semibold ${
                         active
-                          ? tone.ring
-                          : 'border-ink-950/10 bg-white/75 text-ink-700 hover:border-ink-950/20 hover:text-ink-950'
+                          ? tone.badge
+                          : 'text-ink-700 hover:text-ink-950'
                       }`}
                     >
                       <span className={`h-1.5 w-1.5 rounded-full ${tone.dot}`} aria-hidden="true" />
@@ -631,19 +643,21 @@ export default function AssistancePage() {
                 <label htmlFor="help-area" className="field-label text-xs">
                   {t('helpPage.form.area')} *
                 </label>
-                <input
+                <PlaceAutocomplete
                   id="help-area"
-                  type="text"
                   value={form.area}
-                  onChange={field('area')}
+                  onChange={setArea}
+                  onSelect={(place) => setArea(placeShortLabel(place, 120))}
                   maxLength={120}
-                  autoComplete="off"
                   placeholder={t('helpPage.form.areaPlaceholder')}
-                  aria-invalid={Boolean(formErrors.area)}
-                  className={`input-field py-2 text-sm ${formErrors.area ? 'input-field-error' : ''}`}
+                  ariaInvalid={Boolean(formErrors.area)}
+                  ariaDescribedBy={formErrors.area ? 'help-area-error' : undefined}
+                  inputClassName={formErrors.area ? 'input-field-error' : ''}
                 />
                 {formErrors.area ? (
-                  <p className="field-error">{t(`helpPage.errors.area.${formErrors.area}`)}</p>
+                  <p id="help-area-error" className="field-error">
+                    {t(`helpPage.errors.area.${formErrors.area}`)}
+                  </p>
                 ) : null}
               </div>
             </div>
@@ -776,12 +790,12 @@ export default function AssistancePage() {
                     data-status-filter={key}
                     aria-pressed={active}
                     onClick={() => setStatusFilter(key)}
-                    className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                    className={`neu-pill inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
                       active
                         ? key === 'all'
-                          ? 'border-brand-600/60 bg-brand-600/15 text-brand-800'
+                          ? 'text-brand-800'
                           : tone.badge
-                        : 'border-ink-950/10 bg-white/75 text-ink-700 hover:border-brand-600/35 hover:text-ink-950'
+                        : 'text-ink-700 hover:text-ink-950'
                     }`}
                   >
                     <span

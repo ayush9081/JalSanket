@@ -12,34 +12,29 @@ import {
 } from 'lucide-react'
 
 // Single source of truth for protected module routes, dashboard cards and
-// landing-page feature cards. `live: true` marks modules that render a real
-// page (Phase 2: dashboard, flood map, shelter locator; Phase 3: citizen
-// reporting, safe-route awareness, timeline; Phase 4: alerts & dispatch
-// previews, family safety circle, help requests, emergency guide); the rest
-// stay labelled Planned.
+// landing-page feature cards. `live: true` marks modules that render a
+// working page; Profile keeps its placeholder route until it ships. `tone`
+// selects the accent colour used by the inset icon well on the dashboard grid.
 export const MODULES = [
   {
     key: 'map',
     path: '/map',
     icon: Map,
-    tone: 'cyan',
-    phase: 'Phase 2',
+    tone: 'teal',
     live: true,
   },
   {
     key: 'alerts',
     path: '/alerts',
     icon: BellRing,
-    tone: 'amber',
-    phase: 'Phase 4',
+    tone: 'rose',
     live: true,
   },
   {
     key: 'report',
     path: '/report',
     icon: Flag,
-    tone: 'rose',
-    phase: 'Phase 3',
+    tone: 'purple',
     live: true,
   },
   {
@@ -47,15 +42,13 @@ export const MODULES = [
     path: '/routes',
     icon: Route,
     tone: 'blue',
-    phase: 'Phase 3',
     live: true,
   },
   {
     key: 'timeline',
     path: '/timeline',
     icon: History,
-    tone: 'orange',
-    phase: 'Phase 3',
+    tone: 'amber',
     live: true,
   },
   {
@@ -63,31 +56,27 @@ export const MODULES = [
     path: '/family',
     icon: Users,
     tone: 'emerald',
-    phase: 'Phase 4',
     live: true,
   },
   {
     key: 'shelters',
     path: '/shelters',
     icon: Building2,
-    tone: 'sky',
-    phase: 'Phase 2',
+    tone: 'cyan',
     live: true,
   },
   {
     key: 'assistance',
     path: '/assistance',
     icon: HandHeart,
-    tone: 'violet',
-    phase: 'Phase 4',
+    tone: 'indigo',
     live: true,
   },
   {
     key: 'guide',
     path: '/guide',
     icon: BookOpen,
-    tone: 'teal',
-    phase: 'Phase 4',
+    tone: 'slate',
     live: true,
   },
   {
@@ -95,22 +84,27 @@ export const MODULES = [
     path: '/profile',
     icon: UserRound,
     tone: 'slate',
-    phase: 'Planned',
+    live: false,
   },
 ]
 
-// Full class strings so Tailwind's content scanner can see every utility.
+// Full class strings so Tailwind's content scanner can see every accent utility.
+// The icon well supplies its own inset soft-UI surface, so only the text colour
+// (plus a subtle accent border utility where used outside a well) is needed.
 export const MODULE_TONES = {
-  cyan: 'border-brand-600/25 bg-brand-600/10 text-brand-700',
-  amber: 'border-amber-600/25 bg-amber-600/10 text-amber-700',
-  blue: 'border-blue-600/25 bg-blue-600/10 text-blue-700',
-  emerald: 'border-emerald-600/25 bg-emerald-600/10 text-emerald-700',
-  rose: 'border-rose-600/25 bg-rose-600/10 text-rose-700',
-  sky: 'border-sky-600/25 bg-sky-600/10 text-sky-700',
-  violet: 'border-violet-600/25 bg-violet-600/10 text-violet-700',
-  orange: 'border-orange-600/25 bg-orange-600/10 text-orange-700',
-  teal: 'border-teal-600/25 bg-teal-600/10 text-teal-700',
-  slate: 'border-ink-500/25 bg-ink-400/10 text-ink-700',
+  teal: 'text-teal-700',
+  rose: 'text-rose-700',
+  purple: 'text-purple-700',
+  blue: 'text-blue-700',
+  amber: 'text-amber-700',
+  emerald: 'text-emerald-700',
+  cyan: 'text-cyan-700',
+  indigo: 'text-indigo-700',
+  slate: 'text-slate-700',
+  // legacy aliases kept so any older tone key still resolves
+  sky: 'text-cyan-700',
+  violet: 'text-purple-700',
+  orange: 'text-amber-700',
 }
 
 export function getModule(key) {

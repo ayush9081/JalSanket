@@ -14,12 +14,13 @@ import { useLanguage } from '../../context/LanguageContext'
  * The intended URL stays in the address bar, so verifying unlocks it directly.
  */
 export default function EmailVerificationGate() {
-  const { user, resendVerification, fetchVerificationStatus } = useAuth()
+  const { user, fetchVerificationStatus } = useAuth()
   const { t } = useLanguage()
   const navigate = useNavigate()
 
-  // If the user verifies in another tab (opening the emailed link) and comes
-  // back to this one, re-check status so the gate unlocks without a reload.
+  // If the user verifies in another tab (entering the code on /verify-email)
+  // and comes back to this one, re-check status so the gate unlocks without a
+  // reload.
   useEffect(() => {
     const refresh = () => {
       fetchVerificationStatus().catch(() => {})
@@ -55,7 +56,6 @@ export default function EmailVerificationGate() {
             <div className="glass-panel p-6 sm:p-8">
               <EmailVerificationPending
                 email={user.email}
-                onResend={resendVerification}
                 fetchStatus={fetchVerificationStatus}
               >
                 <div className="flex flex-col gap-2.5 sm:flex-row sm:justify-center">

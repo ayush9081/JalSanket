@@ -13,14 +13,20 @@ import { useLocation } from '../context/LocationContext'
  *   zone/city). If no valid coordinates are available the request also omits
  *   them and the backend falls back to its default zone.
  *
- * The previous payload is kept while reloading so cards do not flash.
+ * Each payload is stored with the location key it was fetched for, so
+ * switching location never shows the previous place's numbers under the new
+ * place's name (the card shows a loading state until the new payload lands).
+ * A manual refresh keeps the matching payload on screen so cards do not
+ * flash; if that refresh fails, the last payload stays visible and `error`
+ * is set so the UI can say the data may be stale.
  */
 export default function useLiveWeather({ useDefault = false, enabled = true } = {}) {
   const { activeLocation } = useLocation()
-  const [live, setLive] = useState(null)
+  const [payload, setPayload] = useState(null)
+  const payloadRef = useRef(null)
   const [loading, setLoading] = useState(enabled)
   const [refreshing, setRefreshing] = useState(false)
-  const [error, setError] = useState(null)
+  const [errorState, setErrorState] = useState(null)
   const [tick, setTick] = useState(0)
   const requestIdRef = useRef(0)
 
@@ -36,19 +42,31 @@ export default function useLiveWeather({ useDefault = false, enabled = true } = 
   const lat = hasCoords ? latNumber : null
   const lng = hasCoords ? lngNumber : null
   const areaName = hasCoords ? locationAreaName(activeLocation) : ''
+  const requestKey = hasCoords ? `active:${lat}:${lng}:${areaName}` : 'default'
+
+  const live = payload && payload.key === requestKey ? payload.data : null
+  const pendingLocation = Boolean(payload) && payload.key !== requestKey
+  const error = errorState && errorState.key === requestKey ? errorState.message : null
 
   useEffect(() => {
     if (!enabled) {
       setLoading(false)
+      setRefreshing(false)
       return undefined
     }
+    const key = hasCoords ? `active:${lat}:${lng}:${areaName}` : 'default'
+    const existing = payloadRef.current?.key === key ? payloadRef.current.data : null
     const requestId = requestIdRef.current + 1
     requestIdRef.current = requestId
     let cancelled = false
-    const isManualRefresh = tick > 0
-    if (isManualRefresh) setRefreshing(true)
-    else setLoading(true)
-    setError(null)
+    if (existing) {
+      setRefreshing(true)
+      setLoading(false)
+    } else {
+      setLoading(true)
+      setRefreshing(false)
+    }
+    setErrorState(null)
 
     const params = {}
     if (hasCoords) {
@@ -61,12 +79,17 @@ export default function useLiveWeather({ useDefault = false, enabled = true } = 
       .get('/weather/live', { params })
       .then(({ data }) => {
         if (cancelled || requestId !== requestIdRef.current) return
-        setLive(data)
-        setError(null)
+        const next = { key, data }
+        payloadRef.current = next
+        setPayload(next)
+        setErrorState(null)
       })
       .catch((err) => {
         if (cancelled || requestId !== requestIdRef.current) return
-        setError(err?.response?.data?.detail || err?.message || 'request-failed')
+        setErrorState({
+          key,
+          message: err?.response?.data?.detail || err?.message || 'request-failed',
+        })
       })
       .finally(() => {
         if (cancelled || requestId !== requestIdRef.current) return
@@ -83,7 +106,7 @@ export default function useLiveWeather({ useDefault = false, enabled = true } = 
 
   return {
     live,
-    loading,
+    loading: loading || pendingLocation,
     refreshing,
     error,
     refresh,

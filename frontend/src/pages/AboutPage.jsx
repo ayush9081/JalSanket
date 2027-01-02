@@ -10,7 +10,6 @@ import {
   Layers,
   ShieldCheck,
   Smartphone,
-  Sparkles,
   UserCheck,
   Users,
   Waves,
@@ -60,7 +59,7 @@ export default function AboutPage() {
         <div className="section-shell relative">
           <div className="mx-auto max-w-3xl text-center">
             <span className="eyebrow">
-              <Sparkles size={13} aria-hidden="true" />
+              <Waves size={13} aria-hidden="true" />
               {t('about.hero.eyebrow')}
             </span>
             <h1 className="mt-5 font-display text-[2rem] font-extrabold leading-[1.12] tracking-tight text-ink-950 sm:text-5xl lg:text-[3.3rem]">
@@ -154,8 +153,8 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Phase status — honest about what is and isn't built */}
-      <section className="border-y border-ink-950/[0.06] bg-white/75 py-16 sm:py-20 lg:py-24">
+      {/* Build status — honest about what is and isn't built */}
+      <section className="border-y border-ink-950/[0.06] bg-[#e6ebf2] py-16 sm:py-20 lg:py-24">
         <div className="section-shell">
           <div className="mx-auto max-w-3xl text-center">
             <span className="eyebrow">
@@ -176,8 +175,8 @@ export default function AboutPage() {
                     {t('about.status.nowTitle')}
                   </h3>
                 </div>
-                <span className="shrink-0 rounded-full border border-emerald-600/25 bg-emerald-600/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-800">
-                  {t('common.phase4')}
+                <span className="badge-pill shrink-0 text-emerald-800">
+                  {t('about.status.nowBadge')}
                 </span>
               </div>
               <ul className="mt-5 space-y-3">
@@ -204,7 +203,7 @@ export default function AboutPage() {
                     {t('about.status.nextTitle')}
                   </h3>
                 </div>
-                <span className="shrink-0 rounded-full border border-ink-950/15 bg-[rgba(251,250,247,0.92)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-ink-800">
+                <span className="badge-pill shrink-0 text-ink-700">
                   {t('common.planned')}
                 </span>
               </div>
@@ -288,7 +287,7 @@ export default function AboutPage() {
 
       {/* CTA */}
       <section className="section-shell pb-4">
-        <div className="relative overflow-hidden rounded-3xl border border-brand-600/20 bg-gradient-to-r from-brand-500/[0.11] via-paper to-blue-600/[0.11] px-6 py-9 text-center sm:px-10 sm:py-11">
+        <div className="neu-raised relative overflow-hidden rounded-3xl border border-white/60 px-6 py-9 text-center sm:px-10 sm:py-11">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full border border-brand-600/10"

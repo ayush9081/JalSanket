@@ -281,14 +281,14 @@ export default function GuidePage() {
   )
 
   return (
-    <div className="section-shell py-6 sm:py-8 lg:py-9">
+    <div className="section-shell py-4 sm:py-8 lg:py-9">
       <nav
         aria-label={t('map.breadcrumbLabel')}
         className="mb-3 flex flex-wrap items-center gap-1.5 text-xs text-ink-600"
       >
         <Link
           to="/dashboard"
-          className="inline-flex min-h-[44px] items-center rounded px-1 font-medium text-ink-600 transition hover:text-brand-700"
+          className="inline-flex min-h-[44px] items-center rounded px-2 font-medium text-ink-600 transition hover:text-brand-700"
         >
           {t('common.dashboard')}
         </Link>

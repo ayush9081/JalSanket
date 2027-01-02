@@ -17,6 +17,15 @@ def _normalize_email(value: EmailStr | str) -> str:
     return str(value).strip().lower()
 
 
+def _validate_password_strength(value: str) -> str:
+    """Shared signup / password-reset password policy."""
+    if len(value.encode("utf-8")) > 72:
+        raise ValueError("Password must be at most 72 bytes long.")
+    if not re.search(r"[A-Za-z]", value) or not re.search(r"\d", value):
+        raise ValueError("Password must include at least one letter and one number.")
+    return value
+
+
 class RegisterRequest(BaseModel):
     """Public sign-up payload. Role is never accepted from the client."""
 
@@ -58,11 +67,7 @@ class RegisterRequest(BaseModel):
     @field_validator("password")
     @classmethod
     def validate_password_strength(cls, value: str) -> str:
-        if len(value.encode("utf-8")) > 72:
-            raise ValueError("Password must be at most 72 bytes long.")
-        if not re.search(r"[A-Za-z]", value) or not re.search(r"\d", value):
-            raise ValueError("Password must include at least one letter and one number.")
-        return value
+        return _validate_password_strength(value)
 
 
 class LoginRequest(BaseModel):
@@ -100,6 +105,9 @@ class AuthResponse(BaseModel):
     email_delivery_configured: bool = False
     resend_after_seconds: int = 0
     verification_email_sent: bool = False
+    # True when /register found an existing *unverified* account for the email
+    # and resumed the pending sign-up instead of creating a new account.
+    pending_registration_resumed: bool = False
 
 
 class LanguageUpdateRequest(BaseModel):
@@ -108,6 +116,28 @@ class LanguageUpdateRequest(BaseModel):
 
 class VerifyEmailRequest(BaseModel):
     token: str = Field(min_length=20, max_length=256)
+
+
+class VerifyEmailOtpRequest(BaseModel):
+    """Verify an account with the 6-digit code emailed to the account address."""
+
+    email: EmailStr
+    otp: str = Field(min_length=6, max_length=6)
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: EmailStr) -> str:
+        return _normalize_email(value)
+
+    @field_validator("otp", mode="before")
+    @classmethod
+    def clean_otp(cls, value: object) -> str:
+        if not isinstance(value, str):
+            raise ValueError("Enter the 6-digit verification code.")
+        cleaned = re.sub(r"[\s-]", "", value)
+        if not re.fullmatch(r"\d{6}", cleaned):
+            raise ValueError("Enter the 6-digit verification code.")
+        return cleaned
 
 
 class VerificationStatusResponse(BaseModel):
@@ -119,3 +149,58 @@ class VerificationStatusResponse(BaseModel):
     email_delivery_configured: bool
     active_email_provider: str
     resend_after_seconds: int = 0
+
+
+class ForgotPasswordRequest(BaseModel):
+    """Public password-reset request. Only the email is required."""
+
+    email: EmailStr
+    # Optional UI language for the reset email; falls back to the account's
+    # saved preferred_language when omitted.
+    preferred_language: LanguageCode | None = None
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: EmailStr) -> str:
+        return _normalize_email(value)
+
+
+class ForgotPasswordResponse(BaseModel):
+    """Always-generic response so the endpoint cannot enumerate accounts."""
+
+    message: str
+    # Constant cooldown hint (not derived from account state), used by the UI
+    # to run the resend countdown without revealing whether the email exists.
+    resend_after_seconds: int = 0
+
+
+class ResetPasswordRequest(BaseModel):
+    """Consume a 6-digit reset code and set a new password."""
+
+    email: EmailStr
+    otp: str = Field(min_length=6, max_length=6)
+    new_password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: EmailStr) -> str:
+        return _normalize_email(value)
+
+    @field_validator("otp", mode="before")
+    @classmethod
+    def clean_otp(cls, value: object) -> str:
+        if not isinstance(value, str):
+            raise ValueError("Enter the 6-digit password reset code.")
+        cleaned = re.sub(r"[\s-]", "", value)
+        if not re.fullmatch(r"\d{6}", cleaned):
+            raise ValueError("Enter the 6-digit password reset code.")
+        return cleaned
+
+    @field_validator("new_password")
+    @classmethod
+    def validate_new_password(cls, value: str) -> str:
+        return _validate_password_strength(value)
+
+
+class ResetPasswordResponse(BaseModel):
+    message: str

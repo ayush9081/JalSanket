@@ -8,6 +8,8 @@ import {
   BrainCircuit,
   Building2,
   CheckCircle2,
+  CloudRain,
+  Compass,
   Flag,
   HeartHandshake,
   History,
@@ -26,9 +28,9 @@ import {
   ShieldCheck,
   Signpost,
   Siren,
-  Sparkles,
   UserPlus,
   Users,
+  Waves,
   Zap,
 } from 'lucide-react'
 import FloodPreviewCard from '../components/landing/FloodPreviewCard'
@@ -40,10 +42,10 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 
 const HERO_BULLETS = [
-  { key: 'bullet1', iconClass: 'text-brand-700' },
-  { key: 'bullet2', iconClass: 'text-blue-700' },
-  { key: 'bullet3', iconClass: 'text-emerald-700' },
-  { key: 'bullet4', iconClass: 'text-amber-700' },
+  { key: 'bullet1', iconClass: 'text-teal-300' },
+  { key: 'bullet2', iconClass: 'text-sky-300' },
+  { key: 'bullet3', iconClass: 'text-emerald-300' },
+  { key: 'bullet4', iconClass: 'text-amber-300' },
 ]
 
 // Quick-action rail: every live module in one editorial index row.
@@ -60,7 +62,7 @@ const QUICK_ACTIONS = [
   { key: 'guide', to: '/guide', icon: BookOpen, labelKey: 'nav.guide' },
 ]
 
-// Sample advisory rows shown in the floating "Advisory preview" card.
+// General monsoon guidance rows shown in the advisory card.
 const ADVISORY_ROWS = [
   { key: 'watch', tone: 'border-amber-700/35 bg-amber-50 text-amber-900', dot: 'bg-amber-600' },
   { key: 'prepare', tone: 'border-rose-700/30 bg-rose-50 text-rose-900', dot: 'bg-rose-600' },
@@ -68,190 +70,104 @@ const ADVISORY_ROWS = [
 ]
 
 const STEPS = [
-  {
-    number: '01',
-    icon: UserPlus,
-    key: 'step1',
-    live: true,
-    bar: 'from-brand-700 to-brand-400',
-    num: 'text-brand-700',
-    tile: 'border-brand-700/20 bg-brand-50 text-brand-700',
-  },
-  {
-    number: '02',
-    icon: MapPinned,
-    key: 'step2',
-    live: true,
-    bar: 'from-blue-700 to-sky-400',
-    num: 'text-blue-800',
-    tile: 'border-blue-700/20 bg-blue-50 text-blue-800',
-  },
-  {
-    number: '03',
-    icon: BrainCircuit,
-    key: 'step3',
-    live: true,
-    bar: 'from-amber-700 to-amber-400',
-    num: 'text-amber-800',
-    tile: 'border-amber-700/20 bg-amber-50 text-amber-800',
-  },
-  {
-    number: '04',
-    icon: HeartHandshake,
-    key: 'step4',
-    live: true,
-    bar: 'from-rose-700 to-rose-400',
-    num: 'text-rose-800',
-    tile: 'border-rose-700/20 bg-rose-50 text-rose-800',
-  },
+  { number: '01', icon: UserPlus, key: 'step1', tone: 'text-teal-700', num: 'text-teal-700' },
+  { number: '02', icon: MapPinned, key: 'step2', tone: 'text-blue-700', num: 'text-blue-700' },
+  { number: '03', icon: BrainCircuit, key: 'step3', tone: 'text-amber-700', num: 'text-amber-700' },
+  { number: '04', icon: HeartHandshake, key: 'step4', tone: 'text-rose-700', num: 'text-rose-700' },
 ]
 
-// Six colour-coded landing features. Each opens the matching protected module
-// route; all six are live pages as of Phase 4 (only Profile stays planned).
+// Six compact accent-coded feature cards. Each opens the matching protected
+// module route with a clear, specific action label.
 const FEATURES = [
   {
     key: 'hyperlocalRisk',
     path: '/map',
-    phase: 'Phase 2',
     icon: MapPinned,
-    card: 'border-brand-700/25 bg-gradient-to-br from-brand-50 via-white/95 to-white/85 hover:border-brand-700/60 hover:shadow-[0_28px_56px_-32px_rgba(15,76,58,0.45)]',
-    tile: 'border-brand-800/30 bg-brand-700 text-white',
-    orb: 'bg-brand-500/15',
-    titleHover: 'group-hover:text-brand-800',
-    link: 'text-brand-700 group-hover:text-brand-800',
-    bar: 'from-brand-700 to-brand-400',
+    actionKey: 'landing.features.hyperlocalRisk.action',
+    card: 'border-teal-600/35',
+    text: 'text-teal-700',
+    link: 'text-teal-700 group-hover:text-teal-800',
+    titleHover: 'group-hover:text-teal-800',
   },
   {
     key: 'mapRoutes',
     path: '/routes',
-    phase: 'Phase 3',
     icon: Route,
-    card: 'border-emerald-700/25 bg-gradient-to-br from-emerald-50 via-white/95 to-white/85 hover:border-emerald-700/60 hover:shadow-[0_28px_56px_-32px_rgba(4,120,87,0.42)]',
-    tile: 'border-emerald-800/30 bg-emerald-700 text-white',
-    orb: 'bg-emerald-500/15',
-    titleHover: 'group-hover:text-emerald-800',
+    actionKey: 'landing.features.mapRoutes.action',
+    card: 'border-emerald-600/35',
+    text: 'text-emerald-700',
     link: 'text-emerald-700 group-hover:text-emerald-800',
-    bar: 'from-emerald-700 to-emerald-400',
+    titleHover: 'group-hover:text-emerald-800',
   },
   {
     key: 'reporting',
     path: '/report',
-    phase: 'Phase 3',
     icon: Megaphone,
-    card: 'border-amber-700/25 bg-gradient-to-br from-amber-50 via-white/95 to-white/85 hover:border-amber-700/60 hover:shadow-[0_28px_56px_-32px_rgba(180,83,9,0.4)]',
-    tile: 'border-amber-800/30 bg-amber-700 text-white',
-    orb: 'bg-amber-500/15',
+    actionKey: 'landing.features.reporting.action',
+    card: 'border-amber-600/35',
+    text: 'text-amber-700',
+    link: 'text-amber-700 group-hover:text-amber-800',
     titleHover: 'group-hover:text-amber-800',
-    link: 'text-amber-800 group-hover:text-amber-900',
-    bar: 'from-amber-700 to-amber-400',
   },
   {
     key: 'family',
     path: '/family',
-    phase: 'Phase 4',
     icon: Users,
-    card: 'border-rose-700/25 bg-gradient-to-br from-rose-50 via-white/95 to-white/85 hover:border-rose-700/60 hover:shadow-[0_28px_56px_-32px_rgba(190,18,60,0.38)]',
-    tile: 'border-rose-800/30 bg-rose-700 text-white',
-    orb: 'bg-rose-500/15',
-    titleHover: 'group-hover:text-rose-800',
+    actionKey: 'landing.features.family.action',
+    card: 'border-rose-600/35',
+    text: 'text-rose-700',
     link: 'text-rose-700 group-hover:text-rose-800',
-    bar: 'from-rose-700 to-rose-400',
+    titleHover: 'group-hover:text-rose-800',
   },
   {
     key: 'alerts',
     path: '/alerts',
-    phase: 'Phase 4',
     icon: BellRing,
-    card: 'border-blue-700/25 bg-gradient-to-br from-blue-50 via-white/95 to-white/85 hover:border-blue-700/60 hover:shadow-[0_28px_56px_-32px_rgba(29,78,216,0.38)]',
-    tile: 'border-blue-800/30 bg-blue-700 text-white',
-    orb: 'bg-blue-500/15',
-    titleHover: 'group-hover:text-blue-800',
+    actionKey: 'landing.features.alerts.action',
+    card: 'border-blue-600/35',
+    text: 'text-blue-700',
     link: 'text-blue-700 group-hover:text-blue-800',
-    bar: 'from-blue-700 to-sky-400',
+    titleHover: 'group-hover:text-blue-800',
   },
   {
     key: 'assistance',
     path: '/assistance',
-    phase: 'Phase 4',
     icon: HeartHandshake,
-    card: 'border-violet-700/25 bg-gradient-to-br from-violet-50 via-white/95 to-white/85 hover:border-violet-700/60 hover:shadow-[0_28px_56px_-32px_rgba(109,40,217,0.36)]',
-    tile: 'border-violet-800/30 bg-violet-700 text-white',
-    orb: 'bg-violet-500/15',
-    titleHover: 'group-hover:text-violet-800',
+    actionKey: 'landing.features.assistance.action',
+    card: 'border-violet-600/35',
+    text: 'text-violet-700',
     link: 'text-violet-700 group-hover:text-violet-800',
-    bar: 'from-violet-700 to-violet-400',
+    titleHover: 'group-hover:text-violet-800',
   },
 ]
 
 // Practical, general flood-preparedness habits (not live guidance).
 const READINESS = [
-  {
-    key: 'kit',
-    icon: Backpack,
-    tile: 'border-brand-800/30 bg-brand-700 text-white',
-    halo: 'bg-brand-500/10',
-    border: 'hover:border-brand-700/40',
-  },
-  {
-    key: 'shelter',
-    icon: Signpost,
-    tile: 'border-blue-800/30 bg-blue-700 text-white',
-    halo: 'bg-blue-500/10',
-    border: 'hover:border-blue-700/40',
-  },
-  {
-    key: 'contacts',
-    icon: PhoneCall,
-    tile: 'border-amber-800/30 bg-amber-700 text-white',
-    halo: 'bg-amber-500/10',
-    border: 'hover:border-amber-700/40',
-  },
-  {
-    key: 'water',
-    icon: Siren,
-    tile: 'border-rose-800/30 bg-rose-700 text-white',
-    halo: 'bg-rose-500/10',
-    border: 'hover:border-rose-700/40',
-  },
-  {
-    key: 'power',
-    icon: Zap,
-    tile: 'border-emerald-800/30 bg-emerald-700 text-white',
-    halo: 'bg-emerald-500/10',
-    border: 'hover:border-emerald-700/40',
-  },
-  {
-    key: 'alerts',
-    icon: Megaphone,
-    tile: 'border-indigo-800/30 bg-indigo-700 text-white',
-    halo: 'bg-indigo-500/10',
-    border: 'hover:border-indigo-700/40',
-  },
+  { key: 'kit', icon: Backpack, tone: 'text-teal-700' },
+  { key: 'shelter', icon: Signpost, tone: 'text-blue-700' },
+  { key: 'contacts', icon: PhoneCall, tone: 'text-amber-700' },
+  { key: 'water', icon: Siren, tone: 'text-rose-700' },
+  { key: 'power', icon: Zap, tone: 'text-emerald-700' },
+  { key: 'alerts', icon: Megaphone, tone: 'text-indigo-700' },
 ]
 
 function StepCard({ step, index, t }) {
   const Icon = step.icon
   return (
     <li
-      className="animate-fade-up group relative flex h-full flex-col overflow-hidden rounded-2xl border border-ink-950/10 bg-white/85 p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.92),0_20px_44px_-30px_rgba(24,40,32,0.38)] backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-ink-950/20 motion-reduce:hover:translate-y-0 sm:p-7"
+      className="animate-fade-up group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/60 bg-[#e6ebf2] p-6 shadow-[6px_6px_14px_rgba(163,177,198,0.45),-6px_-6px_14px_rgba(255,255,255,0.85)] transition duration-300 hover:-translate-y-1 hover:shadow-[8px_8px_18px_rgba(163,177,198,0.48),-8px_-8px_18px_rgba(255,255,255,0.88)] motion-reduce:hover:translate-y-0 sm:p-7"
       style={{ animationDelay: `${120 + index * 80}ms` }}
     >
-      <span
-        aria-hidden="true"
-        className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${step.bar}`}
-      />
       <div className="flex items-start justify-between gap-3">
-        <span className={`icon-tile ${step.tile}`}>
+        <span className={`icon-tile ${step.tone}`}>
           <Icon size={20} aria-hidden="true" />
         </span>
-        <span className="badge-pill shrink-0 whitespace-nowrap border-emerald-700/30 text-emerald-900">
-          <span className="h-1.5 w-1.5 animate-pulse-soft rounded-full bg-emerald-600" aria-hidden="true" />
-          {t('landing.howItWorks.liveNow')}
+        <span className={`font-display text-2xl font-bold leading-none tracking-tight ${step.num}`}>
+          {step.number}
         </span>
       </div>
 
       <h3 className="mt-6 font-display text-lg font-semibold leading-snug tracking-[-0.01em] text-ink-950">
-        <span className={`mr-2 font-display font-semibold ${step.num}`}>{step.number}</span>
         {t(`landing.howItWorks.${step.key}Title`)}
       </h3>
       <p className="mt-3 text-sm leading-relaxed text-ink-600">
@@ -266,46 +182,29 @@ function FeatureCard({ feature, index, t }) {
   return (
     <Link
       to={feature.path}
-      className={`animate-fade-up group relative flex h-full flex-col overflow-hidden rounded-2xl border p-6 shadow-[0_20px_44px_-32px_rgba(24,40,32,0.32)] backdrop-blur-md transition duration-300 hover:-translate-y-1.5 motion-reduce:hover:translate-y-0 sm:p-7 ${feature.card}`}
+      className={`animate-fade-up group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-[#e6ebf2] p-5 shadow-[6px_6px_14px_rgba(163,177,198,0.45),-6px_-6px_14px_rgba(255,255,255,0.85)] transition duration-300 hover:-translate-y-1 hover:shadow-[8px_8px_18px_rgba(163,177,198,0.48),-8px_-8px_18px_rgba(255,255,255,0.88)] motion-reduce:hover:translate-y-0 ${feature.card}`}
       style={{ animationDelay: `${Math.min(index * 70, 350)}ms` }}
     >
-      <span
-        aria-hidden="true"
-        className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${feature.bar}`}
-      />
-      <span
-        aria-hidden="true"
-        className={`pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full blur-2xl transition duration-300 group-hover:scale-125 ${feature.orb}`}
-      />
-
-      <div className="relative flex items-start justify-between gap-3">
-        <span
-          className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl border shadow-[0_12px_24px_-16px_rgba(24,40,32,0.5)] ${feature.tile}`}
-        >
-          <Icon size={22} aria-hidden="true" />
-        </span>
-        <span className="badge-pill shrink-0 whitespace-nowrap border-emerald-700/30 text-emerald-900">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
-          {t('landing.features.liveBadge')} · {feature.phase}
-        </span>
-      </div>
+      <span className={`icon-tile h-11 w-11 rounded-xl ${feature.text}`}>
+        <Icon size={20} aria-hidden="true" />
+      </span>
 
       <h3
-        className={`relative mt-6 font-display text-xl font-semibold leading-snug tracking-[-0.01em] text-ink-950 transition-colors ${feature.titleHover}`}
+        className={`mt-4 font-display text-base font-semibold leading-snug tracking-[-0.01em] text-ink-950 transition-colors sm:text-[17px] ${feature.titleHover}`}
       >
         {t(`landing.features.${feature.key}.title`)}
       </h3>
-      <p className="relative mt-3 flex-1 text-sm leading-relaxed text-ink-600">
+      <p className="mt-2 line-clamp-2 flex-1 text-[13px] leading-relaxed text-ink-600">
         {t(`landing.features.${feature.key}.description`)}
       </p>
       <span
-        className={`relative mt-6 inline-flex items-center gap-1.5 text-sm font-semibold transition ${feature.link}`}
+        className={`mt-3 inline-flex items-center gap-1.5 text-[13px] font-semibold transition ${feature.link}`}
       >
-        {t('common.openModule')}
+        {t(feature.actionKey)}
         <ArrowUpRight
-          size={16}
-          className="transition duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+          size={15}
           aria-hidden="true"
+          className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
         />
       </span>
     </Link>
@@ -323,7 +222,7 @@ export default function LandingPage() {
       key: 'modules',
       icon: LayoutDashboard,
       iconClass: 'text-brand-700',
-      value: `${liveModules} / ${MODULES.length}`,
+      value: String(liveModules),
       labelKey: 'landing.metrics.modulesLabel',
       noteKey: 'landing.metrics.modulesNote',
     },
@@ -345,7 +244,7 @@ export default function LandingPage() {
     },
     {
       key: 'advisory',
-      icon: ShieldAlert,
+      icon: CloudRain,
       iconClass: 'text-amber-700',
       value: t('landing.metrics.advisoryValue'),
       labelKey: 'landing.metrics.advisoryLabel',
@@ -356,9 +255,9 @@ export default function LandingPage() {
   return (
     <>
       {/* ------------------------------------------------------------------ */}
-      {/* HERO — calm riverside editorial canvas with floating cards          */}
+      {/* HERO — river photo confined to the top hero banner only             */}
       {/* ------------------------------------------------------------------ */}
-      <section className="relative isolate overflow-hidden pb-12 sm:pb-16 lg:pb-20">
+      <section className="relative isolate overflow-hidden bg-[#0b2226]">
         {/* Hero stage: fills the viewport below the 72px header and centers the
             headline, CTAs and Zone preview card comfortably above the fold. */}
         <div className="relative flex min-h-[calc(100vh-4rem)] items-center overflow-hidden pb-12 pt-12 sm:pt-16 lg:pt-20 [@media(min-width:1024px)_and_(max-height:850px)]:pb-8 [@media(min-width:1024px)_and_(max-height:850px)]:pt-8">
@@ -368,14 +267,14 @@ export default function LandingPage() {
             <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 xl:gap-16">
             <div className="min-w-0">
               <div className="animate-fade-up">
-                <span className="eyebrow">
-                  <Sparkles size={13} aria-hidden="true" />
+                <span className="eyebrow hero-pill">
+                  <Waves size={13} aria-hidden="true" />
                   {t('landing.hero.eyebrow')}
                 </span>
               </div>
 
               <h1
-                className="animate-fade-up mt-6 font-display text-[2.15rem] font-semibold leading-[1.05] tracking-[-0.022em] text-ink-950 min-[380px]:text-[2.45rem] sm:mt-7 sm:text-[3.15rem] md:text-[3.45rem] lg:text-[3.05rem] xl:text-[3.75rem]"
+                className="animate-fade-up mt-6 font-display text-[2.15rem] font-semibold leading-[1.05] tracking-[-0.022em] text-white min-[380px]:text-[2.45rem] sm:mt-7 sm:text-[3.15rem] md:text-[3.45rem] lg:text-[3.05rem] xl:text-[3.75rem] drop-shadow-[0_2px_18px_rgba(2,6,23,0.45)]"
                 style={{ animationDelay: '60ms' }}
               >
                 <span className="block">{t('landing.hero.titleLine1')}</span>
@@ -383,14 +282,14 @@ export default function LandingPage() {
               </h1>
 
               <p
-                className="animate-fade-up mt-6 max-w-xl text-base leading-relaxed text-ink-700 sm:mt-7 sm:text-lg"
+                className="animate-fade-up mt-6 max-w-xl text-base leading-relaxed text-slate-100/90 sm:mt-7 sm:text-lg"
                 style={{ animationDelay: '120ms' }}
               >
                 {t('landing.hero.description')}
               </p>
 
               <div
-                className="animate-fade-up mt-8 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:items-center sm:mt-9"
+                className="hero-actions animate-fade-up mt-8 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:items-center sm:mt-9"
                 style={{ animationDelay: '180ms' }}
               >
                 {user ? (
@@ -404,7 +303,7 @@ export default function LandingPage() {
                     </Link>
                     <Link
                       to="/#how-it-works"
-                      className="btn btn-secondary w-full px-6 text-[15px] min-[420px]:w-auto"
+                      className="btn btn-on-dark w-full px-6 text-[15px] min-[420px]:w-auto"
                     >
                       {t('landing.hero.ctaSecondary')}
                     </Link>
@@ -421,7 +320,7 @@ export default function LandingPage() {
                     </Link>
                     <Link
                       to="/login"
-                      className="btn btn-secondary w-full px-6 text-[15px] min-[420px]:w-auto"
+                      className="btn btn-on-dark w-full px-6 text-[15px] min-[420px]:w-auto"
                     >
                       <LogIn size={17} aria-hidden="true" />
                       {t('landing.hero.ctaSignIn')}
@@ -431,13 +330,13 @@ export default function LandingPage() {
               </div>
 
               <ul
-                className="animate-fade-up mt-9 grid gap-2.5 text-[13px] text-ink-900 sm:mt-10 sm:text-sm min-[470px]:grid-cols-2"
+                className="animate-fade-up mt-9 grid gap-2.5 text-[13px] text-slate-50 sm:mt-10 sm:text-sm min-[470px]:grid-cols-2"
                 style={{ animationDelay: '240ms' }}
               >
                 {HERO_BULLETS.map((bullet) => (
                   <li
                     key={bullet.key}
-                    className="flex items-start gap-2.5 rounded-xl border border-ink-950/10 bg-[#fbfaf7]/90 px-3.5 py-2.5 font-medium leading-snug text-ink-950 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9),0_6px_16px_-12px_rgba(24,40,32,0.35)] backdrop-blur-md"
+                    className="hero-chip-soft flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 font-medium leading-snug"
                   >
                     <CheckCircle2
                       size={17}
@@ -456,7 +355,11 @@ export default function LandingPage() {
           </div>
         </div>
       </div>
+      </section>
 
+      {/* Below the hero the page returns to the solid soft-UI canvas so
+          neumorphic shadows blend into #e6ebf2 with no dark/white halo. */}
+      <section className="relative isolate bg-[#e6ebf2] pb-12 sm:pb-16 lg:pb-20">
       <div className="section-shell relative z-10">
           {/* Live weather strip: Open-Meteo via GET /api/weather/live (default zone) */}
           <LiveWeatherStrip />
@@ -466,7 +369,7 @@ export default function LandingPage() {
             <div className="glass-card relative overflow-hidden p-3.5 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-1">
                 <p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-800">
-                  <Sparkles size={13} aria-hidden="true" />
+                  <Compass size={13} aria-hidden="true" />
                   {t('landing.quickRail.label')}
                 </p>
                 <p className="text-[11px] font-medium text-ink-600">{t('landing.quickRail.hint')}</p>
@@ -478,9 +381,9 @@ export default function LandingPage() {
                     <li key={action.key} className="min-w-0">
                       <Link
                         to={action.to}
-                        className="group flex min-h-[48px] items-center gap-2.5 rounded-xl border border-ink-950/[0.06] bg-paper-light/70 px-2.5 py-2 text-xs font-semibold text-ink-900 transition duration-200 hover:border-brand-700/30 hover:bg-white hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/60 sm:px-3 sm:text-[13px]"
+                        className="neu-press group flex min-h-[48px] items-center gap-2.5 rounded-xl border border-white/60 bg-[#e6ebf2] px-2.5 py-2 text-xs font-semibold text-ink-900 shadow-[inset_2px_2px_5px_rgba(163,177,198,0.42),inset_-2px_-2px_5px_rgba(255,255,255,0.85)] transition duration-200 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/60 sm:px-3 sm:text-[13px]"
                       >
-                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-ink-950/10 bg-white text-brand-700 transition duration-200 group-hover:border-brand-700/30 group-hover:bg-brand-50">
+                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#e6ebf2] text-brand-700 shadow-[2px_2px_5px_rgba(163,177,198,0.4),-2px_-2px_5px_rgba(255,255,255,0.82)]">
                           <Icon size={15} aria-hidden="true" />
                         </span>
                         <span className="min-w-0 truncate">{t(action.labelKey)}</span>
@@ -492,7 +395,7 @@ export default function LandingPage() {
             </div>
           </nav>
 
-          {/* Bottom floating cards: advisory preview, honest metrics, dark quick action */}
+          {/* Bottom floating cards: monsoon advisory, live source metrics, quick action */}
           <div className="mt-5 grid gap-4 sm:gap-5 lg:grid-cols-12">
             <article className="glass-card relative flex flex-col overflow-hidden p-6 sm:p-7 lg:col-span-5">
               <span
@@ -519,7 +422,7 @@ export default function LandingPage() {
                 {ADVISORY_ROWS.map((row) => (
                   <li
                     key={row.key}
-                    className="flex items-start gap-3 rounded-xl border border-ink-950/10 bg-paper-light/90 px-3.5 py-3"
+                    className="flex items-start gap-3 rounded-xl border border-white/55 bg-[#e6ebf2] px-3.5 py-3 shadow-[inset_2px_2px_5px_rgba(163,177,198,0.42),inset_-2px_-2px_5px_rgba(255,255,255,0.85)]"
                   >
                     <span
                       className={`mt-0.5 inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase leading-none tracking-wider ${row.tone}`}
@@ -555,7 +458,7 @@ export default function LandingPage() {
                   return (
                     <div
                       key={metric.key}
-                      className="flex min-w-0 flex-col rounded-xl border border-ink-950/10 bg-paper-light/90 px-3.5 py-3"
+                      className="flex min-w-0 flex-col rounded-xl border border-white/55 bg-[#e6ebf2] px-3.5 py-3 shadow-[inset_2px_2px_5px_rgba(163,177,198,0.42),inset_-2px_-2px_5px_rgba(255,255,255,0.85)]"
                     >
                       <dt className="flex items-center gap-1.5 text-[10px] font-bold uppercase leading-tight tracking-[0.1em] text-ink-600">
                         <Icon size={12} className={`shrink-0 ${metric.iconClass}`} aria-hidden="true" />
@@ -573,7 +476,7 @@ export default function LandingPage() {
               </dl>
             </article>
 
-            <article className="relative isolate flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-brand-800 via-brand-900 to-brand-950 p-6 text-paper-light shadow-[0_30px_60px_-32px_rgba(6,33,26,0.7)] sm:p-7 lg:col-span-3">
+            <article className="relative isolate flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-brand-800 via-brand-900 to-brand-950 p-6 text-paper-light shadow-[8px_8px_18px_rgba(163,177,198,0.48),-8px_-8px_18px_rgba(255,255,255,0.88)] sm:p-7 lg:col-span-3">
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full bg-brand-500/25 blur-2xl"
@@ -613,8 +516,8 @@ export default function LandingPage() {
             </article>
           </div>
 
-          {/* Prototype / non-official advisory disclaimer */}
-          <p className="mt-5 flex items-start gap-2.5 rounded-2xl border border-amber-700/35 bg-amber-50/95 px-4 py-3.5 text-xs leading-relaxed text-amber-950 shadow-[0_10px_26px_-22px_rgba(120,53,15,0.45)] backdrop-blur">
+          {/* Weather source + emergency note */}
+          <p className="mt-5 flex items-start gap-2.5 rounded-2xl border border-amber-700/30 bg-amber-50/90 px-4 py-3.5 text-xs leading-relaxed text-amber-950 shadow-[inset_2px_2px_5px_rgba(163,177,198,0.42),inset_-2px_-2px_5px_rgba(255,255,255,0.85)]">
             <ShieldAlert size={15} className="mt-0.5 shrink-0 text-amber-800" aria-hidden="true" />
             <span>{t('landing.disclaimer')}</span>
           </p>
@@ -653,11 +556,11 @@ export default function LandingPage() {
       {/* ------------------------------------------------------------------ */}
       <section
         id="features"
-        className="relative border-y border-ink-950/[0.08] bg-white/60 py-16 sm:py-20 lg:py-24"
+        className="relative border-y border-white/50 bg-[#e6ebf2] py-16 sm:py-20 lg:py-24"
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_45%_at_100%_0%,rgba(15,76,58,0.07),transparent_60%),radial-gradient(ellipse_45%_40%_at_0%_100%,rgba(201,133,43,0.08),transparent_62%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_45%_at_100%_0%,rgba(15,85,81,0.06),transparent_60%),radial-gradient(ellipse_45%_40%_at_0%_100%,rgba(19,107,102,0.05),transparent_62%)]"
         />
         <div className="section-shell relative">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -669,9 +572,9 @@ export default function LandingPage() {
               <h2 className="section-title mt-5">{t('landing.features.title')}</h2>
               <p className="section-copy mt-4">{t('landing.features.subtitle')}</p>
             </div>
-            <p className="flex max-w-sm items-start gap-2.5 rounded-2xl border border-amber-700/35 bg-amber-50/95 px-4 py-3 text-xs leading-relaxed text-amber-950 backdrop-blur-sm lg:shrink-0">
+            <p className="flex max-w-sm items-start gap-2.5 rounded-2xl border border-amber-700/25 bg-amber-50/90 px-4 py-3 text-xs leading-relaxed text-amber-950 shadow-[inset_2px_2px_5px_rgba(163,177,198,0.42),inset_-2px_-2px_5px_rgba(255,255,255,0.85)] lg:shrink-0">
               <Info size={15} className="mt-0.5 shrink-0 text-amber-800" aria-hidden="true" />
-              <span>{t('landing.features.plannedNote')}</span>
+              <span>{t('landing.features.note')}</span>
             </p>
           </div>
 
@@ -688,8 +591,8 @@ export default function LandingPage() {
       {/* ------------------------------------------------------------------ */}
       <section id="readiness" className="relative py-16 sm:py-20 lg:py-24">
         <div className="section-shell">
-          <div className="relative overflow-hidden rounded-[2rem] border border-ink-950/10 bg-white/85 p-1.5 shadow-card-deep backdrop-blur-xl">
-            <div className="relative overflow-hidden rounded-[calc(2rem-0.375rem)] bg-gradient-to-br from-white via-paper-light to-brand-50/80 px-5 py-8 sm:px-8 sm:py-10 lg:px-10 lg:py-12">
+          <div className="neu-raised-lg relative overflow-hidden rounded-[2rem] p-2.5">
+            <div className="relative overflow-hidden rounded-[1.6rem] bg-[#e6ebf2] px-5 py-8 sm:px-8 sm:py-10 lg:px-10 lg:py-12">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -left-24 top-0 h-72 w-72 rounded-full bg-brand-600/10 blur-[90px]"
@@ -716,7 +619,7 @@ export default function LandingPage() {
                     <span className="h-2.5 w-8 rounded-full bg-rose-600" />
                   </div>
 
-                  <p className="mt-6 flex items-start gap-2.5 rounded-2xl border border-amber-700/35 bg-amber-50/95 px-4 py-3 text-xs leading-relaxed text-amber-950">
+                  <p className="mt-6 flex items-start gap-2.5 rounded-2xl border border-amber-700/25 bg-amber-50/85 px-4 py-3 text-xs leading-relaxed text-amber-950 shadow-[inset_2px_2px_5px_rgba(163,177,198,0.42),inset_-2px_-2px_5px_rgba(255,255,255,0.85)]">
                     <Info size={15} className="mt-0.5 shrink-0 text-amber-800" aria-hidden="true" />
                     <span>{t('landing.readiness.note')}</span>
                   </p>
@@ -728,15 +631,11 @@ export default function LandingPage() {
                     return (
                       <li
                         key={item.key}
-                        className={`group relative min-w-0 overflow-hidden rounded-2xl border border-ink-950/10 bg-paper-light/95 p-4 shadow-[0_10px_24px_-22px_rgba(24,40,32,0.4)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-26px_rgba(24,40,32,0.4)] motion-reduce:hover:translate-y-0 sm:p-5 ${item.border}`}
+                        className="group relative min-w-0 overflow-hidden rounded-2xl border border-white/60 bg-[#e6ebf2] p-4 shadow-[6px_6px_14px_rgba(163,177,198,0.45),-6px_-6px_14px_rgba(255,255,255,0.85)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[6px_6px_14px_rgba(163,177,198,0.45),-6px_-6px_14px_rgba(255,255,255,0.85)] motion-reduce:hover:translate-y-0 sm:p-5"
                       >
-                        <span
-                          aria-hidden="true"
-                          className={`pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full blur-2xl ${item.halo}`}
-                        />
                         <div className="relative flex items-start gap-3">
                           <span
-                            className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl border ${item.tile}`}
+                            className={`icon-tile h-10 w-10 rounded-xl ${item.tone}`}
                           >
                             <Icon size={19} aria-hidden="true" />
                           </span>
@@ -764,7 +663,7 @@ export default function LandingPage() {
       {/* ------------------------------------------------------------------ */}
       <section className="pb-4 pt-4 sm:pt-6 lg:pt-8">
         <div className="section-shell">
-          <div className="relative isolate overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-800 via-brand-900 to-brand-950 px-6 py-10 text-paper-light shadow-[0_34px_70px_-36px_rgba(6,33,26,0.7)] sm:px-10 sm:py-12 lg:px-14 lg:py-16">
+          <div className="relative isolate overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-800 via-brand-900 to-brand-950 px-6 py-10 text-paper-light shadow-[8px_8px_18px_rgba(163,177,198,0.48),-8px_-8px_18px_rgba(255,255,255,0.88)] sm:px-10 sm:py-12 lg:px-14 lg:py-16">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -left-20 -top-24 h-72 w-72 rounded-full bg-brand-500/25 blur-[90px]"
@@ -785,7 +684,7 @@ export default function LandingPage() {
             <div className="relative grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
               <div className="min-w-0">
                 <span className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-[11px] font-semibold uppercase leading-none tracking-[0.16em] text-paper-light">
-                  <Sparkles size={13} aria-hidden="true" />
+                  <ShieldCheck size={13} aria-hidden="true" />
                   {t('landing.cta.eyebrow')}
                 </span>
                 <h2 className="mt-5 max-w-xl font-display text-3xl font-semibold leading-[1.08] tracking-[-0.015em] text-paper-light sm:text-4xl lg:text-[2.75rem]">

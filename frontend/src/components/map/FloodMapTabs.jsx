@@ -3,14 +3,14 @@ import { Map as MapIcon, Waves } from 'lucide-react'
 import { useLanguage } from '../../context/LanguageContext'
 
 const BASE =
-  'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition duration-200'
+  'inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/70 focus-visible:ring-offset-2 focus-visible:ring-offset-paper sm:gap-2 sm:px-4'
 const ACTIVE =
-  'border-brand-700/45 bg-brand-600/10 text-brand-800 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.75)]'
+  'border-white/50 bg-[#e6ebf2] text-brand-800 shadow-[inset_4px_4px_8px_rgba(163,177,198,0.48),inset_-4px_-4px_8px_rgba(255,255,255,0.85)]'
 const INACTIVE =
-  'border-transparent text-ink-700 hover:border-ink-950/10 hover:bg-white hover:text-ink-950'
+  'border-transparent text-ink-700 hover:border-white/60 hover:bg-[#e6ebf2] hover:text-ink-950 hover:shadow-[4px_4px_10px_rgba(163,177,198,0.42),-4px_-4px_10px_rgba(255,255,255,0.85)]'
 
 /** Segmented navigation between the local flood map and the Bihar risk map. */
-export default function FloodMapTabs({ active = 'local' }) {
+export default function FloodMapTabs({ active = 'local', className = 'mt-4' }) {
   const { t } = useLanguage()
   const isLocal = active === 'local'
 
@@ -18,7 +18,7 @@ export default function FloodMapTabs({ active = 'local' }) {
     <div
       role="group"
       aria-label={t('floodRisk.tabs.label')}
-      className="mt-4 inline-flex max-w-full flex-wrap items-center gap-1 rounded-[22px] border border-ink-950/10 bg-white/70 p-1 backdrop-blur"
+      className={`neu-inset ${className} inline-flex max-w-full flex-wrap items-center gap-1 rounded-[22px] p-1`}
     >
       <Link
         to="/map"

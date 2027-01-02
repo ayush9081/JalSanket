@@ -1,27 +1,81 @@
-import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react'
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
   Building2,
+  CheckCircle2,
   ExternalLink,
-  FlaskConical,
   Info,
+  Loader2,
   Map as MapIcon,
   MapPin,
   Navigation,
+  PencilLine,
   Phone,
   RefreshCw,
+  Save,
   Search,
   TriangleAlert,
   X,
 } from 'lucide-react'
 import api from '../api/client'
 import LocationBar from '../components/location/LocationBar'
+import InfoDisclosureChip from '../components/ui/InfoDisclosureChip'
+import PhotoSlider from '../components/ui/PhotoSlider'
 import { locationDisplayLabel } from '../config/locations'
+import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useLocation } from '../context/LocationContext'
-import { formatDistance, formatRelative, haversineKm } from '../utils/format'
+import {
+  formatDistance,
+  formatRelative,
+  haversineKm,
+  relativeTimeParts,
+} from '../utils/format'
 
-const STATUS_OPTIONS = ['all', 'operational', 'non_operational']
+const STATUS_OPTIONS = ['all', 'operational', 'full', 'standby']
+const STATUS_ORDER = { operational: 0, full: 1, standby: 2 }
+const STATUS_TONES = {
+  operational: {
+    icon: 'border-emerald-600/25 bg-emerald-600/10 text-emerald-700',
+    badge: 'border-emerald-600/30 bg-emerald-600/10 text-emerald-800',
+    dot: 'bg-emerald-500',
+  },
+  full: {
+    icon: 'border-amber-600/25 bg-amber-600/10 text-amber-700',
+    badge: 'border-amber-600/30 bg-amber-600/10 text-amber-800',
+    dot: 'bg-amber-500',
+  },
+  standby: {
+    icon: 'border-ink-500/20 bg-ink-400/10 text-ink-700',
+    badge: 'border-ink-500/25 bg-ink-400/10 text-ink-700',
+    dot: 'bg-ink-400',
+  },
+}
+
+function shelterStatus(shelter) {
+  if (['operational', 'full', 'standby'].includes(shelter?.status)) {
+    return shelter.status
+  }
+  if (!shelter?.is_operational) return 'standby'
+  if (Number(shelter?.available_spots) === 0) return 'full'
+  return 'operational'
+}
+
+function formatUpdatedLabel(value, t, now) {
+  const parts = relativeTimeParts(value, now)
+  if (!parts) return '—'
+  if (parts.unit === 'justNow') return t('shelters.updatedJustNow')
+  return t('shelters.updatedAgo', { time: formatRelative(value, t, now) })
+}
+
+function parseOptionalCount(raw) {
+  const trimmed = String(raw ?? '').trim()
+  if (trimmed === '') return { ok: true, value: null }
+  if (!/^\d+$/.test(trimmed)) return { ok: false, value: null }
+  const value = Number(trimmed)
+  if (!Number.isSafeInteger(value) || value > 1_000_000) return { ok: false, value: null }
+  return { ok: true, value }
+}
 /**
  * Shelters within this many kilometres of the active location are treated as
  * nearby. The built-in city presets are more than 100 km apart, so each city
@@ -116,8 +170,18 @@ function CapacityBlock({ shelter, t }) {
   )
 }
 
-function ShelterCard({ shelter, distanceKm, isFocus, locationLabel, t }) {
-  const open = Boolean(shelter.is_operational)
+function ShelterCard({
+  shelter,
+  distanceKm,
+  isFocus,
+  locationLabel,
+  t,
+  now,
+  isAdmin,
+  onEdit,
+}) {
+  const currentStatus = shelterStatus(shelter)
+  const tone = STATUS_TONES[currentStatus] || STATUS_TONES.standby
   const isSample = shelter.data_label === 'sample_prototype'
   const distance = formatDistance(distanceKm)
 
@@ -129,13 +193,7 @@ function ShelterCard({ shelter, distanceKm, isFocus, locationLabel, t }) {
       }`}
     >
       <div className="flex items-start justify-between gap-3">
-        <span
-          className={`icon-tile ${
-            open
-              ? 'border-emerald-600/25 bg-emerald-600/10 text-emerald-700'
-              : 'border-ink-500/20 bg-ink-400/10 text-ink-700'
-          }`}
-        >
+        <span className={`icon-tile ${tone.icon}`}>
           <Building2 size={20} aria-hidden="true" />
         </span>
         <div className="flex flex-wrap justify-end gap-1.5">
@@ -149,17 +207,10 @@ function ShelterCard({ shelter, distanceKm, isFocus, locationLabel, t }) {
             {isSample ? t('shelters.badge.sample') : t('shelters.badge.verified')}
           </span>
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${
-              open
-                ? 'border-emerald-600/30 bg-emerald-600/10 text-emerald-800'
-                : 'border-ink-500/25 bg-ink-400/10 text-ink-700'
-            }`}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${tone.badge}`}
           >
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${open ? 'bg-emerald-500' : 'bg-ink-400'}`}
-              aria-hidden="true"
-            />
-            {open ? t('shelters.badge.open') : t('shelters.badge.closed')}
+            <span className={`h-1.5 w-1.5 rounded-full ${tone.dot}`} aria-hidden="true" />
+            {t(`shelters.badge.${currentStatus}`)}
           </span>
         </div>
       </div>
@@ -194,7 +245,9 @@ function ShelterCard({ shelter, distanceKm, isFocus, locationLabel, t }) {
       ) : null}
 
       <p className="mt-3 text-[11px] text-ink-600">
-        {t('shelters.updatedAgo', { time: formatRelative(shelter.updated_at, t) })}
+        <time dateTime={shelter.updated_at || undefined}>
+          {formatUpdatedLabel(shelter.updated_at, t, now)}
+        </time>
       </p>
 
       {isSample ? (
@@ -209,28 +262,281 @@ function ShelterCard({ shelter, distanceKm, isFocus, locationLabel, t }) {
         </p>
       )}
 
-      <div className="mt-auto flex flex-col gap-2 pt-4 min-[380px]:flex-row">
-        <Link
-          to={`/map?focus=shelter&id=${shelter.id}`}
-          aria-label={t('shelters.actions.viewOnMapAria', { name: shelter.name })}
-          className="btn btn-primary flex-1 px-3 text-sm"
-        >
-          <MapIcon size={15} aria-hidden="true" />
-          {t('shelters.actions.viewOnMap')}
-        </Link>
-        <a
-          href={directionsUrl(shelter)}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={t('shelters.actions.directionsAria', { name: shelter.name })}
-          className="btn btn-secondary flex-1 px-3 text-sm"
-        >
-          <Navigation size={15} aria-hidden="true" />
-          {t('shelters.actions.directions')}
-          <ExternalLink size={13} aria-hidden="true" />
-        </a>
+      <div className="mt-auto space-y-2 pt-4">
+        {isAdmin ? (
+          <button
+            type="button"
+            onClick={() => onEdit(shelter)}
+            aria-label={t('shelters.edit.actionAria', { name: shelter.name })}
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-amber-600/30 bg-amber-600/[0.08] px-3 text-sm font-semibold text-amber-900 transition hover:border-amber-700/45 hover:bg-amber-600/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2 active:scale-[0.99]"
+          >
+            <PencilLine size={15} aria-hidden="true" />
+            {t('shelters.edit.action')}
+          </button>
+        ) : null}
+        <div className="flex flex-col gap-2 min-[380px]:flex-row">
+          <Link
+            to={`/map?focus=shelter&id=${shelter.id}`}
+            aria-label={t('shelters.actions.viewOnMapAria', { name: shelter.name })}
+            className="btn btn-primary flex-1 px-3 text-sm"
+          >
+            <MapIcon size={15} aria-hidden="true" />
+            {t('shelters.actions.viewOnMap')}
+          </Link>
+          <a
+            href={directionsUrl(shelter)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t('shelters.actions.directionsAria', { name: shelter.name })}
+            className="btn btn-secondary flex-1 px-3 text-sm"
+          >
+            <Navigation size={15} aria-hidden="true" />
+            {t('shelters.actions.directions')}
+            <ExternalLink size={13} aria-hidden="true" />
+          </a>
+        </div>
       </div>
     </article>
+  )
+}
+
+function ShelterEditDialog({ shelter, onClose, onSaved, t }) {
+  const initialStatus = shelterStatus(shelter)
+  const [status, setStatus] = useState(initialStatus)
+  const [capacity, setCapacity] = useState(
+    shelter.capacity === null || shelter.capacity === undefined ? '' : String(shelter.capacity),
+  )
+  const [available, setAvailable] = useState(
+    shelter.available_spots === null || shelter.available_spots === undefined
+      ? ''
+      : String(shelter.available_spots),
+  )
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const titleId = `shelter-edit-title-${shelter.id}`
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape' && !saving) onClose()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [onClose, saving])
+
+  const chooseStatus = (nextStatus) => {
+    setStatus(nextStatus)
+    setError('')
+    if (nextStatus === 'full') {
+      setAvailable('0')
+    } else if (nextStatus === 'operational' && available === '0') {
+      setAvailable('')
+    }
+  }
+
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    if (saving) return
+    setError('')
+
+    const capacityResult = parseOptionalCount(capacity)
+    const availableResult =
+      status === 'full' ? { ok: true, value: 0 } : parseOptionalCount(available)
+
+    if (!capacityResult.ok || !availableResult.ok) {
+      setError(t('shelters.edit.errors.invalidNumber'))
+      return
+    }
+    if (
+      status === 'operational' &&
+      availableResult.value !== null &&
+      availableResult.value === 0
+    ) {
+      setError(t('shelters.edit.errors.operationalNeedsSpace'))
+      return
+    }
+    if (
+      capacityResult.value !== null &&
+      availableResult.value !== null &&
+      availableResult.value > capacityResult.value
+    ) {
+      setError(t('shelters.edit.errors.availableOverCapacity'))
+      return
+    }
+
+    setSaving(true)
+    try {
+      const { data } = await api.patch(`/shelters/${shelter.id}`, {
+        status,
+        capacity: capacityResult.value,
+        available_spots: status === 'full' ? 0 : availableResult.value,
+      })
+      onSaved(data)
+    } catch (err) {
+      const detail = err?.response?.data?.detail
+      const code = detail && typeof detail === 'object' ? detail.code : null
+      if (err?.response?.status === 403) {
+        setError(t('shelters.edit.errorForbidden'))
+      } else if (code === 'shelter_operational_needs_space') {
+        setError(t('shelters.edit.errors.operationalNeedsSpace'))
+      } else if (code === 'shelter_capacity_conflict') {
+        setError(t('shelters.edit.errors.availableOverCapacity'))
+      } else {
+        setError(t('shelters.edit.errorGeneric'))
+      }
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const statusHint =
+    status === 'full'
+      ? t('shelters.edit.fullHint')
+      : status === 'standby'
+        ? t('shelters.edit.standbyHint')
+        : t('shelters.edit.availableHint')
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-ink-950/50 p-3 backdrop-blur-sm sm:items-center sm:p-4"
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget && !saving) onClose()
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="glass-panel max-h-[92vh] w-full max-w-lg overflow-y-auto p-5 sm:p-6"
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="eyebrow">
+              <PencilLine size={12} aria-hidden="true" />
+              {t('shelters.edit.adminNote')}
+            </p>
+            <h2 id={titleId} className="mt-2 font-display text-lg font-bold text-ink-950 sm:text-xl">
+              {t('shelters.edit.title')}
+            </h2>
+            <p className="mt-1 text-sm font-semibold text-ink-800">{shelter.name}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={saving}
+            aria-label={t('shelters.edit.close')}
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-ink-950/10 bg-white/80 text-ink-700 transition hover:bg-white hover:text-ink-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 disabled:opacity-50"
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+
+        <p className="mt-2 text-xs leading-relaxed text-ink-600">{t('shelters.edit.subtitle')}</p>
+
+        <form onSubmit={handleSubmit} className="mt-4 space-y-4" noValidate>
+          <fieldset>
+            <legend className="field-label text-xs">{t('shelters.edit.statusLabel')}</legend>
+            <div className="mt-1.5 grid grid-cols-3 gap-1 rounded-xl border border-ink-950/10 bg-white/75 p-1">
+              {['operational', 'full', 'standby'].map((option) => {
+                const pressed = status === option
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-pressed={pressed}
+                    onClick={() => chooseStatus(option)}
+                    className={`neu-pill min-h-[44px] rounded-xl border px-2 py-1.5 text-center text-xs font-semibold leading-tight ${
+                      pressed ? 'text-brand-800' : 'text-ink-700 hover:text-ink-950'
+                    }`}
+                  >
+                    {t(`shelters.edit.status.${option}`)}
+                  </button>
+                )
+              })}
+            </div>
+            <p className="mt-1.5 text-[11px] leading-relaxed text-ink-600">{statusHint}</p>
+          </fieldset>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor={`shelter-available-${shelter.id}`} className="field-label text-xs">
+                {t('shelters.edit.availableLabel')}
+              </label>
+              <input
+                id={`shelter-available-${shelter.id}`}
+                type="number"
+                min="0"
+                max="1000000"
+                step="1"
+                inputMode="numeric"
+                value={status === 'full' ? '0' : available}
+                disabled={status === 'full' || saving}
+                onChange={(event) => setAvailable(event.target.value)}
+                placeholder={t('shelters.edit.optional')}
+                className="input-field mt-1 min-h-[44px] py-2 text-sm disabled:opacity-60"
+              />
+              <p className="mt-1 text-[11px] leading-relaxed text-ink-600">
+                {t('shelters.edit.unknownHint')}
+              </p>
+            </div>
+            <div>
+              <label htmlFor={`shelter-capacity-${shelter.id}`} className="field-label text-xs">
+                {t('shelters.edit.capacityLabel')}
+              </label>
+              <input
+                id={`shelter-capacity-${shelter.id}`}
+                type="number"
+                min="0"
+                max="1000000"
+                step="1"
+                inputMode="numeric"
+                value={capacity}
+                disabled={saving}
+                onChange={(event) => setCapacity(event.target.value)}
+                placeholder={t('shelters.edit.optional')}
+                className="input-field mt-1 min-h-[44px] py-2 text-sm disabled:opacity-60"
+              />
+              <p className="mt-1 text-[11px] leading-relaxed text-ink-600">
+                {t('shelters.edit.optional')}
+              </p>
+            </div>
+          </div>
+
+          {error ? (
+            <p
+              role="alert"
+              className="flex items-start gap-2 rounded-xl border border-rose-600/25 bg-rose-600/[0.07] px-3 py-2.5 text-xs leading-relaxed text-rose-800"
+            >
+              <TriangleAlert size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <span>{error}</span>
+            </p>
+          ) : null}
+
+          <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={saving}
+              className="btn btn-secondary min-h-[44px] px-4 text-sm disabled:opacity-60"
+            >
+              {t('shelters.edit.cancel')}
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="btn btn-primary min-h-[44px] px-4 text-sm disabled:opacity-60"
+            >
+              {saving ? (
+                <Loader2 size={15} className="animate-spin" aria-hidden="true" />
+              ) : (
+                <Save size={15} aria-hidden="true" />
+              )}
+              {saving ? t('shelters.edit.saving') : t('shelters.edit.save')}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
   )
 }
 
@@ -260,15 +566,22 @@ function SheltersSkeleton({ label }) {
 
 export default function ShelterLocatorPage() {
   const { t } = useLanguage()
+  const { isAdmin } = useAuth()
   const { activeLocation } = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
 
   const [shelters, setShelters] = useState([])
   const [loading, setLoading] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState(null)
   const [reloadToken, setReloadToken] = useState(0)
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('all')
+  const [editingShelter, setEditingShelter] = useState(null)
+  const [savedNotice, setSavedNotice] = useState('')
+  const [now, setNow] = useState(() => Date.now())
+  const hasLoadedRef = useRef(false)
+  const lastQueryKeyRef = useRef(null)
   const deferredSearch = useDeferredValue(search)
 
   const lat = Number(activeLocation.lat)
@@ -282,17 +595,34 @@ export default function ShelterLocatorPage() {
   const focusRaw = Number(searchParams.get('focus'))
   const focusId = Number.isInteger(focusRaw) && focusRaw > 0 ? focusRaw : null
 
+  // Keep relative "Updated …" labels accurate while the page stays open.
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 60_000)
+    return () => clearInterval(timer)
+  }, [])
+
+  useEffect(() => {
+    if (!savedNotice) return undefined
+    const timer = setTimeout(() => setSavedNotice(''), 5000)
+    return () => clearTimeout(timer)
+  }, [savedNotice])
+
   // Ask the backend for distances from the active location (preset, saved,
   // GPS or searched place). The backend returns `distance_km` per shelter.
   useEffect(() => {
     let cancelled = false
-    setLoading(true)
+    const queryKey = `${lat},${lng}`
+    const fullLoad = !hasLoadedRef.current || lastQueryKeyRef.current !== queryKey
+    if (fullLoad) setLoading(true)
+    else setRefreshing(true)
     setError(null)
     api
       .get('/shelters', { params: hasCoords ? { lat, lng } : {} })
       .then(({ data }) => {
         if (cancelled) return
         setShelters(Array.isArray(data) ? data : [])
+        setNow(Date.now())
+        lastQueryKeyRef.current = queryKey
       })
       .catch((err) => {
         if (cancelled) return
@@ -300,7 +630,11 @@ export default function ShelterLocatorPage() {
         setError(typeof detail === 'string' && detail ? detail : 'shelters-request-failed')
       })
       .finally(() => {
-        if (!cancelled) setLoading(false)
+        if (!cancelled) {
+          hasLoadedRef.current = true
+          setLoading(false)
+          setRefreshing(false)
+        }
       })
     return () => {
       cancelled = true
@@ -308,6 +642,22 @@ export default function ShelterLocatorPage() {
   }, [reloadToken, hasCoords, lat, lng])
 
   const reload = useCallback(() => setReloadToken((value) => value + 1), [])
+
+  const handleSaved = useCallback(
+    (updated) => {
+      setShelters((previous) =>
+        previous.map((row) =>
+          row.id === updated.id
+            ? { ...updated, distance_km: row.distance_km ?? null }
+            : row,
+        ),
+      )
+      setEditingShelter(null)
+      setSavedNotice(t('shelters.edit.saved'))
+      setNow(Date.now())
+    },
+    [t],
+  )
 
   const { filtered, fallbackShown } = useMemo(() => {
     const term = deferredSearch.trim().toLowerCase()
@@ -358,16 +708,16 @@ export default function ShelterLocatorPage() {
     }
 
     const rows = base.filter(({ shelter }) => {
-      if (status === 'operational' && !shelter.is_operational) return false
-      if (status === 'non_operational' && shelter.is_operational) return false
+      if (status !== 'all' && shelterStatus(shelter) !== status) return false
       if (!term) return true
       return `${shelter.name} ${shelter.address}`.toLowerCase().includes(term)
     })
 
     rows.sort((a, b) => {
-      const openDiff =
-        Number(Boolean(b.shelter.is_operational)) - Number(Boolean(a.shelter.is_operational))
-      if (openDiff !== 0) return openDiff
+      const statusDiff =
+        (STATUS_ORDER[shelterStatus(a.shelter)] ?? 9) -
+        (STATUS_ORDER[shelterStatus(b.shelter)] ?? 9)
+      if (statusDiff !== 0) return statusDiff
       const distDiff = (a.distanceKm ?? 1e9) - (b.distanceKm ?? 1e9)
       if (Math.abs(distDiff) > 0.0001) return distDiff
       return a.shelter.name.localeCompare(b.shelter.name)
@@ -396,14 +746,14 @@ export default function ShelterLocatorPage() {
   }
 
   return (
-    <div className="section-shell py-6 sm:py-8 lg:py-10">
+    <div className="section-shell py-4 sm:py-8 lg:py-10">
       <nav
         aria-label={t('shelters.breadcrumbLabel')}
-        className="mb-3 flex flex-wrap items-center gap-1.5 text-xs text-ink-600"
+        className="mb-1 flex flex-wrap items-center gap-1.5 text-xs text-ink-600 sm:mb-3"
       >
         <Link
           to="/dashboard"
-          className="inline-flex min-h-[36px] items-center rounded px-1 font-medium text-ink-600 transition hover:text-brand-700"
+          className="inline-flex min-h-[44px] items-center rounded px-2 font-medium text-ink-600 transition hover:text-brand-700"
         >
           {t('common.dashboard')}
         </Link>
@@ -411,22 +761,22 @@ export default function ShelterLocatorPage() {
         <span className="font-semibold text-ink-700">{t('shelters.title')}</span>
       </nav>
 
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div className="flex flex-col gap-2.5 sm:gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-3xl">
           <span className="eyebrow">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
             {t('shelters.eyebrow')}
           </span>
-          <h1 className="mt-3 font-display text-2xl font-bold leading-tight tracking-tight text-ink-950 sm:text-3xl lg:text-4xl">
+          <h1 className="mt-1.5 font-display text-[22px] font-bold leading-tight tracking-tight text-ink-950 sm:mt-2.5 sm:text-3xl lg:text-4xl">
             {t('shelters.title')}
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-ink-700/90 sm:text-base">
+          <p className="mt-1 text-[13px] leading-snug text-ink-700/90 sm:mt-1.5 sm:text-base">
             {t('shelters.subtitle')}
           </p>
         </div>
         <Link
           to="/map"
-          className="btn btn-secondary w-full shrink-0 px-4 text-sm sm:w-auto"
+          className="btn btn-secondary min-h-[44px] w-auto self-start px-4 text-xs sm:self-auto sm:text-sm"
         >
           <MapIcon size={16} aria-hidden="true" />
           {t('shelters.openMap')}
@@ -434,16 +784,18 @@ export default function ShelterLocatorPage() {
       </div>
 
       {anySample && !loading && !error ? (
-        <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-indigo-600/25 bg-indigo-600/[0.07] p-3.5 text-xs leading-relaxed text-indigo-800 sm:text-sm">
-          <FlaskConical size={16} className="mt-0.5 shrink-0 text-indigo-700" aria-hidden="true" />
-          <span>{t('shelters.sampleBanner')}</span>
+        <div className="mt-3">
+          <InfoDisclosureChip
+            label={t('shelters.sampleChip')}
+            details={t('shelters.sampleBanner')}
+          />
         </div>
       ) : null}
 
       {focusMissing ? (
         <div
           role="alert"
-          className="mt-4 flex flex-col gap-3 rounded-2xl border border-amber-600/30 bg-amber-600/10 p-4 text-sm text-amber-800 sm:flex-row sm:items-center sm:justify-between"
+          className="mt-3 flex flex-col gap-3 rounded-2xl border border-amber-600/30 bg-amber-600/10 p-4 text-sm text-amber-800 sm:flex-row sm:items-center sm:justify-between"
         >
           <p className="flex items-start gap-2 leading-relaxed">
             <TriangleAlert size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
@@ -459,12 +811,14 @@ export default function ShelterLocatorPage() {
         </div>
       ) : null}
 
-      <div className="mt-5">
+      <PhotoSlider galleryKey="shelters" className="mt-2.5" />
+
+      <div className="mt-4">
         <LocationBar compact />
       </div>
 
       {/* Search + status filter */}
-      <div className="glass-card mt-4 flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-end lg:justify-between">
+      <div className="glass-card mt-3 flex flex-col gap-4 p-4 sm:mt-4 sm:p-5 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0 flex-1">
           <label htmlFor="shelter-search" className="field-label text-xs">
             {t('shelters.searchLabel')}
@@ -515,10 +869,8 @@ export default function ShelterLocatorPage() {
                   type="button"
                   aria-pressed={pressed}
                   onClick={() => setStatus(option)}
-                  className={`min-h-[44px] rounded-lg border px-2 py-1.5 text-center text-[11px] font-semibold leading-tight transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/70 sm:px-3 sm:text-xs ${
-                    pressed
-                      ? 'border-brand-600/45 bg-brand-600/10 text-brand-800 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.7),0_6px_14px_-10px_rgba(15,76,58,0.55)]'
-                      : 'border-transparent text-ink-700 hover:bg-white/85 hover:text-ink-950 active:translate-y-px'
+                  className={`neu-pill min-h-[44px] rounded-xl border px-2 py-1.5 text-center text-[11px] font-semibold leading-tight sm:px-3 sm:text-xs ${
+                    pressed ? 'text-brand-800' : 'text-ink-700 hover:text-ink-950'
                   }`}
                 >
                   {t(`shelters.status.${option}`)}
@@ -531,7 +883,7 @@ export default function ShelterLocatorPage() {
 
       {/* Result summary */}
       {!loading && !error ? (
-        <div className="mt-4 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-2">
             <p role="status" className="text-xs font-semibold text-ink-700">
               {t('shelters.countShown', { shown: filtered.length, total: shelters.length })}
@@ -543,9 +895,34 @@ export default function ShelterLocatorPage() {
               </span>
             ) : null}
           </div>
-          <p className="text-[11px] text-ink-600">
-            {t('shelters.sortNote', { location: locationLabel })}
-          </p>
+          <div className="flex items-center justify-between gap-2 sm:justify-end sm:gap-2.5">
+            <p className="min-w-0 text-[11px] leading-snug text-ink-600">
+              {t('shelters.sortNote', { location: locationLabel })}
+            </p>
+            <button
+              type="button"
+              onClick={reload}
+              disabled={refreshing}
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-ink-950/10 bg-white/80 px-3.5 py-1 text-[11px] font-semibold text-ink-700 transition hover:border-brand-600/30 hover:bg-white hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 active:scale-[0.98] disabled:opacity-60"
+            >
+              <RefreshCw
+                size={12}
+                className={refreshing ? 'animate-spin' : ''}
+                aria-hidden="true"
+              />
+              {refreshing ? t('shelters.refreshing') : t('shelters.refresh')}
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {savedNotice ? (
+        <div
+          role="status"
+          className="mt-4 flex items-start gap-2 rounded-2xl border border-emerald-600/25 bg-emerald-600/[0.07] px-3.5 py-3 text-xs font-medium leading-relaxed text-emerald-800 sm:text-sm"
+        >
+          <CheckCircle2 size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <span>{savedNotice}</span>
         </div>
       ) : null}
 
@@ -590,7 +967,7 @@ export default function ShelterLocatorPage() {
 
       {loading ? <SheltersSkeleton label={t('shelters.loading')} /> : null}
 
-      {!loading && !error && filtered.length === 0 ? (
+      {!loading && !error && !refreshing && filtered.length === 0 ? (
         <div className="glass-card mt-6 flex flex-col items-center p-8 text-center sm:p-10">
           <span className="icon-tile border-brand-600/25 bg-brand-600/10 text-brand-700">
             <Search size={20} aria-hidden="true" />
@@ -622,15 +999,29 @@ export default function ShelterLocatorPage() {
               isFocus={focusId === shelter.id}
               locationLabel={locationLabel}
               t={t}
+              now={now}
+              isAdmin={isAdmin}
+              onEdit={setEditingShelter}
             />
           ))}
         </div>
       ) : null}
 
-      <p className="mt-6 flex items-start gap-2 rounded-2xl border border-ink-950/10 bg-white/70 px-3.5 py-3 text-[11px] leading-relaxed text-ink-600">
-        <Info size={14} className="mt-0.5 shrink-0 text-ink-700" aria-hidden="true" />
-        <span>{t('shelters.disclaimer')}</span>
-      </p>
+      <div className="mt-6">
+        <InfoDisclosureChip
+          label={t('shelters.sampleChip')}
+          details={t('shelters.disclaimer')}
+        />
+      </div>
+
+      {editingShelter ? (
+        <ShelterEditDialog
+          shelter={editingShelter}
+          onClose={() => setEditingShelter(null)}
+          onSaved={handleSaved}
+          t={t}
+        />
+      ) : null}
     </div>
   )
 }

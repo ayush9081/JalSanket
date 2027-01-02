@@ -147,9 +147,13 @@ def _open_meteo_url(lat: float, lng: float) -> str:
             "precipitation,rain,weather_code,cloud_cover,wind_speed_10m,is_day"
         ),
         "hourly": "precipitation,rain,precipitation_probability,temperature_2m",
+        "daily": (
+            "weather_code,temperature_2m_max,temperature_2m_min,"
+            "precipitation_sum,precipitation_probability_max,wind_speed_10m_max"
+        ),
         "timezone": "auto",
         "past_days": "1",
-        "forecast_days": "2",
+        "forecast_days": "7",
     }
     return f"{settings.open_meteo_base_url}?{urlencode(params)}"
 
@@ -221,8 +225,53 @@ def _parse_live_weather(payload: dict[str, Any], lat: float, lng: float) -> dict
     condition_key, condition_label = _condition_for(weather_code)
     is_day_raw = _as_float(current.get("is_day"))
 
+    # Daily outlook (today onwards). Optional in the payload so sparse test or
+    # upstream responses without a `daily` block still parse as live weather.
+    daily_raw = payload.get("daily") if isinstance(payload.get("daily"), dict) else {}
+    daily_dates = list(daily_raw.get("time") or [])
+    daily_codes = list(daily_raw.get("weather_code") or [])
+    daily_high = list(daily_raw.get("temperature_2m_max") or [])
+    daily_low = list(daily_raw.get("temperature_2m_min") or [])
+    daily_precip = list(daily_raw.get("precipitation_sum") or [])
+    daily_prob = list(daily_raw.get("precipitation_probability_max") or [])
+    daily_wind = list(daily_raw.get("wind_speed_10m_max") or [])
+
+    def series_value(series: list[Any], index: int) -> float | None:
+        if 0 <= index < len(series):
+            return _as_float(series[index])
+        return None
+
+    today_prefix = (
+        current_time[:10]
+        if current_time
+        else (str(times[now_index])[:10] if times else "")
+    )
+    daily_points: list[dict[str, Any]] = []
+    for idx, date_value in enumerate(daily_dates):
+        date_text = str(date_value)
+        if today_prefix and date_text < today_prefix:
+            continue
+        day_code_raw = series_value(daily_codes, idx)
+        day_code = int(day_code_raw) if day_code_raw is not None else None
+        day_key, day_label = _condition_for(day_code)
+        daily_points.append(
+            {
+                "date": date_text,
+                "weather_code": day_code,
+                "condition_key": day_key,
+                "condition_label": day_label,
+                "temperature_max_c": _round(series_value(daily_high, idx)),
+                "temperature_min_c": _round(series_value(daily_low, idx)),
+                "precipitation_mm": _round(series_value(daily_precip, idx)),
+                "precipitation_probability_pct": _round(series_value(daily_prob, idx), 0),
+                "wind_speed_max_kmh": _round(series_value(daily_wind, idx)),
+            }
+        )
+
     return {
         "data_source": "live_open_meteo",
+        "elevation_m": _round(_as_float(payload.get("elevation"))),
+        "daily": daily_points,
         "current": {
             "temperature_c": _round(_as_float(current.get("temperature_2m"))),
             "apparent_temperature_c": _round(
@@ -293,8 +342,29 @@ def _build_fallback_weather(
     ]
     next_24h = round(sum(point["precipitation_mm"] for point in next_points), 1)
 
+    fallback_daily: list[dict[str, Any]] = []
+    day_start = now_local.replace(hour=0, minute=0, second=0, microsecond=0)
+    for offset in range(7):
+        day_code = weather_code
+        day_key, day_label = _condition_for(day_code)
+        fallback_daily.append(
+            {
+                "date": (day_start + timedelta(days=offset)).strftime("%Y-%m-%d"),
+                "weather_code": day_code,
+                "condition_key": day_key,
+                "condition_label": day_label,
+                "temperature_max_c": round(temperature + 3.0, 1),
+                "temperature_min_c": round(temperature - 3.0, 1),
+                "precipitation_mm": round(hourly_rate * 24.0, 1),
+                "precipitation_probability_pct": probability,
+                "wind_speed_max_kmh": round(wind + 3.0, 1),
+            }
+        )
+
     return {
         "data_source": "fallback_estimate",
+        "elevation_m": None,
+        "daily": fallback_daily,
         "current": {
             "temperature_c": temperature,
             "apparent_temperature_c": apparent,
@@ -515,43 +585,16 @@ def _clean_place(row: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def search_places(query: str, *, count: int = 5, language: str = "en") -> list[dict[str, Any]]:
-    """Search places by name (Open-Meteo geocoding, cached for a few hours)."""
-    cleaned = " ".join(query.split())
-    if len(cleaned) < 2:
-        return []
-    lang = "hi" if str(language).lower().startswith("hi") else "en"
-    count = max(1, min(int(count), 8))
-    key = (cleaned.lower(), lang, count)
-    now = time.monotonic()
+    """Search Indian places via the unified multi-source geocoder.
 
-    with _cache_lock:
-        cached = _geocode_cache.get(key)
-    if cached is not None and now - cached[0] < settings.weather_geocode_ttl_seconds:
-        return cached[1]
+    Kept as a compatibility wrapper for older callers; Nominatim + Open-Meteo
+    results are merged, India-biased and cached in ``geocode_service``.
+    """
+    from app.services import geocode_service
 
-    params = {
-        "name": cleaned,
-        "count": count,
-        "language": lang,
-        "format": "json",
-    }
-    url = f"{settings.open_meteo_geocoding_url}?{urlencode(params)}"
     try:
-        payload = _http_get_json(url, timeout=settings.weather_timeout_seconds)
-    except (HTTPError, URLError, TimeoutError, OSError, ValueError, json.JSONDecodeError) as exc:
-        logger.warning("Open-Meteo geocoding failed for %r: %s", cleaned, exc)
+        return geocode_service.search_places(
+            query, count=count, language=language
+        )
+    except geocode_service.GeocodeServiceError as exc:
         raise WeatherServiceError("Place search is temporarily unavailable.") from exc
-
-    rows = payload.get("results") if isinstance(payload, dict) else None
-    results: list[dict[str, Any]] = []
-    for row in rows or []:
-        if isinstance(row, dict):
-            place = _clean_place(row)
-            if place is not None:
-                results.append(place)
-
-    with _cache_lock:
-        if len(_geocode_cache) >= MAX_CACHE_ENTRIES:
-            _geocode_cache.clear()
-        _geocode_cache[key] = (now, results)
-    return results

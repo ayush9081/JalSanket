@@ -12,23 +12,22 @@ import {
   LockKeyhole,
   ShieldAlert,
   ShieldCheck,
-  UserCog,
 } from 'lucide-react'
+import UserRoleManager from '../components/admin/UserRoleManager'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 
 const STATS = [
-  { key: 'Role', icon: ShieldCheck, tone: 'border-amber-600/25 bg-amber-600/10 text-amber-700' },
-  { key: 'Phase', icon: Layers, tone: 'border-brand-600/25 bg-brand-600/10 text-brand-700' },
-  { key: 'Queue', icon: ClipboardList, tone: 'border-blue-600/25 bg-blue-600/10 text-blue-700' },
-  { key: 'Guard', icon: LockKeyhole, tone: 'border-emerald-600/25 bg-emerald-600/10 text-emerald-700' },
+  { key: 'Role', icon: ShieldCheck, tone: 'text-amber-700' },
+  { key: 'Status', icon: Layers, tone: 'text-teal-700' },
+  { key: 'Queue', icon: ClipboardList, tone: 'text-blue-700' },
+  { key: 'Guard', icon: LockKeyhole, tone: 'text-emerald-700' },
 ]
 
 const TOOLS = [
-  { key: 'tool1', icon: Flag, tone: 'border-rose-600/25 bg-rose-600/10 text-rose-700' },
-  { key: 'tool2', icon: ShieldAlert, tone: 'border-amber-600/25 bg-amber-600/10 text-amber-700' },
-  { key: 'tool3', icon: UserCog, tone: 'border-brand-600/25 bg-brand-600/10 text-brand-700' },
-  { key: 'tool4', icon: Database, tone: 'border-blue-600/25 bg-blue-600/10 text-blue-700' },
+  { key: 'tool1', icon: Flag, tone: 'text-rose-700' },
+  { key: 'tool2', icon: ShieldAlert, tone: 'text-amber-700' },
+  { key: 'tool4', icon: Database, tone: 'text-blue-700' },
 ]
 
 const CHECKLIST = ['checklist1', 'checklist2', 'checklist3']
@@ -40,7 +39,7 @@ export default function AdminDashboardPage() {
   if (!user) return null
 
   return (
-    <div className="section-shell py-8 sm:py-10 lg:py-12">
+    <div className="section-shell py-4 sm:py-10 lg:py-12">
       {/* Header */}
       <section className="glass-panel relative overflow-hidden p-5 sm:p-8 lg:p-10">
         <div
@@ -54,7 +53,7 @@ export default function AdminDashboardPage() {
 
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-3xl">
-            <span className="eyebrow border-amber-600/25 bg-amber-600/[0.07] text-amber-800">
+            <span className="eyebrow text-amber-800">
               <ShieldCheck size={13} aria-hidden="true" />
               {t('admin.eyebrow')}
             </span>
@@ -97,6 +96,9 @@ export default function AdminDashboardPage() {
         })}
       </section>
 
+      {/* Live admin tool: user lookup and role management */}
+      <UserRoleManager />
+
       {/* Moderation preview + activity */}
       <div className="mt-5 grid gap-5 lg:grid-cols-[1.35fr_0.65fr]">
         <section className="glass-panel p-5 sm:p-6 lg:p-7">
@@ -109,7 +111,7 @@ export default function AdminDashboardPage() {
                 {t('admin.panelTitle')}
               </h2>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-600/25 bg-amber-600/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-800">
+            <span className="neu-raised-sm inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">
               <Info size={11} aria-hidden="true" />
               {t('admin.panelBadge')}
             </span>
@@ -122,7 +124,7 @@ export default function AdminDashboardPage() {
               return (
                 <li
                   key={tool.key}
-                  className="flex flex-col gap-3.5 rounded-2xl border border-ink-950/10 bg-white/70 p-4 sm:flex-row sm:items-start sm:p-5"
+                  className="neu-inset flex flex-col gap-3.5 rounded-2xl border border-white/50 p-4 sm:flex-row sm:items-start sm:p-5"
                 >
                   <span className={`icon-tile ${tool.tone}`}>
                     <Icon size={20} aria-hidden="true" />
@@ -132,7 +134,7 @@ export default function AdminDashboardPage() {
                       <h3 className="font-display text-[15px] font-bold text-ink-950">
                         {t(`admin.${tool.key}Title`)}
                       </h3>
-                      <span className="rounded-full border border-ink-950/15 bg-[rgba(251,250,247,0.92)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink-800">
+                      <span className="neu-raised-sm rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-ink-700">
                         {t('common.planned')}
                       </span>
                     </div>
@@ -156,8 +158,8 @@ export default function AdminDashboardPage() {
                 {t('admin.activityTitle')}
               </h2>
             </div>
-            <div className="mt-4 rounded-2xl border border-dashed border-ink-950/10 bg-white/65 px-4 py-6 text-center">
-              <span className="mx-auto grid h-11 w-11 place-items-center rounded-full border border-ink-950/15 bg-[rgba(251,250,247,0.92)] text-ink-800">
+            <div className="neu-inset mt-4 rounded-2xl border border-dashed border-ink-950/15 px-4 py-6 text-center">
+              <span className="neu-raised-sm mx-auto grid h-11 w-11 place-items-center rounded-full text-ink-800">
                 <Activity size={19} aria-hidden="true" />
               </span>
               <p className="mt-3 text-sm font-semibold text-ink-900">

@@ -5,22 +5,29 @@ import {
   CheckCircle2,
   ChevronDown,
   Clock3,
+  CloudFog,
   CloudRain,
   Construction,
   Droplets,
+  ExternalLink,
   Info,
   Loader2,
   MapPin,
   MessageSquareText,
+  Mountain,
   PhoneCall,
+  Radio,
   RefreshCw,
+  Search,
   Send,
-  ShieldAlert,
   TriangleAlert,
   Waves,
   X,
 } from 'lucide-react'
 import api from '../api/client'
+import PlaceAutocomplete from '../components/location/PlaceAutocomplete'
+import InfoDisclosureChip from '../components/ui/InfoDisclosureChip'
+import PhotoSlider from '../components/ui/PhotoSlider'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { extractApiError } from '../utils/apiError'
@@ -52,6 +59,8 @@ const TYPE_STYLES = {
   rainfall: { icon: CloudRain, chip: 'border-sky-600/35 bg-sky-600/10 text-sky-800' },
   waterlogging: { icon: Droplets, chip: 'border-brand-600/35 bg-brand-600/10 text-brand-800' },
   road_blockage: { icon: Construction, chip: 'border-orange-600/35 bg-orange-600/10 text-orange-800' },
+  weather: { icon: CloudFog, chip: 'border-slate-600/35 bg-slate-600/10 text-slate-800' },
+  geological: { icon: Mountain, chip: 'border-stone-600/35 bg-stone-600/10 text-stone-800' },
   advisory: { icon: Info, chip: 'border-ink-500/30 bg-ink-400/10 text-ink-900' },
 }
 
@@ -60,6 +69,17 @@ const FALLBACK_TYPE = { icon: Info, chip: 'border-ink-500/30 bg-ink-400/10 text-
 const CHANNEL_ICONS = {
   sms: MessageSquareText,
   voice_call: PhoneCall,
+}
+
+const SOURCE_NAME_KEYS = {
+  ndma_sachet: 'alertsPage.feed.sources.ndma',
+  open_meteo_rainfall: 'alertsPage.feed.sources.openMeteo',
+  unavailable: 'alertsPage.feed.sources.unavailable',
+}
+
+// Live alert refs look like "sachet:1001" or "openmeteo:patna"; keep DOM ids simple.
+function domKey(value) {
+  return String(value || 'alert').replace(/[^A-Za-z0-9_-]/g, '-')
 }
 
 // Mirrors the server-side masking: show only the last four digits.
@@ -75,7 +95,9 @@ export default function AlertsPage() {
   const { user } = useAuth()
 
   const [severity, setSeverity] = useState('all')
-  const [alerts, setAlerts] = useState([])
+  const [queryInput, setQueryInput] = useState('')
+  const [query, setQuery] = useState('')
+  const [feed, setFeed] = useState(null)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState(false)
@@ -87,28 +109,47 @@ export default function AlertsPage() {
   const [historyError, setHistoryError] = useState(false)
   const [circleMembers, setCircleMembers] = useState([])
 
-  const [openAlertId, setOpenAlertId] = useState(null)
+  const [openAlertRef, setOpenAlertRef] = useState(null)
   const [form, setForm] = useState({ channel: 'sms', includeSelf: true, includeCircle: true })
   const [dispatching, setDispatching] = useState(false)
   const [dispatchError, setDispatchError] = useState('')
 
   const requestIdRef = useRef(0)
   const hasLoadedRef = useRef(false)
+  const forceRefreshRef = useRef(false)
+
+  // Debounce the location/keyword search so typing does not spam the API.
+  useEffect(() => {
+    const trimmed = queryInput.trim()
+    if (trimmed === query) return undefined
+    const timer = setTimeout(() => setQuery(trimmed), 350)
+    return () => clearTimeout(timer)
+  }, [queryInput, query])
 
   useEffect(() => {
     const requestId = requestIdRef.current + 1
     requestIdRef.current = requestId
     let cancelled = false
 
+    const force = forceRefreshRef.current
+    forceRefreshRef.current = false
+
     if (hasLoadedRef.current) setRefreshing(true)
     else setLoading(true)
     setError(false)
 
     api
-      .get('/alerts', { params: { severity, limit: 50 } })
+      .get('/alerts/live', {
+        params: {
+          severity,
+          q: query || undefined,
+          limit: 100,
+          refresh: force || undefined,
+        },
+      })
       .then((response) => {
         if (cancelled || requestIdRef.current !== requestId) return
-        setAlerts(Array.isArray(response.data) ? response.data : [])
+        setFeed(response.data && typeof response.data === 'object' ? response.data : null)
         hasLoadedRef.current = true
         setHasLoadedOnce(true)
       })
@@ -125,7 +166,7 @@ export default function AlertsPage() {
     return () => {
       cancelled = true
     }
-  }, [severity, reloadToken])
+  }, [severity, query, reloadToken])
 
   // Saved dispatch previews + circle members (for recipient counts).
   useEffect(() => {
@@ -163,8 +204,27 @@ export default function AlertsPage() {
     }
   }, [reloadToken])
 
+  // Force an upstream refresh (throttled server-side) and reload history.
   const handleRefresh = useCallback(() => {
+    forceRefreshRef.current = true
     setReloadToken((value) => value + 1)
+  }, [])
+
+  // Plain reload used by error retries: uses the server cache when fresh.
+  const handleReload = useCallback(() => {
+    forceRefreshRef.current = false
+    setReloadToken((value) => value + 1)
+  }, [])
+
+  const alerts = useMemo(
+    () => (feed && Array.isArray(feed.alerts) ? feed.alerts : []),
+    [feed],
+  )
+
+  const clearFilters = useCallback(() => {
+    setSeverity('all')
+    setQueryInput('')
+    setQuery('')
   }, [])
 
   const membersWithPhone = useMemo(
@@ -175,12 +235,12 @@ export default function AlertsPage() {
   const hasOwnPhone = Boolean(ownPhone)
   const canIncludeCircle = membersWithPhone.length > 0
 
-  const togglePanel = (alertId) => {
-    if (openAlertId === alertId) {
-      setOpenAlertId(null)
+  const togglePanel = (alertRef) => {
+    if (openAlertRef === alertRef) {
+      setOpenAlertRef(null)
       return
     }
-    setOpenAlertId(alertId)
+    setOpenAlertRef(alertRef)
     setDispatchError('')
     setForm({
       channel: 'sms',
@@ -195,7 +255,7 @@ export default function AlertsPage() {
     setDispatching(true)
     setDispatchError('')
     try {
-      const { data } = await api.post(`/alerts/${alert.id}/dispatch`, {
+      const { data } = await api.post(`/alerts/live/${encodeURIComponent(alert.ref)}/dispatch`, {
         channel: form.channel,
         include_self: form.includeSelf,
         include_circle: form.includeCircle,
@@ -209,18 +269,29 @@ export default function AlertsPage() {
   }
 
   const showInitialLoading = loading && !hasLoadedOnce
-  const hasActiveFilter = severity !== 'all'
+  const hasActiveFilter = severity !== 'all' || Boolean(query)
   const canSubmit = (form.includeSelf || form.includeCircle) && !dispatching
+  const sourceKey = feed ? SOURCE_NAME_KEYS[feed.source_label] || SOURCE_NAME_KEYS.unavailable : null
+  const isUnavailable = Boolean(feed) && feed.data_source === 'unavailable'
+  const fallbackNoteKey = !feed
+    ? null
+    : feed.data_source === 'unavailable'
+      ? 'alertsPage.feed.fallbackUnavailable'
+      : feed.cache?.stale
+        ? 'alertsPage.feed.fallbackStale'
+        : feed.data_source === 'live_open_meteo_rainfall'
+          ? 'alertsPage.feed.fallbackOpenMeteo'
+          : null
 
   return (
-    <div className="section-shell py-6 sm:py-8 lg:py-9">
+    <div className="section-shell py-4 sm:py-8 lg:py-9">
       <nav
         aria-label={t('map.breadcrumbLabel')}
         className="mb-3 flex flex-wrap items-center gap-1.5 text-xs text-ink-600"
       >
         <Link
           to="/dashboard"
-          className="inline-flex min-h-[44px] items-center rounded px-1 font-medium text-ink-600 transition hover:text-brand-700"
+          className="inline-flex min-h-[44px] items-center rounded px-2 font-medium text-ink-600 transition hover:text-brand-700"
         >
           {t('common.dashboard')}
         </Link>
@@ -234,10 +305,10 @@ export default function AlertsPage() {
             <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" aria-hidden="true" />
             {t('alertsPage.eyebrow')}
           </span>
-          <h1 className="mt-3 font-display text-2xl font-bold leading-tight tracking-tight text-ink-950 sm:text-3xl lg:text-4xl">
+          <h1 className="mt-2 font-display text-2xl font-bold leading-tight tracking-tight text-ink-950 sm:mt-3 sm:text-3xl lg:text-4xl">
             {t('alertsPage.title')}
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-ink-700/90 sm:text-base">
+          <p className="mt-1 text-sm leading-snug text-ink-700/90 sm:mt-2 sm:text-base">
             {t('alertsPage.subtitle')}
           </p>
         </div>
@@ -252,64 +323,179 @@ export default function AlertsPage() {
         </button>
       </div>
 
-      {/* Honest note */}
-      <div
-        role="note"
-        className="mt-4 flex items-start gap-3 rounded-2xl border border-amber-600/25 bg-amber-600/[0.06] p-3.5 text-xs leading-relaxed text-amber-900/90 sm:p-4"
-      >
-        <ShieldAlert size={17} className="mt-0.5 shrink-0 text-amber-700" aria-hidden="true" />
-        <div className="min-w-0">
-          <p className="font-display text-[13px] font-bold text-amber-900">{t('alertsPage.noteTitle')}</p>
-          <p className="mt-0.5 text-amber-800/80">{t('alertsPage.note')}</p>
-        </div>
+      {/* Compact disclosure: live source + safety + simulated previews */}
+      <div role="note" className="mt-3">
+        <InfoDisclosureChip
+          label={t('alertsPage.noteTitle')}
+          details={t('alertsPage.note')}
+        />
       </div>
 
-      {/* Severity filters */}
-      <div className="glass-card mt-4 p-3.5 sm:p-4">
-        <p id="alerts-severity-label" className="text-[11px] font-semibold text-ink-600">
-          {t('alertsPage.filtersLabel')}
-        </p>
-        <div
-          role="group"
-          aria-labelledby="alerts-severity-label"
-          className="mt-2 flex flex-wrap gap-1.5"
+      {/* Live feed source and timestamp */}
+      {feed && !error ? (
+        <section
+          aria-label={t('alertsPage.feed.aria')}
+          data-source={feed.data_source}
+          className="glass-card mt-4 p-3.5 sm:p-4"
         >
-          {SEVERITIES.map((key) => {
-            const active = severity === key
-            const tone = SEVERITY_TONES[key]
-            return (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={active}
-                data-filter={key}
-                onClick={() => setSeverity(key)}
-                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
-                  active
-                    ? key === 'all'
-                      ? 'border-brand-600/60 bg-brand-600/15 text-brand-800'
-                      : tone.badge
-                    : 'border-ink-950/10 bg-white/75 text-ink-700 hover:border-brand-600/35 hover:text-ink-950'
-                }`}
-              >
-                {tone ? (
-                  <span className={`h-1.5 w-1.5 rounded-full ${tone.dot}`} aria-hidden="true" />
-                ) : (
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="min-w-0">
+              <p className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-600">
+                <Radio size={13} className="text-brand-700" aria-hidden="true" />
+                {t('alertsPage.feed.label')}
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold normal-case tracking-normal ${
+                    feed.is_live
+                      ? 'border-emerald-600/35 bg-emerald-600/10 text-emerald-800'
+                      : 'border-amber-600/35 bg-amber-600/10 text-amber-900'
+                  }`}
+                >
                   <span
-                    className={`h-1.5 w-1.5 rounded-full ${active ? 'bg-brand-700' : 'bg-ink-500'}`}
+                    className={`h-1.5 w-1.5 rounded-full ${feed.is_live ? 'bg-emerald-600' : 'bg-amber-600'}`}
                     aria-hidden="true"
                   />
-                )}
-                {t(`alertsPage.severities.${key}`)}
+                  {feed.is_live ? t('alertsPage.feed.liveBadge') : t('alertsPage.feed.unavailableBadge')}
+                </span>
+                {feed.cache?.stale ? (
+                  <span className="inline-flex items-center rounded-full border border-amber-600/35 bg-amber-600/10 px-2 py-0.5 text-[10px] font-semibold normal-case tracking-normal text-amber-900">
+                    {t('alertsPage.feed.cachedStale')}
+                  </span>
+                ) : feed.cache?.hit ? (
+                  <span className="inline-flex items-center rounded-full border border-ink-500/30 bg-ink-400/10 px-2 py-0.5 text-[10px] font-semibold normal-case tracking-normal text-ink-700">
+                    {t('alertsPage.feed.cached')}
+                  </span>
+                ) : null}
+              </p>
+              <p className="mt-1.5 text-sm font-semibold text-ink-950">
+                {sourceKey ? t(sourceKey) : feed.source_name}
+              </p>
+              <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-ink-600">
+                <span className="inline-flex items-center gap-1">
+                  <Clock3 size={12} aria-hidden="true" />
+                  {t('alertsPage.feed.updatedAt', {
+                    time: formatDateTime(feed.fetched_at, language),
+                  })}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>{formatRelative(feed.fetched_at, t)}</span>
+              </p>
+            </div>
+            {feed.source_url ? (
+              <a
+                href={feed.source_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-accent inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold"
+              >
+                {t('alertsPage.feed.sourceLink')}
+                <ExternalLink size={12} aria-hidden="true" />
+              </a>
+            ) : null}
+          </div>
+          {fallbackNoteKey ? (
+            <p className="mt-2 flex items-start gap-1.5 rounded-xl border border-amber-600/25 bg-amber-600/[0.06] px-2.5 py-2 text-[11px] leading-relaxed text-amber-900/90">
+              <Info size={13} className="mt-0.5 shrink-0 text-amber-700" aria-hidden="true" />
+              <span>{t(fallbackNoteKey)}</span>
+            </p>
+          ) : null}
+        </section>
+      ) : null}
+
+      <PhotoSlider galleryKey="alerts" className="mt-4" />
+
+      {/* Severity + location filters */}
+      <div className="glass-card mt-4 p-3.5 sm:p-4">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0">
+            <p id="alerts-severity-label" className="text-[11px] font-semibold text-ink-600">
+              {t('alertsPage.filtersLabel')}
+            </p>
+            <div
+              role="group"
+              aria-labelledby="alerts-severity-label"
+              className="mt-2 flex flex-wrap gap-1.5"
+            >
+              {SEVERITIES.map((key) => {
+                const active = severity === key
+                const tone = SEVERITY_TONES[key]
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={active}
+                    data-filter={key}
+                    onClick={() => setSeverity(key)}
+                    className={`neu-pill inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
+                      active
+                        ? key === 'all'
+                          ? 'text-brand-800'
+                          : tone.badge
+                        : 'text-ink-700 hover:text-ink-950'
+                    }`}
+                  >
+                    {tone ? (
+                      <span className={`h-1.5 w-1.5 rounded-full ${tone.dot}`} aria-hidden="true" />
+                    ) : (
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${active ? 'bg-brand-700' : 'bg-ink-500'}`}
+                        aria-hidden="true"
+                      />
+                    )}
+                    {t(`alertsPage.severities.${key}`)}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          <div className="w-full lg:max-w-md">
+            <label htmlFor="alerts-location-search" className="field-label">
+              {t('alertsPage.search.label')}
+            </label>
+            <form
+              role="search"
+              onSubmit={(event) => {
+                event.preventDefault()
+                setQuery(queryInput.trim())
+              }}
+              className="mt-1.5 flex gap-2"
+            >
+              <div className="min-w-0 flex-1">
+                <PlaceAutocomplete
+                  id="alerts-location-search"
+                  value={queryInput}
+                  onChange={setQueryInput}
+                  onSelect={(place) => {
+                    const next = String(place?.name || place?.label || '').trim().slice(0, 80)
+                    setQueryInput(next)
+                    setQuery(next)
+                  }}
+                  onClear={() => setQuery('')}
+                  getDisplayValue={(place) =>
+                    String(place?.name || place?.label || '').trim().slice(0, 80)
+                  }
+                  clearLabel={t('alertsPage.search.clear')}
+                  placeholder={t('alertsPage.search.placeholder')}
+                  maxLength={80}
+                />
+              </div>
+              <button
+                type="submit"
+                className="btn btn-secondary min-h-[44px] shrink-0 px-4 py-2 text-xs"
+              >
+                <Search size={14} aria-hidden="true" />
+                {t('alertsPage.search.submit')}
               </button>
-            )
-          })}
+            </form>
+          </div>
         </div>
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink-600">
         <p aria-live="polite">
-          {!showInitialLoading && !error ? t('alertsPage.count', { count: alerts.length }) : null}
+          {!showInitialLoading && !error && feed
+            ? t('alertsPage.count', { count: alerts.length })
+            : null}
         </p>
         {refreshing ? (
           <span className="inline-flex items-center gap-1.5 text-ink-700">
@@ -342,8 +528,28 @@ export default function AlertsPage() {
           <p className="mt-1 text-xs leading-relaxed text-rose-800/85">{t('alertsPage.errorText')}</p>
           <button
             type="button"
-            onClick={handleRefresh}
+            onClick={handleReload}
             className="btn btn-secondary mt-3 min-h-[44px] px-4 py-2 text-xs"
+          >
+            <RefreshCw size={14} aria-hidden="true" />
+            {t('alertsPage.retry')}
+          </button>
+        </div>
+      ) : isUnavailable ? (
+        <div className="glass-card mt-3 p-6 text-center sm:p-10" role="status">
+          <span className="icon-tile mx-auto border-amber-600/25 bg-amber-600/10 text-amber-700">
+            <TriangleAlert size={20} aria-hidden="true" />
+          </span>
+          <p className="mt-3 font-display text-lg font-bold text-ink-950">
+            {t('alertsPage.unavailableTitle')}
+          </p>
+          <p className="mx-auto mt-1.5 max-w-lg text-xs leading-relaxed text-ink-600">
+            {t('alertsPage.unavailableText')}
+          </p>
+          <button
+            type="button"
+            onClick={handleReload}
+            className="btn btn-secondary mt-4 min-h-[44px] px-4 py-2 text-xs"
           >
             <RefreshCw size={14} aria-hidden="true" />
             {t('alertsPage.retry')}
@@ -361,7 +567,7 @@ export default function AlertsPage() {
           {hasActiveFilter ? (
             <button
               type="button"
-              onClick={() => setSeverity('all')}
+              onClick={clearFilters}
               className="btn btn-secondary mt-4 min-h-[44px] px-4 py-2 text-xs"
             >
               <X size={14} aria-hidden="true" />
@@ -375,13 +581,14 @@ export default function AlertsPage() {
             const tone = SEVERITY_TONES[alert.severity] || SEVERITY_TONES.moderate
             const typeStyle = TYPE_STYLES[alert.alert_type] || FALLBACK_TYPE
             const TypeIcon = typeStyle.icon
-            const isOpen = openAlertId === alert.id
-            const savedForAlert = history.find((item) => item.alert_id === alert.id)
+            const key = domKey(alert.ref)
+            const isOpen = openAlertRef === alert.ref
+            const savedForAlert = history.find((item) => item.alert_ref === alert.ref)
             const ChannelIcon = CHANNEL_ICONS[form.channel] || MessageSquareText
             return (
               <article
-                key={alert.id}
-                data-alert-id={alert.id}
+                key={alert.ref}
+                data-alert-ref={alert.ref}
                 data-severity={alert.severity}
                 data-source={alert.source_label}
                 aria-label={t('alertsPage.alertAria')}
@@ -400,20 +607,15 @@ export default function AlertsPage() {
                     <TypeIcon size={11} aria-hidden="true" />
                     {t(`alertsPage.types.${alert.alert_type}`)}
                   </span>
-                  <span
-                    data-badge="sample"
-                    className="inline-flex items-center gap-1 rounded-full border border-indigo-600/30 bg-indigo-600/10 px-2.5 py-1 text-[10px] font-semibold text-indigo-800"
-                  >
-                    <ShieldAlert size={11} aria-hidden="true" />
-                    {t(
-                      alert.source_label === 'sample_prototype'
-                        ? 'alertsPage.badges.sample'
-                        : 'alertsPage.badges.simulated',
-                    )}
-                  </span>
                   <span className="ml-auto inline-flex items-center gap-1 text-[11px] font-medium text-ink-600">
-                    <Clock3 size={12} aria-hidden="true" />
-                    {formatDateTime(alert.issued_at, language)}
+                    {alert.issued_at ? (
+                      <>
+                        <Clock3 size={12} aria-hidden="true" />
+                        {formatDateTime(alert.issued_at, language)}
+                      </>
+                    ) : (
+                      t('alertsPage.timeUnknown')
+                    )}
                   </span>
                 </div>
 
@@ -427,20 +629,27 @@ export default function AlertsPage() {
                     <MapPin size={12} aria-hidden="true" />
                     {alert.area_name}
                   </span>
-                  <span aria-hidden="true" className="text-ink-600">·</span>
-                  <span>{formatRelative(alert.issued_at, t)}</span>
-                  <span aria-hidden="true" className="text-ink-600">·</span>
-                  <span className="inline-flex items-center gap-1 text-amber-800/80">
-                    <Info size={12} aria-hidden="true" />
-                    {t('alertsPage.badges.notOfficial')}
-                  </span>
+                  {alert.alert_source ? (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-medium text-ink-700">
+                        {t('alertsPage.issuedBy', { source: alert.alert_source })}
+                      </span>
+                    </>
+                  ) : null}
+                  {alert.expires_at ? (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span>{t('alertsPage.validUntil', { time: formatDateTime(alert.expires_at, language) })}</span>
+                    </>
+                  ) : null}
                 </div>
 
                 <button
                   type="button"
-                  onClick={() => togglePanel(alert.id)}
+                  onClick={() => togglePanel(alert.ref)}
                   aria-expanded={isOpen}
-                  aria-controls={`alert-dispatch-${alert.id}`}
+                  aria-controls={`alert-dispatch-${key}`}
                   data-action="toggle-dispatch"
                   className="btn btn-secondary mt-4 min-h-[44px] w-full px-4 py-2 text-xs sm:w-auto"
                 >
@@ -454,7 +663,7 @@ export default function AlertsPage() {
                 </button>
 
                 {isOpen ? (
-                  <div id={`alert-dispatch-${alert.id}`} className="mt-3">
+                  <div id={`alert-dispatch-${key}`} className="mt-3">
                     <form
                       onSubmit={(event) => submitDispatch(event, alert)}
                       className="rounded-2xl border border-ink-950/10 bg-white/75 p-3.5 sm:p-4"
@@ -464,12 +673,12 @@ export default function AlertsPage() {
                         {t('alertsPage.dispatch.title')}
                       </p>
 
-                      <p id={`channel-label-${alert.id}`} className="mt-3 text-[11px] font-semibold text-ink-600">
+                      <p id={`channel-label-${key}`} className="mt-3 text-[11px] font-semibold text-ink-600">
                         {t('alertsPage.dispatch.channelLabel')}
                       </p>
                       <div
                         role="group"
-                        aria-labelledby={`channel-label-${alert.id}`}
+                        aria-labelledby={`channel-label-${key}`}
                         className="mt-1.5 flex flex-col gap-2 min-[380px]:flex-row"
                       >
                         {CHANNELS.map((channel) => {
@@ -482,10 +691,10 @@ export default function AlertsPage() {
                               data-channel={channel}
                               aria-pressed={active}
                               onClick={() => setForm((prev) => ({ ...prev, channel }))}
-                              className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                              className={`neu-pill inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold ${
                                 active
-                                  ? 'border-indigo-600/60 bg-indigo-600/15 text-indigo-900'
-                                  : 'border-ink-950/10 bg-white/75 text-ink-700 hover:border-indigo-600/35 hover:text-ink-950'
+                                  ? 'text-indigo-900'
+                                  : 'text-ink-700 hover:text-ink-950'
                               }`}
                             >
                               <Icon size={15} aria-hidden="true" />
@@ -497,13 +706,13 @@ export default function AlertsPage() {
 
                       <div className="mt-2 space-y-1">
                         <label
-                          htmlFor={`dispatch-self-${alert.id}`}
+                          htmlFor={`dispatch-self-${key}`}
                           className={`flex min-h-[44px] items-center gap-2.5 rounded-xl px-1 text-xs ${
                             hasOwnPhone ? 'cursor-pointer text-ink-900' : 'text-ink-600'
                           }`}
                         >
                           <input
-                            id={`dispatch-self-${alert.id}`}
+                            id={`dispatch-self-${key}`}
                             type="checkbox"
                             checked={hasOwnPhone && form.includeSelf}
                             disabled={!hasOwnPhone}
@@ -520,13 +729,13 @@ export default function AlertsPage() {
                           </span>
                         </label>
                         <label
-                          htmlFor={`dispatch-circle-${alert.id}`}
+                          htmlFor={`dispatch-circle-${key}`}
                           className={`flex min-h-[44px] items-center gap-2.5 rounded-xl px-1 text-xs ${
                             canIncludeCircle ? 'cursor-pointer text-ink-900' : 'text-ink-600'
                           }`}
                         >
                           <input
-                            id={`dispatch-circle-${alert.id}`}
+                            id={`dispatch-circle-${key}`}
                             type="checkbox"
                             checked={canIncludeCircle && form.includeCircle}
                             disabled={!canIncludeCircle}
@@ -559,11 +768,7 @@ export default function AlertsPage() {
                         </p>
                       ) : null}
 
-                      <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-ink-600">
-                          <Info size={13} className="mt-0.5 shrink-0 text-brand-700" aria-hidden="true" />
-                          {t('alertsPage.dispatch.honestHint')}
-                        </p>
+                      <div className="mt-3 flex justify-end">
                         <button
                           type="submit"
                           disabled={!canSubmit}
@@ -665,7 +870,7 @@ export default function AlertsPage() {
             <p className="mt-1 text-xs leading-relaxed text-rose-800/85">{t('alertsPage.history.errorText')}</p>
             <button
               type="button"
-              onClick={handleRefresh}
+              onClick={handleReload}
               className="btn btn-secondary mt-3 min-h-[44px] px-4 py-2 text-xs"
             >
               <RefreshCw size={14} aria-hidden="true" />
@@ -693,6 +898,7 @@ export default function AlertsPage() {
                   <article
                     data-dispatch-id={item.id}
                     data-channel={item.channel}
+                    data-alert-ref={item.alert_ref}
                     className="glass-card min-w-0 p-4 sm:p-5"
                   >
                     <div className="flex flex-wrap items-center gap-2">
@@ -710,6 +916,11 @@ export default function AlertsPage() {
                     <p className="mt-2.5 break-words text-sm font-semibold leading-snug text-ink-950">
                       {t('alertsPage.history.forAlert', { title: item.alert_title })}
                     </p>
+                    {item.alert_source ? (
+                      <p className="mt-1 text-[11px] text-ink-600">
+                        {t('alertsPage.issuedBy', { source: item.alert_source })}
+                      </p>
+                    ) : null}
                     <p className="mt-1.5 break-words text-[11px] leading-relaxed text-ink-600">
                       {item.recipients
                         .map(

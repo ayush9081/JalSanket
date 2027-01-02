@@ -1,7 +1,7 @@
 {
   "brand": {
     "name": "JalSanket",
-    "tagline": "AI-powered hyperlocal flood awareness & community preparedness",
+    "tagline": "Local flood alerts, risk maps and safer routes for your neighbourhood",
     "shortTagline": "Know earlier. Act safer. Together."
   },
   "common": {
@@ -14,7 +14,6 @@
     "comingSoon": "Coming soon",
     "planned": "Planned",
     "plannedModule": "Planned module",
-    "phase1": "Phase 1",
     "prototype": "Prototype",
     "sampleData": "Sample data",
     "notLiveData": "Not live data",
@@ -29,20 +28,15 @@
     "loading": "Loading...",
     "signingOut": "Signing out...",
     "active": "Active",
-    "phase": "Phase",
     "adminOnly": "Admin only",
     "protected": "Login protected",
     "menu": "Menu",
-    "live": "Live",
     "ago": {
       "justNow": "Just now",
       "minute": "{n} min ago",
       "hour": "{n} h ago",
       "day": "{n} d ago"
-    },
-    "phase2": "Phase 2",
-    "phase3": "Phase 3",
-    "phase4": "Phase 4"
+    }
   },
   "nav": {
     "home": "Home",
@@ -71,25 +65,42 @@
     "moreMenuLabel": "More modules",
     "assistance": "Assistance",
     "guide": "Guide",
-    "profile": "Profile"
+    "profile": "Profile",
+    "quickNav": {
+      "label": "Quick navigation",
+      "home": "Home",
+      "map": "Map",
+      "routes": "Routes",
+      "shelters": "Shelters",
+      "alerts": "Alerts"
+    }
   },
   "footer": {
     "explore": "Explore",
     "account": "Account",
+    "brandTagline": "Flood alerts, risk maps & safer routes",
     "disclaimerTitle": "Honest by design",
-    "disclaimer": "JalSanket is a Phase 4 prototype and not an official emergency warning service. Weather comes from Open-Meteo with clearly labelled fallback estimates; seeded shelters, reports and alerts are sample data, community reports stay unverified until reviewed, route information is for awareness only, alert dispatch previews are simulated and never sent, help requests are stored for your own tracking only, and the risk indicator is a prototype. In an emergency, always follow local authorities.",
-    "challenge": "Built for PW IOI Next-Gen Innovators Challenge 2.0",
-    "team": "Team NextGen Innovators",
+    "disclaimer": "JalSanket is not an official emergency warning service. Sample entries in working modules are clearly labelled.",
+    "emergencyTitle": "In an emergency, call 112",
+    "emergencyNote": "Follow local authorities.",
+    "attribution": "Weather data by Open-Meteo (CC BY 4.0)",
+    "opensInNewTab": "opens in new tab",
+    "builtFor": "Built for",
+    "teamLabel": "JalSanket team",
+    "roles": {
+      "lead": "Team Lead",
+      "member": "Member"
+    },
+    "challenge": "PW IOI Next-Gen Innovators Challenge 2.0",
     "rights": "© {year} JalSanket. All rights reserved.",
-    "note": "Phase 4 · Live alerts, family circle, help requests & guide",
     "readiness": "Flood readiness"
   },
   "landing": {
     "hero": {
-      "eyebrow": "AI-powered hyperlocal flood awareness",
+      "eyebrow": "Local flood awareness & preparedness",
       "titleLine1": "Every Second Matters.",
       "titleLine2": "Every Life Counts.",
-      "description": "JalSanket turns complex flood signals into clear, timely, neighbourhood-level guidance — so families know when to prepare, where to go, and how to look out for each other.",
+      "description": "JalSanket brings weather, flood-risk maps and community updates together in one calm place — so families know when to prepare, where to go, and how to look out for each other.",
       "ctaGetStarted": "Get Started",
       "ctaSignIn": "Sign In",
       "ctaDashboard": "Go to dashboard",
@@ -100,20 +111,20 @@
       "bullet4": "Login-protected modules"
     },
     "preview": {
-      "title": "Zone preview",
-      "subtitle": "Sample zone • Riverside ward",
-      "badge": "Illustrative Preview",
-      "mapLabel": "Sample map",
-      "notLive": "Not live data",
-      "rainfallLabel": "Rainfall (sample)",
-      "rainfallValue": "Heavy shower",
-      "alertLabel": "Alert level (sample)",
-      "alertValue": "Watch",
-      "shelterLabel": "Nearby shelter (sample)",
-      "shelterValue": "1.2 km",
-      "activityLabel": "Community activity (sample)",
-      "activityValue": "12 sample reports",
-      "footnote": "This card is a design preview only. All values are illustrative samples and no live flood data is shown or implied."
+      "title": "Live weather",
+      "subtitle": "Default zone · Ganga riverside ward",
+      "liveBadge": "Live · Open-Meteo",
+      "cachedBadge": "Cached · Open-Meteo",
+      "fallbackBadge": "Fallback estimate",
+      "loading": "Loading live weather…",
+      "unavailable": "Weather unavailable",
+      "temperatureLabel": "Temperature",
+      "rainLastLabel": "Rain · last 24 h",
+      "rainNextLabel": "Rain · next 24 h",
+      "humidityLabel": "Humidity",
+      "mapLabel": "Default ward map",
+      "sourceLabel": "Open-Meteo",
+      "footnote": "Live Open-Meteo readings for Bhagalpur’s Ganga riverside ward. Map is a stylised ward overview."
     },
     "quickRail": {
       "label": "Quick access",
@@ -123,30 +134,30 @@
     },
     "metrics": {
       "eyebrow": "At a glance",
-      "status": "Prototype · Phase 4",
-      "modulesLabel": "Modules live",
-      "modulesNote": "Profile stays planned",
+      "status": "Live weather · Local tools",
+      "modulesLabel": "Modules ready",
+      "modulesNote": "One dashboard, every tool",
       "locationsLabel": "Quick locations",
-      "locationsNote": "Presets across 4 sample cities",
+      "locationsNote": "Presets across 4 cities",
       "languagesLabel": "Languages",
       "languagesValue": "English + हिंदी",
       "languagesNote": "Switch anytime",
-      "advisoryLabel": "Official warning feed",
-      "advisoryValue": "Not connected",
-      "advisoryNote": "Alerts here are labelled samples"
+      "advisoryLabel": "Weather source",
+      "advisoryValue": "Open-Meteo",
+      "advisoryNote": "Live rainfall & temperature"
     },
     "advisory": {
-      "eyebrow": "Advisory preview",
-      "badge": "Sample only",
-      "title": "What a JalSanket advisory looks like",
-      "description": "Short, plain-language guidance tied to your ward — built to help you act early.",
+      "eyebrow": "Monsoon advisory",
+      "badge": "Be prepared",
+      "title": "A simple plan for heavy rain",
+      "description": "Plain-language steps to help your household act early when heavy rain is forecast.",
       "watchLabel": "Watch",
-      "watchText": "Heavy rain is forecast for your area in the next 24 hours.",
+      "watchText": "Check the live rainfall forecast above when heavy rain is expected.",
       "prepareLabel": "Prepare",
       "prepareText": "Low-lying roads and underpasses may waterlog. Keep documents and medicines raised.",
       "checkLabel": "Check",
-      "checkText": "Confirm two safe routes and the nearest sample shelter on higher ground.",
-      "footnote": "Illustrative example only — not an official warning. No government advisory feed is connected to this prototype."
+      "checkText": "Confirm two safe routes and the nearest shelter on higher ground.",
+      "footnote": "General monsoon guidance, not an official warning. In an emergency, call 112 and follow local authorities."
     },
     "quickCard": {
       "eyebrow": "Act now",
@@ -159,50 +170,52 @@
     "howItWorks": {
       "eyebrow": "How it works",
       "title": "From warning to action, in four clear steps",
-      "subtitle": "JalSanket is being built step by step. Here is the experience we are creating — and exactly what is already live.",
+      "subtitle": "From your first alert to a safer next step — here is how the journey fits together.",
       "step1Title": "Create your secure account",
       "step1Description": "Sign up in under a minute, choose English or हिंदी, and unlock your protected dashboard.",
       "step2Title": "Pin your neighbourhood",
       "step2Description": "Add your ward or locality so every alert is relevant to the streets around you.",
       "step3Title": "Understand the risk early",
-      "step3Description": "See AI-assisted risk signals and verified alerts explained in plain language, not jargon.",
+      "step3Description": "See live weather, rainfall and risk signals explained in plain language, not jargon.",
       "step4Title": "Act and look out for others",
       "step4Description": "Find safer routes and shelters, check on family, save a help request, and follow the emergency guide — all in one place.",
-      "liveNow": "Live now",
-      "plannedNext": "Planned next",
-      "footnote": "All four steps are live now, along with the flood map, shelter locator, community reporting, safe routes, timeline, alerts, family circle, help requests and emergency guide. Only Profile and admin moderation remain on the roadmap."
+      "footnote": "Every step maps to a working page inside your dashboard."
     },
     "features": {
       "eyebrow": "Core modules",
-      "title": "Six bold tools. One mission: safer neighbourhoods.",
-      "subtitle": "Every module is colour-coded around a single flood journey — from spotting risk early to looking out for each other. Each card opens a login-protected area.",
-      "plannedNote": "Every module is live in Phase 4 except Profile, which stays clearly labelled as planned and shows an honest placeholder page. Alert dispatch previews are simulated and never sent, and help requests are stored for your own tracking only.",
-      "badge": "Planned",
+      "title": "Six practical tools for safer neighbourhoods",
+      "subtitle": "From spotting risk early to looking out for each other — every card opens a login-protected module in your dashboard.",
       "hyperlocalRisk": {
         "title": "Hyperlocal Risk",
-        "description": "Open the live flood map to see your location, sample shelters and community reports — with honest labels on every layer."
+        "description": "See live rainfall and flood risk for your ward on an interactive map.",
+        "action": "Check risk"
       },
       "mapRoutes": {
         "title": "Live Flood Map & Safe Routes",
-        "description": "Read flood conditions on an interactive map and compare route alternatives with nearby reported hazards clearly flagged — awareness only, never a safety guarantee."
+        "description": "Compare route options and spot reported waterlogged roads before you travel.",
+        "action": "Plan route"
       },
       "reporting": {
         "title": "Citizen Reporting",
-        "description": "Report waterlogging, flooded roads or blocked routes with a photo and map pin. Every report starts as Unverified and is clearly labelled until an admin reviews it."
+        "description": "Report waterlogging, flooded roads or blocked routes with a photo and map pin.",
+        "action": "Report hazard"
       },
       "family": {
         "title": "Family Safety Circle",
-        "description": "A private circle of trusted people with Safe, Need Help, Evacuating or Unknown check-ins, notes and timestamps."
+        "description": "Keep trusted people in one circle with simple Safe, Need Help or Evacuating check-ins.",
+        "action": "Manage circle"
       },
       "alerts": {
         "title": "Multi-Channel Alerts",
-        "description": "Severity-filtered sample flood alerts with clearly labelled simulated SMS and voice-call previews. Nothing is sent to real phones."
+        "description": "Filter live All-India alerts from NDMA SACHET by severity and location, and preview SMS or voice-call dispatch messages.",
+        "action": "View alerts"
       },
-      "liveBadge": "Live",
       "assistance": {
         "title": "Help Requests",
-        "description": "Save a structured help request for rescue, evacuation, medical, food or water needs and track it from open to resolved — for your own tracking only, never sent to responders."
-      }
+        "description": "Save a structured request for rescue, medical, food or water needs and track its status.",
+        "action": "Request help"
+      },
+      "note": "Weather uses live Open-Meteo data. Any sample entries inside a module are clearly labelled."
     },
     "readiness": {
       "eyebrow": "Be flood-ready",
@@ -242,7 +255,7 @@
       "primaryUser": "Open your dashboard",
       "secondaryGuest": "Log in",
       "secondaryUser": "View account modules",
-      "note": "Free for the prototype • Works on phone, tablet and desktop"
+      "note": "Works on phone, tablet and desktop · English & हिंदी"
     },
     "liveWeather": {
       "eyebrow": "Live weather",
@@ -253,55 +266,57 @@
       "rainNext24": "Rain · next 24 h",
       "humidity": "Humidity",
       "updatedAt": "Updated {time}",
-      "note": "Live temperature and rainfall come from Open-Meteo. The flood indicators in the zone preview above are still illustrative samples.",
+      "note": "Live temperature, rainfall and humidity for the default ward, refreshed from Open-Meteo.",
+      "cached": "Cached Open-Meteo response (up to 10 minutes old).",
       "loading": "Fetching live weather for Bhagalpur's Ganga riverside ward…",
-      "fallback": "Live weather is temporarily unavailable — showing a labelled fallback estimate, not live observations.",
+      "fallback": "Live weather is temporarily unavailable. Showing a clearly labelled fallback estimate.",
       "error": "Live weather could not be loaded right now. Please try again shortly."
     },
-    "disclaimer": "Prototype only — not an official emergency warning service. Sample data is clearly labelled; in an emergency, call 112."
+    "disclaimer": "Weather data powered by Open-Meteo · In an emergency, call 112."
   },
   "about": {
     "hero": {
       "eyebrow": "About JalSanket",
       "title": "Built for the moments that matter most.",
-      "description": "JalSanket is an AI-powered, hyperlocal flood awareness and community preparedness platform. We are designing it for one outcome: helping people act sooner, safer, and together when flood risk rises."
+      "description": "JalSanket brings timely local alerts, flood-risk mapping and safer routes together in one civic platform. Our goal is simple: help families, volunteers and local administrators act sooner and look out for each other when flood risk rises."
     },
     "vision": {
       "eyebrow": "Our vision",
       "title": "Clear, local, timely knowledge — for every neighbourhood.",
       "paragraph1": "Flood warnings often arrive as generic alerts for an entire district. But risk is hyperlocal: one street may be dry while the next is waist-deep. JalSanket aims to close that gap with neighbourhood-level insights that are easy to understand in English and हिंदी.",
-      "paragraph2": "We combine AI-assisted risk signals with community reports and official sources, so families, volunteers, and local administrators can make faster, better-informed decisions.",
+      "paragraph2": "We combine live weather, local risk mapping, community reports and official guidance, so families, volunteers and local administrators can make faster, better-informed decisions.",
       "quote": "Right information. Right neighbourhood. Right time."
     },
     "honesty": {
       "eyebrow": "Data-honesty principle",
       "title": "If we don’t know, we say we don’t know.",
-      "description": "Flood information can save lives only if people trust it. So every JalSanket module will clearly separate live official data, AI estimates, and community reports. Anything that is sample, simulated, or prototype data carries a visible label — it is never dressed up as real.",
+      "description": "Flood information can save lives only if people trust it. So every JalSanket module clearly separates live weather, rule-based risk estimates and community reports. Anything that is sample or simulated carries a visible label — it is never dressed up as real.",
       "pillar1Title": "Visible labels",
-      "pillar1Description": "Demo, sample, estimated, and verified data each look different, so no one mistakes a preview for a live warning.",
+      "pillar1Description": "Sample, estimated and verified data each look different, so no one mistakes sample data for a live warning.",
       "pillar2Title": "Sources & timestamps",
-      "pillar2Description": "Live modules will show where a number came from and when it was last updated.",
+      "pillar2Description": "Live modules show where a number came from and when it was last updated.",
       "pillar3Title": "Human verification",
-      "pillar3Description": "AI flags risk; people verify alerts. Community reports are reviewed before they are amplified.",
+      "pillar3Description": "Risk signals are combined with community reports and reviewed by people before they are amplified.",
       "commitment": "Our commitment: no invented alerts, no fake numbers, and no silent guesses."
     },
     "status": {
       "eyebrow": "Where we are today",
-      "title": "Phase 4 is live — and honest about what is still planned.",
+      "title": "What is available now — and what comes next.",
       "nowTitle": "Available now",
       "now1": "Secure sign-up, login, and JWT-based sessions",
       "now2": "Role-based access for users and administrators",
       "now3": "English and हिंदी interface with synced preference",
-      "now4": "Live Open-Meteo weather, a prototype risk indicator, and rule-based or AI-assisted analysis",
-      "now5": "Interactive flood map, saved locations, and a searchable sample shelter locator",
-      "nextTitle": "Coming in next phases",
+      "now4": "Live Open-Meteo weather, a transparent risk indicator, and plain-language analysis",
+      "now5": "Interactive flood map, saved locations, and a searchable shelter locator with sample entries labelled",
+      "nextTitle": "What’s next",
       "next1": "Profile management and notification preferences",
       "next2": "Admin moderation panel for live reports and shelters",
       "now6": "Photo-capable community reporting, safe-route awareness, and a live timeline with sample events clearly labelled",
-      "now7": "Alert feed with severity filters and saved simulated SMS / voice-call dispatch previews (never actually sent)",
+      "now7": "Live All-India alert feed (NDMA SACHET, with labelled Open-Meteo rainfall fallback), severity and location filters, and saved simulated SMS / voice-call dispatch previews (never actually sent)",
       "now8": "Family safety circle with trusted members and Safe, Need Help, Evacuating or Unknown check-ins",
       "now9": "Structured help requests with status tracking — stored for your own tracking, never dispatched to responders",
-      "now10": "Emergency guide with before, during and after steps, saved-on-device checklists and published Indian helplines"
+      "now10": "Emergency guide with before, during and after steps, saved-on-device checklists and published Indian helplines",
+      "nowBadge": "Ready now"
     },
     "team": {
       "eyebrow": "The team",
@@ -325,9 +340,9 @@
   },
   "auth": {
     "panel": {
-      "eyebrow": "JalSanket · Phase 4",
+      "eyebrow": "JalSanket · Flood readiness",
       "title": "Every Second Matters. Every Life Counts.",
-      "description": "Your secure entry point to hyperlocal flood awareness. Log in to access your dashboard, maps, alerts, family circle, help requests and emergency guide.",
+      "description": "Your secure entry point to local flood awareness. Log in to access your dashboard, maps, alerts, family circle, help requests and emergency guide.",
       "point1Title": "Protected by design",
       "point1Description": "Passwords are bcrypt-hashed and sessions use signed JWT tokens.",
       "point2Title": "Speaks your language",
@@ -335,7 +350,7 @@
       "point3Title": "Made for every screen",
       "point3Description": "One codebase that feels at home on a phone, tablet, or desktop.",
       "quote": "Built for communities. Designed for trust.",
-      "footerNote": "Prototype · Phase 4 · Team NextGen Innovators"
+      "footerNote": "Built by Team NextGen Innovators"
     },
     "login": {
       "title": "Welcome back",
@@ -344,12 +359,7 @@
       "submitting": "Logging in...",
       "noAccount": "New to JalSanket?",
       "createAccount": "Create an account",
-      "demoTitle": "Local demo accounts",
-      "demoHint": "For local testing only. Change these in backend/.env before deploying.",
-      "demoUserLabel": "Community user",
-      "demoAdminLabel": "Administrator",
-      "fill": "Fill",
-      "filled": "Filled"
+      "forgotPassword": "Forgot password?"
     },
     "signup": {
       "title": "Create your account",
@@ -392,27 +402,42 @@
       "emailInUse": "An account with this email already exists. Try logging in instead.",
       "validation": "Please check your details and try again.",
       "network": "We couldn’t reach the server. Check that the backend is running and try again.",
-      "generic": "Something went wrong. Please try again."
+      "generic": "Something went wrong. Please try again.",
+      "rateLimited": "Too many attempts. Please wait {seconds} seconds and try again."
     },
     "success": {
       "signup": "Account created. Welcome to JalSanket!"
     },
     "verify": {
       "eyebrow": "Email verification",
-      "pendingTitle": "Check your email to verify your account",
-      "pendingDescription": "We sent a verification link to {email}. The link expires in 10 minutes. Open it to activate your account and unlock your dashboard, flood maps, alerts and family circle.",
-      "pendingHint": "If the link expires, you can request a fresh one above. Didn’t get the email? Check your spam folder.",
+      "pendingTitle": "Check your email for a 6-digit code",
+      "pendingDescription": "We sent a 6-digit verification code to {email}. Enter it below to activate your account and unlock your dashboard, flood maps, alerts and family circle.",
+      "pendingHint": "The code expires in 10 minutes. Didn’t get the email? Check your spam folder or request a new code above.",
+      "enterEmailAndCode": "Enter your account email and the 6-digit verification code from your inbox.",
       "deliveryNotConfiguredTitle": "Email delivery isn’t configured on this server yet",
-      "deliveryNotConfiguredBody": "No verification email can be sent until an administrator adds the Resend or SMTP keys in backend/.env. In local development the verification link is written to the backend log.",
-      "resend": "Resend verification email",
-      "resending": "Sending email...",
-      "resendCooldown": "You can resend again in {time}",
-      "resendCooldownNotice": "Please wait — you can resend again in {time}.",
-      "resendSuccess": "Verification email sent. Check your inbox.",
-      "resendFailed": "We couldn’t send the verification email right now. Please try again in a moment.",
+      "deliveryNotConfiguredBody": "No verification email can be sent until an administrator adds the Resend or SMTP keys in backend/.env. For security, verification codes are never shown in the app or written to logs.",
+      "otpLabel": "6-digit verification code",
+      "otpPlaceholder": "Enter 6-digit code",
+      "verify": "Verify email",
+      "verifying": "Verifying...",
+      "emailRequired": "Please enter your email address.",
+      "otpIncomplete": "Please enter the 6-digit code from your email.",
+      "invalidOtp": "That verification code is incorrect or has already been used. Check the code and try again.",
+      "expiredOtp": "This verification code has expired. Request a new code and try again.",
+      "tooManyAttempts": "Too many incorrect attempts. Request a new verification code and try again.",
+      "genericError": "We couldn’t verify your email right now. Please try again in a moment.",
+      "resend": "Request a new code",
+      "resending": "Sending new code...",
+      "resendCooldown": "You can request a new code in {time}",
+      "resendCooldownNotice": "Please wait — you can request a new code in {time}.",
+      "resendSuccess": "A new 6-digit verification code has been sent. Check your inbox.",
+      "resendFailed": "We couldn’t send a new verification code right now. Please try again in a moment.",
       "resendNotConfigured": "Email delivery isn’t configured on this server yet, so no email can be sent.",
       "resendNetwork": "We couldn’t reach the server. Check that the backend is running and try again.",
+      "resendNeedsLogin": "Sign in to request a new verification code.",
       "alreadyVerified": "This email address is already verified. You can continue to your dashboard.",
+      "resumedSentNotice": "You already started signing up with this email. We refreshed your pending details and sent a new 6-digit code to {email}.",
+      "resumedPendingNotice": "You already started signing up with this email. Enter the 6-digit code for {email} to finish creating your account.",
       "gateNote": "Your account is secure. This screen unlocks automatically as soon as your email is verified.",
       "haveVerified": "Already verified your email?",
       "switchAccount": "Use a different account",
@@ -426,20 +451,59 @@
       "missingToken": "This verification link is missing its token. Open the link from your email again.",
       "invalidToken": "This verification link is invalid or has already been used.",
       "expiredToken": "This verification link has expired. Request a fresh one and try again.",
-      "verifyNetwork": "We couldn’t reach the server to verify this link. Check that the backend is running and try again.",
-      "errorBody": "If you still need to verify your email, sign in and use “Resend verification email” on the verification screen.",
-      "goToLogin": "Go to login"
+      "verifyNetwork": "We couldn’t reach the server to verify your code. Check that the backend is running and try again.",
+      "rateLimited": "Too many verification attempts. Please wait {seconds} seconds and try again.",
+      "errorBody": "If you still need to verify your email, sign in and request a new code from the verification screen.",
+      "enterCodeCta": "Enter verification code",
+      "goToLogin": "Go to login",
+      "loginCodeSent": "Sign-in needs email verification first. We sent a fresh 6-digit code to {email} — enter it below.",
+      "loginCodeCooldown": "A verification code was sent to {email} recently. Enter it below, or try signing in again once the short cooldown ends for a new code."
+    },
+    "forgot": {
+      "eyebrow": "Password reset",
+      "stepLabel": "Step {step} of 2",
+      "title": "Forgot your password?",
+      "subtitle": "Enter the email address linked to your JalSanket account. If an account exists, we’ll email you a 6-digit code to reset your password.",
+      "sendCode": "Send 6-digit code",
+      "sendingCode": "Sending code...",
+      "remembered": "Remembered your password?",
+      "backToLogin": "Back to login",
+      "step2Title": "Enter your code and choose a new password",
+      "step2Subtitle": "If an account exists for {email}, a 6-digit code is on its way. Enter it below with your new password.",
+      "otpLabel": "6-digit password reset code",
+      "otpPlaceholder": "Enter 6-digit code",
+      "securityNote": "The code expires in 10 minutes and can be used only once. Never share it with anyone.",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm new password",
+      "passwordHint": "At least 8 characters, including a letter and a number.",
+      "reset": "Reset password",
+      "resetting": "Resetting password...",
+      "resend": "Resend 6-digit code",
+      "resending": "Sending new code...",
+      "resendCooldown": "You can request a new code in {time}",
+      "resendSuccess": "If an account exists for that email, a new 6-digit code has been sent. Check your inbox and spam folder.",
+      "changeEmail": "Use a different email",
+      "successTitle": "Password reset successful",
+      "successBody": "Your password has been changed and any previous sessions have been signed out. Log in with your new password to continue.",
+      "goToLogin": "Go to login",
+      "otpIncomplete": "Please enter the 6-digit code from your email.",
+      "invalidOtp": "That password reset code is incorrect or has already been used. Check the code and try again.",
+      "expiredOtp": "This password reset code has expired. Request a new code and try again.",
+      "tooManyAttempts": "Too many incorrect attempts. Request a new password reset code and try again.",
+      "rateLimited": "Too many requests. Please wait {seconds} seconds and try again.",
+      "network": "We couldn’t reach the server. Check that the backend is running and try again.",
+      "genericError": "We couldn’t reset your password right now. Please try again in a moment."
     }
   },
   "dashboard": {
-    "eyebrow": "Phase 4 · All modules live except Profile",
+    "eyebrow": "Your flood readiness overview",
     "greeting": {
       "morning": "Good morning",
       "afternoon": "Good afternoon",
       "evening": "Good evening"
     },
     "welcomeBack": "Welcome back, {name}",
-    "intro": "Your dashboard brings live weather, a prototype flood-risk indicator, a neighbourhood map, nearby shelters, community reporting, safe routes, alerts, your family circle, help requests and an emergency guide into one place — with every data source labelled.",
+    "intro": "Live weather, flood risk, shelters, alerts and your family circle — in one calm place.",
     "snapshotTitle": "Account snapshot",
     "emailLabel": "Email",
     "phoneLabel": "Phone",
@@ -453,8 +517,7 @@
     "adminCtaButton": "Open admin console",
     "modulesEyebrow": "Quick navigation",
     "modulesTitle": "Your modules",
-    "modulesSubtitle": "Every module is protected and lives inside this dashboard. Nine modules are live; Profile is still labelled Planned and shows an honest placeholder.",
-    "plannedNote": "Every module is live except Profile, which is clearly marked Planned and shows an honest placeholder page. Alert dispatch previews are simulated and never sent, and help requests are stored for your own tracking only.",
+    "modulesSubtitle": "Open any module to check risk, plan routes, review alerts or reach the people around you.",
     "logoutButton": "Log out securely",
     "weatherSection": "Weather and data sources",
     "sourceTitle": "Data sources",
@@ -462,11 +525,11 @@
       "temperature": "Temperature now",
       "rainLast24": "Rain · last 24 h",
       "rainNextSub": "Next 24 h: {value}",
-      "risk": "Prototype risk level",
+      "risk": "Risk level",
       "activeReports": "Active flood reports",
       "activeReportsSub": "{verified} verified · {unverified} unverified",
-      "reportsSampleTag": "Sample data",
-      "noData": "No data yet"
+      "noData": "No data yet",
+      "reportsSourceTag": "Community-submitted reports"
     },
     "chartCard": {
       "eyebrow": "Next 24 hours",
@@ -476,9 +539,9 @@
     "preview": {
       "eyebrow": "Around you",
       "title": "Map preview",
-      "subtitle": "Your location, the nearest shelters and the latest flood reports.",
-      "mapAria": "Map preview of your location, nearby shelters and recent flood reports",
-      "note": "Shelters and reports shown here are seeded sample data for the Patna prototype.",
+      "subtitle": "Your location, the nearest shelters and real community flood reports — with live automated risk signals when none are reported nearby.",
+      "mapAria": "Map preview of your location, nearby shelters, recent flood reports or live automated risk signals",
+      "note": "Shelter entries can be sample data and are labelled. Flood reports are community submissions; when none are reported in this area, live automated weather risk signals are shown instead.",
       "openMap": "Open flood map",
       "openShelters": "Shelter list",
       "openMapShort": "Open map",
@@ -487,31 +550,31 @@
       "showingNearest": "Showing the {shown} nearest operational shelters. All entries are sample data.",
       "noShelters": "No operational shelters are listed near this location yet.",
       "reportsTitle": "Recent flood reports",
-      "reportsSummary": "{active} active of {total} sample reports nearby (rejected reports are hidden).",
-      "noReports": "No flood reports are listed near this location yet."
-    }
+      "reportsSummary": "{active} active of {total} community reports in this area (rejected reports are hidden).",
+      "noReports": "No community flood reports or live automated flood/heavy-rain risk signals for this area right now.",
+      "automatedSummary": "{count} live automated risk signal(s) for this area — no community reports yet.",
+      "automatedNote": "No community reports in this area yet. These signals are generated automatically from live weather and alert data — not user submissions or official warnings."
+    },
+    "adminAction": "Open admin"
   },
   "admin": {
-    "eyebrow": "Admin console · Phase 1",
+    "eyebrow": "Admin console · access & previews",
     "title": "Welcome, {name}",
-    "subtitle": "Administrator access is active. Moderation tools are previews for upcoming phases — no real reports or users are shown here yet.",
+    "subtitle": "Administrator access is active. User & role management below is live; the other moderation tools are previews and do not show real reports or alerts yet.",
     "backToDashboard": "Back to dashboard",
     "cardRoleTitle": "Access level",
     "cardRoleValue": "Administrator",
     "cardRoleHint": "Verified by role-based access control",
-    "cardPhaseTitle": "Current phase",
-    "cardPhaseValue": "Phase 1 · Foundation",
-    "cardPhaseHint": "Accounts, auth & routing",
     "cardQueueTitle": "Moderation queue",
     "cardQueueValue": "Not active yet",
-    "cardQueueHint": "No real reports to review in Phase 1",
+    "cardQueueHint": "No real reports to review yet",
     "cardGuardTitle": "Admin route guard",
     "cardGuardValue": "Working",
     "cardGuardHint": "Standard users are redirected to /dashboard",
     "panelEyebrow": "Preview",
     "panelTitle": "Moderation panel",
     "panelBadge": "Sample preview — not live data",
-    "panelNote": "These rows describe planned moderation tools. They do not contain real reports, alerts, or user records.",
+    "panelNote": "These rows describe planned moderation tools. They do not contain real reports, alerts, or user records; live role management is shown above.",
     "tool1Title": "Community report review",
     "tool1Description": "Review citizen-submitted flood reports with photos, location, and duplicate detection.",
     "tool2Title": "Alert verification",
@@ -523,71 +586,102 @@
     "activityTitle": "Recent admin activity",
     "activityEmptyTitle": "Nothing to show yet",
     "activityEmptyText": "This panel will list real moderation actions once the moderation modules are live. We will not fill it with fake activity.",
-    "checklistTitle": "Phase 1 controls",
+    "checklistTitle": "Access controls",
     "checklist1": "Backend require_admin dependency ready",
     "checklist2": "Frontend AdminRoute guard active",
-    "checklist3": "Role stored server-side and never accepted from sign-up"
+    "checklist3": "Role stored server-side and never accepted from sign-up",
+    "cardStatusTitle": "Platform status",
+    "cardStatusValue": "Core modules ready",
+    "cardStatusHint": "Profile is the one planned module",
+    "roleManager": {
+      "eyebrow": "Live tool",
+      "title": "User & role management",
+      "badge": "Live · admin only",
+      "note": "Look up a registered account by email and promote or demote its role between user and admin. Role changes take effect immediately; you cannot change your own role.",
+      "searchLabel": "Search by email",
+      "searchPlaceholder": "name@example.com",
+      "searchButton": "Search",
+      "loading": "Loading accounts...",
+      "resultsCount": "Showing {shown} of {total} accounts",
+      "filteredBy": "Matching \"{query}\"",
+      "emptyTitle": "No accounts found",
+      "emptyText": "No registered user matches that email. Try a different search.",
+      "you": "You",
+      "unverified": "Email not verified",
+      "selfHint": "You cannot change your own role.",
+      "promote": "Promote to admin",
+      "demote": "Demote to user",
+      "updated": "{email} is now {role}.",
+      "errors": {
+        "ownRole": "You cannot change your own role. Ask another admin to do it.",
+        "notFound": "That user no longer exists.",
+        "forbidden": "Only administrators can manage user roles.",
+        "unauthorized": "Your session has expired. Please log in again.",
+        "network": "Could not reach the server. Check your connection and try again.",
+        "generic": "Could not complete that action. Please try again."
+      }
+    }
   },
   "modules": {
     "map": {
       "title": "Flood Map",
       "description": "Open the map with your location, nearby shelters and community flood reports.",
-      "phase": "Phase 2",
-      "expect": "Live in Phase 2: an interactive Leaflet map with labelled sample shelters and reports, layer toggles, a legend and honest data badges."
+      "expect": "An interactive Leaflet map with labelled sample shelters, community flood reports and live automated risk signals, layer toggles, a legend and honest data badges.",
+      "action": "Open map"
     },
     "alerts": {
       "title": "Alerts & Dispatch Previews",
-      "description": "Review flood alerts by severity and save simulated SMS or voice-call previews.",
-      "phase": "Phase 4",
-      "expect": "Live in Phase 4: a severity-filtered feed of sample alerts with clearly labelled, saved simulated SMS and voice-call previews — nothing is actually sent."
+      "description": "Review live All-India alerts by severity and location and save simulated SMS or voice-call previews.",
+      "expect": "A live, source-labelled All-India alert feed (NDMA SACHET, with labelled Open-Meteo rainfall fallback) filterable by severity and location, plus saved simulated SMS and voice-call previews - nothing is actually sent.",
+      "action": "View alerts"
     },
     "routes": {
       "title": "Safe Route Finder",
       "description": "Compare routes and avoid low-lying or waterlogged stretches.",
-      "phase": "Phase 3",
-      "expect": "Live in Phase 3: driving route alternatives from OSRM with reported road hazards flagged nearby — awareness only, never a safety guarantee."
+      "expect": "Driving route alternatives from OSRM with reported road hazards flagged nearby — awareness only, never a safety guarantee.",
+      "action": "Plan route"
     },
     "family": {
       "title": "Family Safety Circle",
       "description": "Add trusted members and track everyone's check-in status.",
-      "phase": "Phase 4",
-      "expect": "Live in Phase 4: your own check-in and up to 30 trusted members with Safe, Need Help, Evacuating or Unknown statuses, notes and timestamps."
+      "expect": "Your own check-in and up to 30 trusted members with Safe, Need Help, Evacuating or Unknown statuses, notes and timestamps.",
+      "action": "Manage circle"
     },
     "report": {
       "title": "Community Reporting",
       "description": "Report waterlogging, blocked drains, or rescue needs with location.",
-      "phase": "Phase 3",
-      "expect": "Live in Phase 3: a photo-capable report form with map pin picking, an honest Unverified status, and a list of your own submissions."
+      "expect": "A photo-capable report form with map pin picking, an honest Unverified status, and a list of your own submissions.",
+      "action": "Report hazard"
     },
     "shelters": {
       "title": "Shelter Locator",
       "description": "Find relief shelters with distance, capacity when listed, and directions.",
-      "phase": "Phase 2",
-      "expect": "Live in Phase 2: searchable shelter cards showing operational status, sample or verified labels, capacity only when it is listed, and one-tap directions."
+      "expect": "Searchable shelter cards showing operational status, sample or verified labels, capacity only when it is listed, and one-tap directions.",
+      "action": "Find shelters"
     },
     "assistance": {
       "title": "Help Requests",
       "description": "Save a structured help request and track its status.",
-      "phase": "Phase 4",
-      "expect": "Live in Phase 4: a structured help-request form (need type, severity, people count, area) with status tracking — stored for your own tracking only, never dispatched to responders."
+      "expect": "A structured help-request form (need type, severity, people count, area) with status tracking — stored for your own tracking only, never dispatched to responders.",
+      "action": "Request help"
     },
     "timeline": {
       "title": "Incident Timeline",
       "description": "Follow verified updates and community reports in order.",
-      "phase": "Phase 3",
-      "expect": "Live in Phase 3: a newest-first vertical timeline of alerts, rainfall updates, community reports and risk changes, with sample data clearly labelled."
+      "expect": "A newest-first vertical timeline of alerts, rainfall updates, community reports and risk changes, with sample data clearly labelled.",
+      "action": "View timeline"
     },
     "guide": {
       "title": "Emergency Guide",
       "description": "Prepare with flood steps, checklists and published Indian helplines.",
-      "phase": "Phase 4",
-      "expect": "Live in Phase 4: before, during and after flood steps, saved-on-device go-bag and evacuation checklists, and published Indian emergency helplines."
+      "expect": "Before, during and after flood steps, saved-on-device go-bag and evacuation checklists, and published Indian emergency helplines.",
+      "action": "Read guide"
     },
     "profile": {
       "title": "My Profile",
       "description": "Manage your details, language preference, and account security.",
-      "phase": "Planned",
-      "expect": "Planned: profile editing, password change and notification preferences."
+      "expect": "Planned: profile editing, password change and notification preferences.",
+      "action": "Open profile"
     }
   },
   "placeholder": {
@@ -597,9 +691,9 @@
     "title": "This module is on the roadmap.",
     "description": "This protected route is reserved for the upcoming {module} module. It currently shows a placeholder — no real flood data or actions are available here yet.",
     "expectTitle": "What to expect",
-    "phaseLabel": "Target phase",
     "backButton": "Back to dashboard",
-    "honestNote": "Honest note: this page contains no simulated alerts or fake statistics. Check back as the module goes live."
+    "honestNote": "Honest note: this page contains no simulated alerts or fake statistics. Check back once this module is ready.",
+    "statusLabel": "Status"
   },
   "notFound": {
     "eyebrow": "404",
@@ -669,7 +763,7 @@
     },
     "search": {
       "title": "Search for a place",
-      "placeholder": "Town, city or locality — e.g. Patna",
+      "placeholder": "Village, town, locality or city — e.g. Patna",
       "submit": "Search",
       "searching": "Searching…",
       "tooShort": "Type at least 2 characters to search.",
@@ -677,7 +771,25 @@
       "results": "Search results",
       "empty": "No matching places found. Try a different spelling or a nearby town.",
       "choose": "Use {place} as your location",
-      "note": "Place search uses OpenStreetMap’s free geocoding service via Open-Meteo. Results are always in English."
+      "note": "Place search uses Photon, OpenStreetMap and Open-Meteo geocoding across India. Results may be in English or the local script."
+    },
+    "picker": {
+      "placeholder": "Search village, town, locality, landmark or city — e.g. Pari Chowk",
+      "results": "Live place results",
+      "hint": "Keep typing to search across India…"
+    }
+  },
+  "placeSearch": {
+    "clear": "Clear search",
+    "resultsLabel": "Place suggestions",
+    "searching": "Searching places…",
+    "error": "Place search is unavailable right now. Please try again shortly.",
+    "empty": "No matching places found. Try a different spelling, nearby town or district name.",
+    "attribution": "Searches villages, hamlets, localities, landmarks and cities across India using Photon, OpenStreetMap and Open-Meteo. Results may be in English or the local script.",
+    "source": {
+      "openstreetmap": "OpenStreetMap",
+      "photon": "Photon (OpenStreetMap)",
+      "openMeteo": "Open-Meteo"
     }
   },
   "weather": {
@@ -702,12 +814,12 @@
     "loadingOverview": "Loading weather and risk overview…",
     "errorTitle": "We couldn’t load the weather overview",
     "errorText": "The dashboard could not reach the weather service. Check your connection or try again in a moment.",
+    "staleNote": "Could not refresh the weather overview right now — showing the last fetched data.",
     "source": {
       "live": "Live · Open-Meteo",
       "fallback": "Fallback estimate",
       "prototypeBadge": "Prototype",
-      "sampleBadge": "Sample data",
-      "liveNote": "Weather numbers come from the live Open-Meteo forecast for this location. The risk indicator is still a simple prototype, not an official warning.",
+      "liveNote": "Weather numbers come from the live Open-Meteo forecast for this location. The risk indicator is rainfall-based and not an official warning.",
       "fallbackNote": "Open-Meteo could not be reached, so these are clearly labelled fallback estimates, not live observations. Try refreshing in a moment."
     },
     "condition": {
@@ -740,6 +852,7 @@
     },
     "liveData": {
       "badge": "Live Data",
+      "cachedBadge": "Cached data",
       "loadingBadge": "Loading live data…",
       "eyebrow": "Live now",
       "title": "Live weather & rainfall",
@@ -752,6 +865,7 @@
       "reloading": "Reloading…",
       "loading": "Loading live weather and rainfall…",
       "errorText": "The live Open-Meteo feed could not be reached right now. The overview weather above is shown instead where available.",
+      "staleRefreshNote": "Could not refresh live data right now — showing the last fetched values.",
       "fallbackBadge": "Fallback estimate",
       "partialBadge": "Partly live",
       "fallbackNote": "Open-Meteo could not be reached, so these values are a clearly labelled fallback estimate — not live observations.",
@@ -763,18 +877,64 @@
       "humidity": "Humidity",
       "wind": "Wind speed",
       "windUnit": "km/h",
-      "riverGaugeLabel": "River water level / gauge",
-      "riverGaugeValue": "Not connected",
-      "riverGaugeNote": "No public river-gauge API is wired yet, so no live water-level reading is shown. Always follow official district and irrigation-department warnings.",
       "attribution": "Weather data by Open-Meteo (CC BY 4.0)",
       "attributionAria": "Opens Open-Meteo in a new tab"
     }
   },
+  "water": {
+    "title": "River discharge & coastal context",
+    "eyebrow": "River & coastal context",
+    "subtitle": "Modelled river discharge and, for coastal points only, sea-level context for {area}",
+    "loading": "Loading river and coastal context",
+    "loadingBadge": "Loading",
+    "liveBadge": "Live",
+    "cachedBadge": "Cached",
+    "cachedNote": "Cached response — Reload after the cache expires for a fresh Open-Meteo fetch.",
+    "cachedAt": "Cached {minutes} min ago",
+    "unavailableBadge": "Unavailable",
+    "retry": "Retry",
+    "refreshing": "Retrying…",
+    "errorText": "The request could not reach the JalSanket backend. Check your connection and retry.",
+    "river": {
+      "title": "River discharge",
+      "todayLabel": "Modelled discharge today",
+      "peakLabel": "7-day peak",
+      "peakValue": "{value} {unit} · {date}",
+      "forecastLabel": "Outlook",
+      "daysValue": "{days} days",
+      "source": "Open-Meteo Flood API · modelled, not a gauge reading",
+      "note": "Daily river discharge is a model output for the nearest grid cell, not an official gauge reading, water-level measurement or flood warning. Follow official district and irrigation-department warnings.",
+      "errorTitle": "Could not load river discharge.",
+      "unavailableTitle": "River discharge unavailable",
+      "unavailableText": "The Open-Meteo Flood API could not be reached, so no discharge value is shown. No estimate is invented — retry shortly."
+    },
+    "coastal": {
+      "title": "Coastal & sea level",
+      "inlandBadge": "Inland",
+      "notApplicableBadge": "Not applicable",
+      "inlandTitle": "Inland — sea-level not applicable",
+      "inlandDistance": "About {distance} km from the nearest coast",
+      "gridElevation": "grid elevation about {value} m",
+      "inlandNote": "Sea-level and wave readings are not shown for inland locations. Follow official district and irrigation-department warnings for river flooding.",
+      "outsideTitle": "Outside coastal coverage",
+      "outsideNote": "Coastal and sea-level context is currently modelled only for locations in India. No sea-level reading is shown here.",
+      "seaLevelLabel": "Sea level (MSL)",
+      "waveHeightLabel": "Wave height",
+      "wavePeriodLabel": "Wave period",
+      "waveDirectionLabel": "Wave direction",
+      "observedAt": "Observed {time} (local)",
+      "liveNote": "Modelled sea level and wave conditions from the Open-Meteo Marine API. Not an official coastal or tsunami warning.",
+      "errorTitle": "Could not load coastal context.",
+      "unavailableTitle": "Coastal data unavailable",
+      "unavailableText": "The Open-Meteo Marine API could not be reached, so no sea-level value is shown. Retry shortly."
+    }
+  },
   "risk": {
-    "badgePrototype": "Prototype indicator",
+    "badgePrototype": "Rainfall-based indicator",
     "score": "Score {score} of {max}",
+    "summary": "{level} risk · {score}/{max}",
     "cardEyebrow": "How the score is built",
-    "cardTitle": "Prototype risk breakdown",
+    "cardTitle": "Risk score breakdown",
     "points": "+{points}",
     "factorActive": "Active",
     "factor": {
@@ -784,7 +944,7 @@
       "thunderstorm": "Thunderstorm in current conditions"
     },
     "thresholdsText": "Point rules: 24 h rain ≥ 15.6 / 64.5 / 115.6 mm adds +1 / +2 / +3; peak next-hour rain ≥ 7.5 / 20 mm adds +1 / +2; a thunderstorm code adds +1.",
-    "disclaimer": "This prototype indicator only adds up simple rainfall thresholds. It is not an official flood warning — always follow local authorities and official advisories.",
+    "disclaimer": "This indicator adds up simple rainfall thresholds. It is not an official flood warning — always follow local authorities and official advisories.",
     "level": {
       "low": "Low",
       "moderate": "Moderate",
@@ -792,35 +952,36 @@
     }
   },
   "ai": {
-    "eyebrow": "AI-assisted analysis",
+    "eyebrow": "Plain-language analysis",
     "cardTitle": "What this means for you",
     "cardSubtitle": "A plain-language summary, risk explanation and preparedness tips for your location.",
     "summaryLabel": "Simple summary",
     "riskLabel": "Why the risk level is what it is",
     "tipsLabel": "Preparedness tips",
-    "disclaimer": "AI-assisted prototype: this analysis explains a simple rainfall-based indicator. It is not an official flood warning or emergency advice.",
+    "disclaimer": "This analysis explains a simple rainfall-based indicator. It is not an official flood warning or emergency advice.",
     "source": {
-      "ai": "AI generated",
+      "ai": "Model-generated",
       "rule": "Rule-based",
-      "aiShort": "AI-generated analysis",
+      "aiShort": "Model-generated analysis",
       "ruleShort": "Rule-based analysis",
-      "aiNote": "Written by the configured AI model from the weather numbers above. It can still be wrong — check official sources before acting.",
-      "ruleNote": "No AI key is configured, so this analysis was written by transparent rules using the actual weather numbers above. Nothing here is invented."
+      "aiNote": "Written by the configured analysis model from the weather numbers above. It can still be wrong — check official sources before acting.",
+      "ruleNote": "No external analysis model is configured, so this summary was written by transparent rules using the actual weather numbers above. Nothing here is invented."
     }
   },
   "map": {
     "eyebrow": "Interactive flood map",
     "title": "Flood Map",
     "breadcrumbLabel": "Breadcrumb",
-    "subtitle": "See your location, nearby shelters and community flood reports on one map. Sample shelters and reports are always labelled.",
-    "mapAria": "Interactive map centred on {location} with shelters and flood reports",
+    "subtitle": "Location, nearby shelters & risk signals",
+    "mapAria": "Interactive map centred on {location} with shelters, community flood reports and automated risk signals",
     "loading": "Loading map layers…",
     "loadingWeather": "Loading current conditions…",
     "focusMissing": "The place you followed a link for could not be found on the map. It may have been removed.",
     "clearFocus": "Clear selection",
     "chip": {
       "shelters": "{shown} of {total} shelters shown",
-      "reports": "{shown} of {total} reports shown"
+      "reports": "{shown} of {total} reports shown",
+      "automatedRisks": "{count} live automated risk signal(s)"
     },
     "sidebar": {
       "conditionsTitle": "Conditions here"
@@ -839,16 +1000,19 @@
       "shelterClosed": "Shelter marked not operational",
       "reportLow": "Report · low severity",
       "reportModerate": "Report · moderate severity",
-      "reportHigh": "Report · high severity"
+      "reportHigh": "Report · high severity",
+      "automatedRisk": "Live automated risk signal (not a user report)"
     },
     "recenter": "Recentre on my location",
     "recenterHint": "Drag the map to explore, scroll or pinch to zoom.",
-    "disclaimer": "Shelters and flood reports shown here are seeded sample data for the Patna prototype, not verified live information.",
+    "disclaimerChip": "Data & sample notes",
+    "disclaimer": "Shelter entries can be sample prototype data and are labelled. Flood report pins are community submissions; when none are reported nearby, live automated weather risk signals are shown instead.",
     "hiddenRejected": "{count} rejected report(s) are hidden from the map.",
     "errorTitle": "Could not load the map layers",
     "errorText": "Shelters and flood reports could not be fetched from the server. Check your connection and try again.",
     "retry": "Try again",
     "weatherUnavailable": "Current weather and risk could not be loaded, so the map only shows places and reports.",
+    "weatherStale": "Current weather could not be refreshed — showing the last successful result.",
     "openShelters": "Open shelter list",
     "openDashboard": "Back to dashboard",
     "popup": {
@@ -868,7 +1032,11 @@
       "reportCategory": "Type",
       "reportArea": "Area",
       "reportReported": "Reported",
-      "sampleReportNote": "Sample report for prototype display — not a verified live incident."
+      "automatedEyebrow": "Automated live risk signal",
+      "automatedType": "Signal type",
+      "automatedSource": "Source",
+      "automatedIssued": "Issued",
+      "automatedNote": "Derived automatically from live weather or alert data — not a user-submitted report or an official warning."
     }
   },
   "floodRisk": {
@@ -961,8 +1129,9 @@
     "eyebrow": "Shelter locator",
     "title": "Shelters",
     "breadcrumbLabel": "Breadcrumb",
-    "subtitle": "Find relief shelters near your chosen location — preset, saved, GPS or searched — and see how far they are. Sample entries are clearly labelled.",
+    "subtitle": "Nearby relief shelters & distance",
     "openMap": "Open flood map",
+    "sampleChip": "Reference directory • Verify locally",
     "sampleBanner": "The shelters listed here are sample prototype entries for Patna, Bhagalpur, Delhi and Mumbai. Addresses, capacity and open status are illustrative, and phone numbers are omitted because none are verified.",
     "focusMissing": "The shelter you followed a link for could not be found. It may have been removed.",
     "clearFocus": "Clear selection",
@@ -973,10 +1142,12 @@
     "status": {
       "all": "All",
       "operational": "Operational",
-      "non_operational": "Not operational"
+      "non_operational": "Not operational",
+      "full": "Full",
+      "standby": "Standby"
     },
     "countShown": "Showing {shown} of {total} shelters",
-    "sortNote": "Operational shelters first, then nearest to {location}.",
+    "sortNote": "Operational, full, then standby shelters, nearest to {location}.",
     "loading": "Loading shelters…",
     "errorTitle": "Could not load shelters",
     "errorText": "We couldn’t fetch the shelter list from the server right now. Check your connection and try again.",
@@ -986,7 +1157,10 @@
       "sample": "Sample prototype",
       "verified": "Verified entry",
       "open": "Operational",
-      "closed": "Not operational"
+      "closed": "Not operational",
+      "operational": "Operational",
+      "full": "Full",
+      "standby": "Standby"
     },
     "fields": {
       "distance": "{distance} from {location}",
@@ -1019,10 +1193,44 @@
     },
     "disclaimer": "Shelter details are prototype data unless labelled verified. For real emergencies, follow directions from local authorities. Directions open Google Maps in a new tab.",
     "radiusChip": "Within {radius} km of {location}",
-    "fallbackNotice": "No shelters are listed within {radius} km of {location}. Showing the nearest {shown} instead — they may be far away."
+    "fallbackNotice": "No shelters are listed within {radius} km of {location}. Showing the nearest {shown} instead — they may be far away.",
+    "updatedJustNow": "Just updated",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing…",
+    "edit": {
+      "action": "Update status",
+      "actionAria": "Update status and capacity for {name}",
+      "title": "Update status / capacity",
+      "subtitle": "Changes are saved live to the shared shelter record, so everyone sees the latest state.",
+      "adminNote": "Administrator update · timestamp refreshes automatically.",
+      "statusLabel": "Status",
+      "status": {
+        "operational": "Operational",
+        "full": "Full",
+        "standby": "Standby"
+      },
+      "availableLabel": "Available spaces",
+      "capacityLabel": "Total capacity",
+      "optional": "Optional",
+      "availableHint": "Set to 0 to mark the shelter full.",
+      "fullHint": "Saving as Full sets available spaces to 0.",
+      "standbyHint": "Standby marks the shelter not operational until it reopens.",
+      "unknownHint": "Leave blank if the count is not known.",
+      "save": "Save update",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "close": "Close",
+      "saved": "Shelter updated — status and timestamp saved.",
+      "errorGeneric": "Could not save the update. Please try again.",
+      "errorForbidden": "Only an administrator can update shelter status.",
+      "errors": {
+        "operationalNeedsSpace": "Enter at least 1 available space for an operational shelter, or choose Full.",
+        "availableOverCapacity": "Available spaces cannot be more than total capacity.",
+        "invalidNumber": "Enter whole numbers of 0 or more."
+      }
+    }
   },
   "reports": {
-    "sampleBadge": "Sample report",
     "category": {
       "waterlogging": "Waterlogging",
       "rising_water": "Rising water",
@@ -1039,12 +1247,19 @@
       "unverified": "Unverified",
       "verified": "Verified",
       "rejected": "Rejected"
+    },
+    "automatedBadge": "Automated live risk",
+    "automatedKind": {
+      "heavy_rain": "Heavy rain",
+      "flood": "Flood",
+      "waterlogging": "Waterlogging"
     }
   },
   "reportPage": {
-    "eyebrow": "Phase 3 · Community reporting",
+    "eyebrow": "Community reporting",
     "title": "Report flooding near you",
     "subtitle": "Share what you are seeing on the ground. Every report is saved as Unverified and only becomes Verified after an administrator reviews it.",
+    "noticeChip": "Pending admin review",
     "noticeTitle": "Reports stay Unverified until an administrator reviews them",
     "noticeText": "Submitting a report does not trigger an official alert or emergency response. Your report is shown on the map and timeline as Unverified so others know it has not been checked yet. In an emergency, follow official instructions.",
     "form": {
@@ -1130,23 +1345,32 @@
     }
   },
   "routesPage": {
-    "eyebrow": "Phase 3 · Safe-route awareness",
+    "eyebrow": "Safe-route awareness",
     "title": "Safe routes",
-    "subtitle": "Compare driving route alternatives from OSRM and see which ones pass near reported road hazards. This is awareness only — never a guarantee of safety.",
-    "disclaimerTitle": "Route information is not a safety guarantee",
-    "disclaimer": "Route information is for awareness only — JalSanket cannot guarantee any route is safe. Always follow official emergency instructions.",
-    "disclaimerNote": "Routes come from OSRM’s public demo routing service and are checked against JalSanket community hazard reports (waterlogging, flooded roads, blocked routes) within {radius} m. Most roads have no reports at all, and conditions change quickly.",
+    "subtitle": "Compare routes & nearby road hazards",
+    "awarenessChip": "Routing advisory",
+    "awarenessNote": "Routing estimates and community hazard flags are for awareness — check live conditions and official advisories before you travel.",
     "planner": {
       "eyebrow": "Plan a route",
       "title": "Start and destination",
-      "hint": "Search any village, town or city in India, pick a quick location, drop a pin on the map, or use your current location.",
-      "sampleAreaNote": "Quick locations are shortcuts only. Hazard flags come from JalSanket community reports, so most roads will show none — that does not make them safe."
+      "hint": "Search any village, town or city in India, pick a quick location, drop a pin on the map, or use your current location."
+    },
+    "liveContext": {
+      "eyebrow": "Live at your points",
+      "title": "Weather & rainfall",
+      "source": "Open-Meteo",
+      "unavailable": "Live weather is unavailable right now.",
+      "rainNow": "{value} mm rain now",
+      "noRain": "No rain now"
     },
     "start": "Start",
     "destination": "Destination",
     "mapPin": "Map pin",
     "useMyLocation": "Use current location as start",
+    "currentLocation": "Current location",
     "locating": "Getting your location…",
+    "locatingShort": "Locating…",
+    "pickOnMap": "Pick on map",
     "gpsDenied": "Location permission was denied. Search for a place, pick a quick location or click the map instead.",
     "gpsTimeout": "Getting your location took too long. Search for a place, pick a quick location or click the map instead.",
     "gpsUnavailable": "Your device could not provide a location right now. Search for a place, pick a quick location or click the map instead.",
@@ -1197,22 +1421,25 @@
       "km": "{value} km",
       "minutes": "{n} min",
       "hoursMinutes": "{h} h {m} min",
-      "hazardsNone": "No reported hazards flagged",
-      "hazardsOne": "{count} reported hazard nearby",
-      "hazardsMany": "{count} reported hazards nearby",
+      "hazardsNone": "0 nearby hazard reports",
+      "hazardsOne": "{count} nearby hazard report",
+      "hazardsMany": "{count} nearby hazard reports",
       "recommendedNote": "Recommended = fewest reported hazards flagged, then shortest duration.",
       "hazardsTitle": "Reported hazards flagged on this route",
-      "noHazardsTitle": "No reported hazards flagged on this route",
-      "noHazardsText": "No active waterlogging, flooded-road or blocked-route reports sit within {radius} m of this route. That does not mean the road is safe — many roads have no reports.",
+      "noHazardsTitle": "Clear on reported hazards",
+      "zeroHazards": "0 nearby hazard reports",
+      "noHazardsText": "No active waterlogging, flooded-road or blocked-route reports sit within {radius} m of this route. Conditions can change quickly, so follow official advisories.",
+      "clearContextNote": "Live weather for your start and destination is shown above — re-check it before you leave.",
       "hazardDistance": "{distance} from the route",
-      "resetTitle": "No routes to show yet",
+      "resetTitle": "Ready to compare routes",
+      "resetText": "Pick a start and destination, then press Find routes to compare driving alternatives and see nearby hazard flags.",
       "startHeading": "From {label}",
       "destinationHeading": "To {label}"
     },
     "source": {
       "live": "Live road routing · OSRM",
       "fallback": "Fallback estimate · straight-line",
-      "liveNote": "Distances and durations come from OSRM’s public demo server and are estimates, not live traffic or road-closure data.",
+      "liveNote": "Distances and durations are OSRM routing estimates — not live traffic or road-closure data.",
       "fallbackNote": "The routing service could not be reached, so distances and durations are straight-line estimates only. Treat them as rough guidance and check official sources.",
       "technicalDetail": "Technical detail",
       "calculatedAt": "Calculated {time}",
@@ -1229,16 +1456,17 @@
       "searching": "Searching places…",
       "empty": "No matching places found in India. Check the spelling or pick a quick location.",
       "error": "Place search is unavailable right now. Pick a quick location, click the map, or try again.",
-      "attribution": "Place search uses OpenStreetMap Nominatim. Data ©",
+      "attribution": "Place search uses OpenStreetMap Nominatim and Open-Meteo. Data ©",
       "attributionLink": "OpenStreetMap contributors"
     }
   },
   "timelinePage": {
-    "eyebrow": "Phase 3 · Community timeline",
+    "eyebrow": "Community timeline",
     "title": "Incident timeline",
-    "subtitle": "Alerts, rainfall updates, community reports and prototype risk changes in one chronological feed — newest first.",
+    "subtitle": "Live alerts from NDMA SACHET, Open-Meteo rainfall updates, community reports and backend events in one chronological feed — newest first.",
+    "noteChip": "Live feed: SACHET & Open-Meteo",
     "noteTitle": "What you are looking at",
-    "note": "Sample events are illustrative prototype data, not official alerts. Community reports are shown as soon as they are submitted and stay Unverified until an administrator reviews them.",
+    "note": "Live alerts come from the public NDMA SACHET feed (or labelled Open-Meteo rainfall signals when SACHET is unreachable) and rainfall updates come from Open-Meteo. Community reports appear as soon as they are submitted and stay Unverified until an administrator reviews them. This is not an official warning service — follow NDMA SACHET and local authorities, and call 112 in an emergency.",
     "filtersLabel": "Filter by event type",
     "types": {
       "all": "All",
@@ -1250,7 +1478,9 @@
     },
     "sourceLabel": "Source",
     "source": {
-      "sample_prototype": "Sample data",
+      "ndma_sachet": "NDMA SACHET",
+      "open_meteo_rainfall": "Open-Meteo rainfall signal",
+      "open_meteo_weather": "Open-Meteo live weather",
       "user_submitted": "Community report",
       "system_generated": "System-generated"
     },
@@ -1264,49 +1494,76 @@
     "errorText": "Check your connection and try again.",
     "retry": "Try again",
     "count": "{count} events shown, newest first",
+    "loadMore": "Load more",
+    "remaining": "{count} remaining",
     "feedAria": "Timeline events, newest first",
     "emptyTitle": "No events match your filters",
     "emptyText": "Try a different event type or clear the area filter.",
     "clearFilters": "Clear filters",
-    "sampleNote": "Sample event for prototype display — not an official alert.",
     "unverifiedNote": "Unverified community report — awaiting administrator review.",
     "areaFallback": "Area not specified"
   },
   "alertsPage": {
-    "eyebrow": "Phase 4 · Simulated dispatch previews",
+    "eyebrow": "Live All-India alerts",
     "title": "Alerts & dispatch previews",
-    "subtitle": "Browse sample flood alerts, filter by severity, and save simulated SMS or voice-call previews for yourself or your family circle.",
+    "subtitle": "NDMA SACHET alerts & dispatch previews",
     "refresh": "Refresh",
     "refreshing": "Refreshing...",
-    "noteTitle": "Simulated previews only — nothing is sent",
-    "note": "These alerts are sample prototype data, not official government broadcasts. Saving a dispatch creates a preview record on your account only: no SMS is transmitted and no call is placed.",
+    "noteTitle": "Live feed, not an official warning service",
+    "note": "Alerts come from the public NDMA SACHET feed, or clearly labelled Open-Meteo rainfall signals if SACHET is unreachable. Follow NDMA SACHET and local authorities, and call 112 in an emergency. Dispatch previews are saved to your account only: no SMS is sent and no call is placed.",
+    "feed": {
+      "aria": "Live alert feed source",
+      "label": "Feed source",
+      "liveBadge": "Live",
+      "unavailableBadge": "Unavailable",
+      "cached": "Cached",
+      "cachedStale": "Cached snapshot",
+      "sources": {
+        "ndma": "NDMA SACHET",
+        "openMeteo": "Open-Meteo rainfall signals",
+        "unavailable": "Unavailable"
+      },
+      "updatedAt": "Last updated {time}",
+      "sourceLink": "Open source feed",
+      "fallbackOpenMeteo": "NDMA SACHET could not be reached. Showing labelled Open-Meteo rainfall signals instead, which are not official weather warnings.",
+      "fallbackStale": "NDMA SACHET is temporarily unreachable. Showing the last cached snapshot.",
+      "fallbackUnavailable": "Neither NDMA SACHET nor Open-Meteo could be reached right now."
+    },
     "filtersLabel": "Filter by severity",
+    "search": {
+      "label": "Filter by location or keyword",
+      "placeholder": "e.g. Patna, Bihar or flood",
+      "submit": "Search",
+      "clear": "Clear search"
+    },
     "severities": {
       "all": "All",
       "low": "Low",
       "moderate": "Moderate",
       "high": "High"
     },
-    "count": "{count} alerts",
-    "loading": "Loading alerts...",
+    "count": "Showing {count} active alerts",
+    "loading": "Loading live alerts...",
     "errorTitle": "Could not load alerts",
     "errorText": "We couldn't reach the alerts service. Check your connection and try again.",
     "retry": "Try again",
-    "emptyTitle": "No alerts to show",
-    "emptyText": "There are no sample alerts at this severity right now. Clear the filter to see every alert.",
-    "clearFilter": "Show all severities",
-    "alertAria": "Sample flood alert",
+    "emptyTitle": "No active alerts to show",
+    "emptyText": "No live alerts match this severity and location right now. Try a different filter or check again in a few minutes.",
+    "clearFilter": "Clear filters",
+    "unavailableTitle": "Live alerts are unavailable right now",
+    "unavailableText": "We couldn't reach NDMA SACHET or Open-Meteo, so no alerts are shown rather than stale sample data. In an emergency, call 112 and follow NDMA SACHET and local authority guidance.",
+    "alertAria": "Live alert",
+    "issuedBy": "Issued by {source}",
+    "validUntil": "Valid until {time}",
+    "timeUnknown": "Time not stated",
     "types": {
       "flood": "Flood",
       "rainfall": "Heavy rainfall",
       "waterlogging": "Waterlogging",
       "road_blockage": "Road blockage",
+      "weather": "Weather",
+      "geological": "Geological",
       "advisory": "Advisory"
-    },
-    "badges": {
-      "sample": "Sample data",
-      "simulated": "Simulated demo",
-      "notOfficial": "Not an official broadcast"
     },
     "dispatch": {
       "toggleOpen": "Simulate dispatch preview",
@@ -1323,7 +1580,6 @@
       "noCirclePhones": "No circle members with a phone number yet",
       "noRecipients": "To create a preview, add a phone number to your account or to at least one family circle member.",
       "manageCircle": "Manage family circle",
-      "honestHint": "This only saves a preview on your account. No SMS is sent and no call is placed.",
       "submit": "Save simulated preview",
       "saving": "Saving preview...",
       "error": "Could not save the simulated preview. Please try again.",
@@ -1337,7 +1593,7 @@
     },
     "history": {
       "title": "Saved dispatch previews",
-      "subtitle": "Every simulated SMS or voice-call preview you have saved on this account. Nothing here was actually sent.",
+      "subtitle": "Previews you saved from alerts on this account, newest first.",
       "count": "{count} saved previews",
       "loading": "Loading saved previews...",
       "errorTitle": "Could not load saved previews",
@@ -1350,7 +1606,7 @@
     "footerBack": "Back to dashboard"
   },
   "circlePage": {
-    "eyebrow": "Phase 4 · Check in and look out for each other",
+    "eyebrow": "Check in and look out for each other",
     "title": "Family Safety Circle",
     "subtitle": "Keep a private list of trusted people, update your own check-in, and see at a glance who is safe, who needs help, and who is evacuating.",
     "refresh": "Refresh",
@@ -1480,7 +1736,7 @@
     }
   },
   "helpPage": {
-    "eyebrow": "Phase 4 · Private request log",
+    "eyebrow": "Private request log",
     "title": "Help Requests",
     "subtitle": "Record what you need — rescue, evacuation, medical help, food or water — and track its status yourself while you also call the right helpline.",
     "noteTitle": "Not connected to responders",
@@ -1603,7 +1859,7 @@
     "footerHelplines": "Emergency helplines"
   },
   "guidePage": {
-    "eyebrow": "Phase 4 · Preparedness & helplines",
+    "eyebrow": "Preparedness & helplines",
     "title": "Emergency Guide",
     "subtitle": "Clear steps to take before, during and after a flood, checklists that save on this device, and published Indian emergency helplines.",
     "anchorsLabel": "Guide sections",
@@ -1753,7 +2009,7 @@
     }
   },
   "alertsEngine": {
-    "eyebrow": "Feature 2 · Live rainfall alerts",
+    "eyebrow": "Rainfall alerts",
     "title": "Active rainfall alerts",
     "subtitle": "Live Open-Meteo rainfall for your selected area. Automatic alerts start at High (35 mm or more in 24 hours).",
     "areaLabel": "Checked area",
@@ -1761,7 +2017,7 @@
     "refreshing": "Re-checking...",
     "loading": "Checking live rainfall for {area}...",
     "noLocation": "Choose a location above to check live rainfall alerts for your area.",
-    "disclaimer": "Prototype indicator only — based on live Open-Meteo rainfall for your area, not an official government flood warning. In a real emergency call 112.",
+    "disclaimer": "Rainfall-based indicator only — based on live Open-Meteo rainfall for your area, not an official government flood warning. In a real emergency, call 112.",
     "currentTitle": "Current rainfall check",
     "levelLabels": {
       "low": "Low",
@@ -1874,10 +2130,11 @@
     "expiredToken": "This verification link has expired. Ask the circle owner to send a new verification email.",
     "networkError": "We couldn't reach the server to verify this email. Check your connection and try again.",
     "genericError": "We couldn't verify this email right now. Please try again in a moment.",
+    "rateLimited": "Too many verification attempts. Please wait a moment and try again.",
     "errorBody": "Verification links are single-use and expire after 24 hours. Until an email is verified, no alert emails are sent to it."
   },
   "emergency": {
-    "eyebrow": "Feature 3 · Emergency SOS & safe shelters",
+    "eyebrow": "Emergency SOS & safe shelters",
     "breadcrumbLabel": "Emergency SOS and safe shelters",
     "title": "Emergency SOS & Safe Shelters",
     "subtitle": "Trigger an Emergency SOS or mark yourself safe, and find reference relief camps, safe shelters and published helpline numbers for Bihar. Check-ins are saved to your account and emailed to you and your verified Family Circle contacts - never to police, ambulance or NDRF responders.",
@@ -1896,7 +2153,7 @@
       "note": "Published national and Bihar helpline numbers, shown for convenience. In immediate danger, call 112."
     },
     "entry": {
-      "eyebrow": "Feature 3 · Emergency & safety",
+      "eyebrow": "Emergency & safety",
       "title": "Emergency SOS & Safe Shelters",
       "text": "Send an Emergency SOS or an I'm Safe check-in by email, and find Bihar relief camps, safe shelters and published helplines.",
       "button": "Open emergency panel",
@@ -2132,6 +2389,66 @@
         "sdrf_reference": {
           "name": "Bihar SDRF (State Disaster Response Force)",
           "description": "No single verified statewide public SDRF helpline could be confirmed. Call 1070 or 112 and ask for SDRF assistance."
+        }
+      }
+    }
+  },
+  "photoGallery": {
+    "badge": "Curated reference photo",
+    "note": "Curated reference photo — not a live feed image.",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "goTo": "Show photo {index} of {total} in {title}",
+    "indicators": "Choose a photo",
+    "region": "{title} reference photo gallery",
+    "hint": "Swipe or use arrow keys",
+    "galleries": {
+      "shelters": {
+        "title": "Shelter readiness gallery",
+        "subtitle": "Six reference photos showing the conditions and support that matter during flood relief.",
+        "captions": {
+          "photo1": "Families staying beside blue tarpaulin relief tents set up on open ground.",
+          "photo2": "A flood-hit street strewn with debris after the water receded, showing why safe shelter matters.",
+          "photo3": "Women carrying relief ration boxes along a village road during flood response.",
+          "photo4": "Residents using makeshift rafts to reach their flooded home in a village.",
+          "photo5": "Residents collecting emergency relief supplies at a crowded distribution point.",
+          "photo6": "Relief workers handing supply bags from a boat to families beside flooded homes."
+        }
+      },
+      "timeline": {
+        "title": "Monsoon timeline gallery",
+        "subtitle": "Reference photos showing how flooding affects homes, streets and relief work.",
+        "captions": {
+          "photo1": "Blue tarpaulin relief tents become a temporary home after flooding.",
+          "photo2": "After the water recedes, a child looks over mud and debris across the street.",
+          "photo3": "Ration boxes are carried on foot along a village road during relief operations.",
+          "photo4": "Households use makeshift rafts to stay connected to dry ground during the flood.",
+          "photo5": "Residents gather around volunteers to collect emergency relief supplies.",
+          "photo6": "Relief supplies are handed from a boat to families waiting at their flooded home."
+        }
+      },
+      "alerts": {
+        "title": "Flood alert reference gallery",
+        "subtitle": "Reference photos showing why timely rainfall, river and flood alerts matter.",
+        "captions": {
+          "photo1": "Relief tents on open ground show the kind of shelter families may need during a flood alert.",
+          "photo2": "Flood debris along a damaged street shows the impact communities prepare for after heavy rainfall.",
+          "photo3": "Ration distribution on foot continues as communities respond to flood alerts.",
+          "photo4": "Flooded homes surrounded by water highlight why timely alerts and evacuation plans matter.",
+          "photo5": "People collect essential supplies from relief teams after emergency alerts.",
+          "photo6": "Relief teams distribute food and supplies to families affected by flooding."
+        }
+      },
+      "map": {
+        "title": "Flood map reference gallery",
+        "subtitle": "Reference photos showing flooded streets, relief points and access routes on the ground.",
+        "captions": {
+          "photo1": "A relief camp of blue tarpaulin tents on open ground near a riverside settlement.",
+          "photo2": "A debris-covered street in a flood-affected neighbourhood after the water receded.",
+          "photo3": "Residents carry ration boxes along a village approach road used during relief efforts.",
+          "photo4": "A flooded village lane where boats and makeshift rafts replace dry roads.",
+          "photo5": "An aid distribution point where residents gather for relief supplies.",
+          "photo6": "A relief boat reaching families beside flooded homes along the waterway."
         }
       }
     }

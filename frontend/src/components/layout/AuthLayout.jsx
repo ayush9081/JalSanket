@@ -5,7 +5,7 @@ import {
   Languages,
   ShieldCheck,
   Smartphone,
-  Sparkles,
+  Waves,
 } from 'lucide-react'
 import Logo from '../brand/Logo'
 import LanguageSwitcher from '../ui/LanguageSwitcher'
@@ -30,9 +30,13 @@ export default function AuthLayout() {
   // Unverified accounts stay on /signup (pending panel), /login and
   // /verify-email so they can finish verifying or switch accounts. Email
   // landing pages (/verify-email, /verify-circle-email) also stay reachable
-  // for signed-in users because the link may be opened in any browser.
+  // for signed-in users because the link may be opened in any browser, and
+  // /forgot-password stays reachable so a signed-in user can still reset a
+  // forgotten password (a successful reset revokes their old session).
   const isEmailLanding =
-    location.pathname === '/verify-email' || location.pathname === '/verify-circle-email'
+    location.pathname === '/verify-email' ||
+    location.pathname === '/verify-circle-email' ||
+    location.pathname === '/forgot-password'
   if (!loading && user && user.email_verified && !isEmailLanding) {
     return <Navigate to={getSafeRedirect(location.state, getHomePath(user))} replace />
   }
@@ -41,7 +45,7 @@ export default function AuthLayout() {
     <div className="relative flex min-h-screen flex-col">
       <PageBackground />
 
-      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 py-3 sm:px-6 sm:py-6 lg:px-8">
         <header className="flex items-center justify-between gap-3">
           <Logo to="/" />
           <div className="flex items-center gap-1.5 sm:gap-2">
@@ -49,7 +53,7 @@ export default function AuthLayout() {
             <Link
               to="/"
               aria-label={t('common.backHome')}
-              className="btn btn-ghost px-3 text-sm"
+              className="btn btn-ghost min-w-[44px] px-3 text-sm"
             >
               <ArrowLeft size={16} aria-hidden="true" />
               <span className="hidden sm:inline">{t('common.backHome')}</span>
@@ -58,7 +62,7 @@ export default function AuthLayout() {
         </header>
 
         {/* grid-cols-1 = minmax(0, 1fr) so form inputs can shrink on very narrow phones */}
-        <main className="grid flex-1 grid-cols-1 items-center gap-10 py-8 sm:py-10 lg:grid-cols-[1.06fr_0.94fr] lg:gap-14 lg:py-10">
+        <main className="grid flex-1 grid-cols-1 items-center gap-6 py-2 sm:gap-10 sm:py-8 lg:grid-cols-[1.06fr_0.94fr] lg:gap-14 lg:py-10">
           {/* Desktop brand / trust panel */}
           <section className="relative hidden lg:flex lg:flex-col lg:justify-center">
             <div
@@ -66,7 +70,7 @@ export default function AuthLayout() {
               className="absolute -left-16 top-1/2 -z-10 h-72 w-72 -translate-y-1/2 rounded-full bg-brand-600/10 blur-[100px]"
             />
             <span className="eyebrow w-fit">
-              <Sparkles size={13} aria-hidden="true" />
+              <Waves size={13} aria-hidden="true" />
               {t('auth.panel.eyebrow')}
             </span>
             <h2 className="mt-6 max-w-xl font-display text-4xl font-semibold leading-[1.12] tracking-[-0.015em] text-ink-950 xl:text-[2.9rem]">
@@ -101,15 +105,15 @@ export default function AuthLayout() {
           </section>
 
           {/* Form card */}
-          <section className="mx-auto w-full min-w-0 max-w-md">
-            <p className="mb-5 text-center font-display text-xl font-semibold tracking-[-0.01em] text-ink-950 lg:hidden">
+          <section className="auth-shell mx-auto w-full min-w-0 max-w-md">
+            <p className="mb-2 text-center font-display text-base font-semibold leading-tight tracking-[-0.01em] text-ink-950 sm:mb-5 sm:text-xl lg:hidden">
               {t('brand.shortTagline')}
             </p>
             <Outlet />
           </section>
         </main>
 
-        <p className="pb-1 text-center text-[11px] tracking-wide text-ink-600">
+        <p className="pb-0.5 text-center text-[10px] tracking-wide text-ink-600 sm:pb-1 sm:text-[11px]">
           {t('auth.panel.footerNote')}
         </p>
       </div>

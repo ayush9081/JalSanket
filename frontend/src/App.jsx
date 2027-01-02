@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import AdminRoute from './components/layout/AdminRoute'
 import AppLayout from './components/layout/AppLayout'
 import AuthLayout from './components/layout/AuthLayout'
@@ -15,6 +15,7 @@ import EmergencyPage from './pages/EmergencyPage'
 import FamilyCirclePage from './pages/FamilyCirclePage'
 import FloodMapPage from './pages/FloodMapPage'
 import FloodRiskMapPage from './pages/FloodRiskMapPage'
+import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import GuidePage from './pages/GuidePage'
 import LandingPage from './pages/LandingPage'
 import LoginPage from './pages/LoginPage'
@@ -32,7 +33,7 @@ import VerifyEmailPage from './pages/VerifyEmailPage'
 /**
  * Route map
  * ---------
- * Public:            /, /about, /login, /signup, /verify-email,
+ * Public:            /, /about, /login, /signup, /forgot-password, /verify-email,
  *                    /verify-circle-email (Feature 2 circle email verification)
  * Protected (user):  /dashboard, /map, /flood-risk, /shelters (live Phase 2 pages),
  *                    /report, /routes, /timeline (live Phase 3 pages),
@@ -66,7 +67,9 @@ export default function App() {
         <Route element={<AuthLayout />}>
           <Route path="login" element={<LoginPage />} />
           <Route path="signup" element={<SignupPage />} />
-          {/* Landing page for the emailed verification link */}
+          {/* Password reset: email -> 6-digit OTP + new password -> back to login */}
+          <Route path="forgot-password" element={<ForgotPasswordPage />} />
+          {/* Verification screen: 6-digit email OTP (legacy link tokens still supported) */}
           <Route path="verify-email" element={<VerifyEmailPage />} />
           {/* Landing page for the Feature 2 Family Circle alert-email link */}
           <Route path="verify-circle-email" element={<VerifyCircleEmailPage />} />
@@ -84,6 +87,7 @@ export default function App() {
             <Route path="shelters" element={<ShelterLocatorPage />} />
             <Route path="report" element={<ReportPage />} />
             <Route path="routes" element={<SafeRoutePage />} />
+            <Route path="safe-routes" element={<Navigate to="/routes" replace />} />
             <Route path="timeline" element={<TimelinePage />} />
             <Route path="alerts" element={<AlertsPage />} />
             <Route path="family" element={<FamilyCirclePage />} />

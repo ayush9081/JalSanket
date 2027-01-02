@@ -22,6 +22,7 @@ from app.schemas.shelter import ShelterResponse
 from app.schemas.weather import (
     AIAnalysis,
     CurrentWeather,
+    DailyForecastPoint,
     GeocodeResponse,
     HourlyForecastPoint,
     LiveWeatherLocation,
@@ -33,17 +34,24 @@ from app.schemas.weather import (
     RiskIndicator,
     WeatherAttribution,
     WeatherCacheInfo,
+    WeatherCurrentResponse,
+    WeatherForecastResponse,
     WeatherOverviewResponse,
     WeatherSnapshot,
 )
+from app.services import geocode_service
 from app.services.ai_service import generate_analysis
+from app.services.automated_risk_service import (
+    build_automated_risk_signals,
+    text_areas_match,
+)
 from app.services.geo import haversine_km
+from app.services.geocode_service import GeocodeServiceError
 from app.services.weather_service import (
     WeatherServiceError,
     compute_risk_indicator,
     fetch_weather,
     fetch_weather_with_meta,
-    search_places,
 )
 from app.utils.security import get_current_verified_user
 
@@ -56,6 +64,7 @@ LanguageQuery = Annotated[Literal["en", "hi"] | None, Query(description="Respons
 MAX_SAVED_LOCATIONS = 20
 NEARBY_SHELTER_LIMIT = 4
 NEARBY_REPORT_LIMIT = 6
+NEARBY_REPORT_RADIUS_KM = 100.0
 
 
 def _clean_area_name(value: str | None) -> str | None:
@@ -67,6 +76,54 @@ def _clean_area_name(value: str | None) -> str | None:
 
 def _with_distance(item, lat: float, lng: float, item_lat: float, item_lng: float) -> None:
     item.distance_km = round(haversine_km(lat, lng, item_lat, item_lng), 2)
+
+
+def _resolve_live_request(
+    lat: float | None,
+    lng: float | None,
+    area_name: str | None,
+    *,
+    endpoint_label: str = "live weather",
+) -> tuple[float, float, str | None, bool]:
+    """Validate optional coordinates and apply the default live-weather zone.
+
+    Returns ``(lat, lng, clean_area_name, using_default)``. Passing only one
+    of ``lat``/``lng`` is rejected with the same structured 422 detail across
+    all public live-weather endpoints.
+    """
+    if (lat is None) != (lng is None):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail={
+                "code": "incomplete_coordinates",
+                "message": (
+                    f"Provide both lat and lng for {endpoint_label}, or neither "
+                    "to use the default location (Bhagalpur's Ganga riverside "
+                    "ward)."
+                ),
+            },
+        )
+    using_default = lat is None and lng is None
+    if using_default:
+        lat = float(settings.live_weather_default_lat)
+        lng = float(settings.live_weather_default_lng)
+    clean_area = _clean_area_name(area_name)
+    if using_default:
+        clean_area = clean_area or settings.live_weather_default_area_name
+    return float(lat), float(lng), clean_area, using_default
+
+
+def _live_location(
+    lat: float, lng: float, clean_area: str | None, using_default: bool, snapshot: dict
+) -> LiveWeatherLocation:
+    return LiveWeatherLocation(
+        area_name=clean_area,
+        lat=lat,
+        lng=lng,
+        timezone=snapshot.get("timezone"),
+        timezone_abbreviation=snapshot.get("timezone_abbreviation"),
+        is_default=using_default,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -97,43 +154,113 @@ def live_weather(
     ] = None,
     area_name: Annotated[str | None, Query(max_length=120)] = None,
 ) -> LiveWeatherResponse:
-    if (lat is None) != (lng is None):
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail={
-                "code": "incomplete_coordinates",
-                "message": (
-                    "Provide both lat and lng, or neither to use the default "
-                    "location (Bhagalpur's Ganga riverside ward)."
-                ),
-            },
-        )
-
-    using_default = lat is None and lng is None
-    if using_default:
-        lat = float(settings.live_weather_default_lat)
-        lng = float(settings.live_weather_default_lng)
-    clean_area = _clean_area_name(area_name)
-    if using_default:
-        clean_area = clean_area or settings.live_weather_default_area_name
-
-    snapshot, cache_meta = fetch_weather_with_meta(float(lat), float(lng))
+    lat_value, lng_value, clean_area, using_default = _resolve_live_request(
+        lat, lng, area_name
+    )
+    snapshot, cache_meta = fetch_weather_with_meta(lat_value, lng_value)
     is_live = snapshot.get("data_source") == "live_open_meteo"
 
     return LiveWeatherResponse(
-        location=LiveWeatherLocation(
-            area_name=clean_area,
-            lat=float(lat),
-            lng=float(lng),
-            timezone=snapshot.get("timezone"),
-            timezone_abbreviation=snapshot.get("timezone_abbreviation"),
-            is_default=using_default,
+        location=_live_location(
+            lat_value, lng_value, clean_area, using_default, snapshot
         ),
         data_source=snapshot["data_source"],
         is_live=is_live,
         current=CurrentWeather(**snapshot["current"]),
         rainfall=RainfallSummary(**snapshot["rainfall"]),
         hourly=[HourlyForecastPoint(**point) for point in snapshot["hourly"]],
+        daily=[DailyForecastPoint(**point) for point in snapshot.get("daily") or []],
+        elevation_m=snapshot.get("elevation_m"),
+        fetched_at=snapshot["fetched_at"],
+        fallback_reason=snapshot.get("fallback_reason"),
+        cache=WeatherCacheInfo(**cache_meta),
+        attribution=WeatherAttribution(),
+    )
+
+
+@router.get(
+    "/weather/current",
+    response_model=WeatherCurrentResponse,
+    summary="Current weather conditions at a location (Open-Meteo, no key)",
+    description=(
+        "Clean public current-conditions endpoint: temperature, apparent "
+        "temperature, humidity, rainfall, wind, cloud cover and condition for "
+        "the requested coordinates, or Bhagalpur's Ganga riverside ward when "
+        "no coordinates are sent. Shares the Open-Meteo live snapshot and "
+        "10-minute in-process cache with /api/weather/live. If Open-Meteo is "
+        "unreachable, a clearly labelled fallback estimate is returned with "
+        "is_live=false and fallback_reason set. Not an official weather or "
+        "flood warning."
+    ),
+)
+def weather_current(
+    lat: Annotated[
+        float | None, Query(ge=-90, le=90, description="Latitude (WGS84)")
+    ] = None,
+    lng: Annotated[
+        float | None, Query(ge=-180, le=180, description="Longitude (WGS84)")
+    ] = None,
+    area_name: Annotated[str | None, Query(max_length=120)] = None,
+) -> WeatherCurrentResponse:
+    lat_value, lng_value, clean_area, using_default = _resolve_live_request(
+        lat, lng, area_name, endpoint_label="current weather"
+    )
+    snapshot, cache_meta = fetch_weather_with_meta(lat_value, lng_value)
+    is_live = snapshot.get("data_source") == "live_open_meteo"
+    return WeatherCurrentResponse(
+        location=_live_location(
+            lat_value, lng_value, clean_area, using_default, snapshot
+        ),
+        data_source=snapshot["data_source"],
+        is_live=is_live,
+        current=CurrentWeather(**snapshot["current"]),
+        elevation_m=snapshot.get("elevation_m"),
+        fetched_at=snapshot["fetched_at"],
+        fallback_reason=snapshot.get("fallback_reason"),
+        cache=WeatherCacheInfo(**cache_meta),
+        attribution=WeatherAttribution(),
+    )
+
+
+@router.get(
+    "/weather/forecast",
+    response_model=WeatherForecastResponse,
+    summary="Hourly and daily short-term forecast (Open-Meteo, no key)",
+    description=(
+        "Clean public forecast endpoint: 24 h rainfall summary, up to 24 "
+        "hourly precipitation/temperature points and up to 7 local daily "
+        "forecast days (condition, high/low temperature, precipitation total "
+        "and chance, max wind) for the requested coordinates, or Bhagalpur's "
+        "Ganga riverside ward when no coordinates are sent. Shares the "
+        "Open-Meteo live snapshot and 10-minute in-process cache with "
+        "/api/weather/live. If Open-Meteo is unreachable, a clearly labelled "
+        "fallback estimate is returned with is_live=false and fallback_reason "
+        "set. Not an official weather or flood warning."
+    ),
+)
+def weather_forecast(
+    lat: Annotated[
+        float | None, Query(ge=-90, le=90, description="Latitude (WGS84)")
+    ] = None,
+    lng: Annotated[
+        float | None, Query(ge=-180, le=180, description="Longitude (WGS84)")
+    ] = None,
+    area_name: Annotated[str | None, Query(max_length=120)] = None,
+) -> WeatherForecastResponse:
+    lat_value, lng_value, clean_area, using_default = _resolve_live_request(
+        lat, lng, area_name, endpoint_label="weather forecast"
+    )
+    snapshot, cache_meta = fetch_weather_with_meta(lat_value, lng_value)
+    is_live = snapshot.get("data_source") == "live_open_meteo"
+    return WeatherForecastResponse(
+        location=_live_location(
+            lat_value, lng_value, clean_area, using_default, snapshot
+        ),
+        data_source=snapshot["data_source"],
+        is_live=is_live,
+        rainfall=RainfallSummary(**snapshot["rainfall"]),
+        hourly=[HourlyForecastPoint(**point) for point in snapshot["hourly"]],
+        daily=[DailyForecastPoint(**point) for point in snapshot.get("daily") or []],
         fetched_at=snapshot["fetched_at"],
         fallback_reason=snapshot.get("fallback_reason"),
         cache=WeatherCacheInfo(**cache_meta),
@@ -190,26 +317,50 @@ def weather_overview(
     )
     nearby_shelters = shelter_items[:NEARBY_SHELTER_LIMIT]
 
-    # Community reports: recent + nearest non-rejected reports, with honest counts.
-    reports = list(db.scalars(select(FloodReport)))
+    # Real community reports only: seeded sample_prototype rows are hidden,
+    # and reports must belong to the selected area (nearby or matching name).
+    real_reports = list(
+        db.scalars(
+            select(FloodReport).where(FloodReport.data_label == "user_submitted")
+        )
+    )
+    area_reports: list[tuple[FloodReport, float]] = []
+    for row in real_reports:
+        distance = haversine_km(lat, lng, row.lat, row.lng)
+        if distance <= NEARBY_REPORT_RADIUS_KM or text_areas_match(
+            clean_area, row.area_name, row.title
+        ):
+            area_reports.append((row, distance))
+
     summary = ReportsSummary(
-        total=len(reports),
-        active=sum(1 for r in reports if r.status in ("verified", "unverified")),
-        verified=sum(1 for r in reports if r.status == "verified"),
-        unverified=sum(1 for r in reports if r.status == "unverified"),
-        rejected=sum(1 for r in reports if r.status == "rejected"),
+        total=len(area_reports),
+        active=sum(1 for row, _ in area_reports if row.status in ("verified", "unverified")),
+        verified=sum(1 for row, _ in area_reports if row.status == "verified"),
+        unverified=sum(1 for row, _ in area_reports if row.status == "unverified"),
+        rejected=sum(1 for row, _ in area_reports if row.status == "rejected"),
     )
     report_items: list[FloodReportResponse] = []
-    for row in reports:
+    for row, distance in area_reports:
         if row.status == "rejected":
             continue
         item = FloodReportResponse.model_validate(row)
-        _with_distance(item, lat, lng, row.lat, row.lng)
+        item.distance_km = round(distance, 2)
         report_items.append(item)
     report_items.sort(
-        key=lambda r: (r.distance_km if r.distance_km is not None else 1e9, r.created_at.timestamp() * -1)
+        key=lambda r: (r.created_at.timestamp() * -1, r.id),
     )
     recent_reports = report_items[:NEARBY_REPORT_LIMIT]
+
+    # No real community reports in this area -> surface clearly labelled live
+    # automated flood/heavy-rain risk signals (never seeded sample reports).
+    automated_risk_signals = []
+    if not recent_reports:
+        automated_risk_signals = build_automated_risk_signals(
+            snapshot=weather,
+            lat=lat,
+            lng=lng,
+            area_name=clean_area,
+        )
 
     return WeatherOverviewResponse(
         location=LocationInfo(
@@ -225,6 +376,7 @@ def weather_overview(
         nearby_shelters=nearby_shelters,
         recent_reports=recent_reports,
         reports_summary=summary,
+        automated_risk_signals=automated_risk_signals,
         generated_at=weather["fetched_at"],
     )
 
@@ -235,17 +387,28 @@ def weather_overview(
 @router.get(
     "/weather/geocode",
     response_model=GeocodeResponse,
-    summary="Search places by name (Open-Meteo geocoding proxy)",
+    summary="Search places by name (India-wide Nominatim + Open-Meteo proxy)",
+    description=(
+        "Backward-compatible alias of GET /api/places/search used by older "
+        "clients. Combines OpenStreetMap Nominatim and Open-Meteo for Indian "
+        "villages, hamlets, localities, towns and cities."
+    ),
 )
 def geocode_places(
     current_user: CurrentUser,
-    q: Annotated[str, Query(min_length=2, max_length=80)],
+    q: Annotated[str, Query(min_length=2, max_length=120)],
     lang: LanguageQuery = None,
 ) -> GeocodeResponse:
-    # Place names are proper nouns; English labels keep results consistent in EN/HI.
+    language = lang or (
+        current_user.preferred_language
+        if current_user.preferred_language in ("en", "hi")
+        else "en"
+    )
     try:
-        rows = search_places(q, count=5, language="en")
-    except WeatherServiceError:
+        rows, meta = geocode_service.search_places_with_meta(
+            q, count=8, language=language
+        )
+    except GeocodeServiceError:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Place search is temporarily unavailable. Pick a preset or try again.",
@@ -253,6 +416,8 @@ def geocode_places(
     return GeocodeResponse(
         query=" ".join(q.split()),
         results=[PlaceResult(**row) for row in rows],
+        sources=list(meta.get("sources") or []),
+        degraded=bool(meta.get("degraded")),
     )
 
 

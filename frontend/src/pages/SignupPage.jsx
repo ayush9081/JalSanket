@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   AlertCircle,
@@ -28,7 +28,7 @@ const INITIAL_FORM = {
 
 export default function SignupPage() {
   const { t } = useLanguage()
-  const { user, register, logout, resendVerification, fetchVerificationStatus } = useAuth()
+  const { user, register, logout, fetchVerificationStatus } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
 
@@ -38,6 +38,8 @@ export default function SignupPage() {
   const [submitting, setSubmitting] = useState(false)
   // Set after a successful sign-up that still needs email verification.
   const [pending, setPending] = useState(null)
+  // Synchronous in-flight guard against rapid double clicks / double Enter.
+  const submittingRef = useRef(false)
 
   const updateField = (field) => (event) => {
     const { value } = event.target
@@ -86,7 +88,7 @@ export default function SignupPage() {
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-    if (submitting) return
+    if (submittingRef.current) return
 
     const { errors: nextErrors, payload } = validate()
     setFieldErrors(nextErrors)
@@ -95,17 +97,21 @@ export default function SignupPage() {
       return
     }
 
+    submittingRef.current = true
     setSubmitting(true)
     setError('')
     try {
       const result = await register(payload)
       if (result?.verification_required) {
         // Stay on the signup screen and show the verification-pending state.
+        // `resumed` is set when the backend found an existing *unverified*
+        // account for this email and re-issued a fresh 6-digit code.
         setPending({
           email: result.user?.email || payload.email,
           deliveryConfigured: Boolean(result.email_delivery_configured),
           cooldown: Number(result.resend_after_seconds) || 0,
           sent: Boolean(result.verification_email_sent),
+          resumed: Boolean(result.pending_registration_resumed),
         })
       } else {
         navigate(getPostAuthPath(location.state, result.user), { replace: true })
@@ -118,12 +124,19 @@ export default function SignupPage() {
         setError(message)
       } else if (status === 422) {
         setError(t('auth.errors.validation'))
+      } else if (status === 429) {
+        setError(
+          t('auth.errors.rateLimited', {
+            seconds: Math.max(1, Number(err.retryAfterSeconds) || 60),
+          }),
+        )
       } else if (!err.response) {
         setError(t('auth.errors.network'))
       } else {
         setError(t('auth.errors.generic'))
       }
     } finally {
+      submittingRef.current = false
       setSubmitting(false)
     }
   }
@@ -134,8 +147,14 @@ export default function SignupPage() {
   const activePending =
     pending ??
     (user && !user.email_verified
-      ? { email: user.email, deliveryConfigured: null, cooldown: 0, sent: null }
+      ? { email: user.email, deliveryConfigured: null, cooldown: 0, sent: null, resumed: false }
       : null)
+
+  const resumedNotice = activePending?.resumed
+    ? activePending.sent
+      ? t('auth.verify.resumedSentNotice', { email: activePending.email })
+      : t('auth.verify.resumedPendingNotice', { email: activePending.email })
+    : ''
 
   const handleSwitchAccount = () => {
     setPending(null)
@@ -145,25 +164,40 @@ export default function SignupPage() {
     setError('')
   }
 
+  const handleVerified = (data) => {
+    // The OTP was accepted and the verified session is already applied.
+    setPending(null)
+    navigate(getPostAuthPath(location.state, data?.user ?? user), { replace: true })
+  }
+
   if (activePending) {
     return (
-      <div className="glass-panel p-6 sm:p-8" data-signup-pending="true">
+      <div className="glass-panel p-4 sm:p-8" data-signup-pending="true">
         <EmailVerificationPending
           email={activePending.email}
           deliveryConfigured={activePending.deliveryConfigured}
           initialCooldown={activePending.cooldown}
           initialSent={activePending.sent}
-          onResend={resendVerification}
+          notice={resumedNotice}
           fetchStatus={fetchVerificationStatus}
+          onVerified={handleVerified}
         >
-          <div className="flex flex-col items-center gap-2 text-center text-sm text-ink-600">
-            <p>
-              {t('auth.verify.haveVerified')}{' '}
-              <Link to="/login" state={location.state} className="link-accent">
+          <div className="flex flex-col items-center gap-1 text-center text-sm text-ink-600">
+            <p className="flex flex-wrap items-center justify-center gap-x-1">
+              <span>{t('auth.verify.haveVerified')}</span>
+              <Link
+                to="/login"
+                state={location.state}
+                className="link-accent inline-flex min-h-[44px] items-center px-2"
+              >
                 {t('auth.signup.loginLink')}
               </Link>
             </p>
-            <button type="button" onClick={handleSwitchAccount} className="link-accent text-xs">
+            <button
+              type="button"
+              onClick={handleSwitchAccount}
+              className="link-accent inline-flex min-h-[44px] items-center text-xs"
+            >
               {t('auth.verify.switchAccount')}
             </button>
           </div>
@@ -173,19 +207,19 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="glass-panel p-6 sm:p-8">
+    <div className="glass-panel p-4 sm:p-8">
       <div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-600/20 bg-brand-600/[0.07] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-brand-700">
+        <span className="badge-pill gap-1.5 px-3 py-1.5 text-[10px] tracking-[0.16em] text-brand-700">
           <ShieldCheck size={12} aria-hidden="true" />
-          {t('common.phase4')} · {t('common.signup')}
+          {t('common.signup')}
         </span>
-        <h1 className="mt-4 font-display text-2xl font-bold tracking-tight text-ink-950 sm:text-3xl">
+        <h1 className="mt-2 font-display text-[22px] font-bold leading-tight tracking-tight text-ink-950 sm:mt-4 sm:text-3xl">
           {t('auth.signup.title')}
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-ink-600">{t('auth.signup.subtitle')}</p>
+        <p className="mt-1 text-[13px] leading-snug text-ink-600 sm:mt-2 sm:text-sm sm:leading-relaxed">{t('auth.signup.subtitle')}</p>
       </div>
 
-      <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="mt-3 space-y-2 sm:mt-7 sm:space-y-4">
         <div>
           <label htmlFor="signup-name" className="field-label">
             {t('auth.fields.name')}
@@ -316,7 +350,13 @@ export default function SignupPage() {
           </div>
         ) : null}
 
-        <button type="submit" disabled={submitting} className="btn btn-primary w-full">
+        <button
+          type="submit"
+          disabled={submitting}
+          aria-busy={submitting}
+          data-submitting={submitting ? 'true' : 'false'}
+          className="btn btn-primary w-full"
+        >
           {submitting ? (
             <Loader2 size={18} className="animate-spin" aria-hidden="true" />
           ) : (
@@ -326,9 +366,13 @@ export default function SignupPage() {
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-ink-600">
-        {t('auth.signup.haveAccount')}{' '}
-        <Link to="/login" state={location.state} className="link-accent">
+      <p className="mt-2 flex flex-wrap items-center justify-center gap-x-1 text-center text-sm text-ink-600 sm:mt-5">
+        <span>{t('auth.signup.haveAccount')}</span>
+        <Link
+          to="/login"
+          state={location.state}
+          className="link-accent inline-flex min-h-[44px] items-center px-2"
+        >
           {t('auth.signup.loginLink')}
         </Link>
       </p>

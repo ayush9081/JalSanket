@@ -58,7 +58,7 @@ export default function PasswordInput({
         </button>
       </div>
       {hint && !error ? (
-        <p id={`${id}-hint`} className="mt-1.5 text-xs leading-relaxed text-ink-600">
+        <p id={`${id}-hint`} className="mt-1 text-[11px] leading-snug text-ink-600 sm:mt-1.5 sm:text-xs sm:leading-relaxed">
           {hint}
         </p>
       ) : null}

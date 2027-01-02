@@ -85,7 +85,7 @@ export function AuthProvider({ children }) {
     [applySession, language],
   )
 
-  /** Ask the backend to email a fresh verification link (60s cooldown). */
+  /** Ask the backend to email a fresh 6-digit verification code (60s cooldown). */
   const resendVerification = useCallback(async () => {
     const { data } = await api.post('/auth/resend-verification')
     return data
@@ -105,7 +105,20 @@ export function AuthProvider({ children }) {
     return data
   }, [])
 
-  /** Consume the emailed token; on success the returned session is applied. */
+  /** Consume the emailed 6-digit OTP; on success apply the verified session. */
+  const verifyEmailOtp = useCallback(
+    async ({ email, otp }) => {
+      const { data } = await api.post('/auth/verify-email-otp', {
+        email: email.trim().toLowerCase(),
+        otp,
+      })
+      applySession(data)
+      return data
+    },
+    [applySession],
+  )
+
+  /** Legacy helper for any old emailed link token; not used by the OTP screen. */
   const verifyEmail = useCallback(
     async (token) => {
       const { data } = await api.post('/auth/verify-email', { token })
@@ -114,6 +127,31 @@ export function AuthProvider({ children }) {
     },
     [applySession],
   )
+
+  /**
+   * Ask the backend to email a 6-digit password-reset code. The response is
+   * always the same generic success, whether or not the account exists.
+   */
+  const forgotPassword = useCallback(
+    async ({ email, preferredLanguage }) => {
+      const { data } = await api.post('/auth/forgot-password', {
+        email: email.trim().toLowerCase(),
+        preferred_language: preferredLanguage || language,
+      })
+      return data
+    },
+    [language],
+  )
+
+  /** Consume the emailed 6-digit reset code and set a new password. */
+  const resetPassword = useCallback(async ({ email, otp, newPassword }) => {
+    const { data } = await api.post('/auth/reset-password', {
+      email: email.trim().toLowerCase(),
+      otp,
+      new_password: newPassword,
+    })
+    return data
+  }, [])
 
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_STORAGE_KEY)
@@ -147,7 +185,10 @@ export function AuthProvider({ children }) {
       logout,
       resendVerification,
       fetchVerificationStatus,
+      verifyEmailOtp,
       verifyEmail,
+      forgotPassword,
+      resetPassword,
       updatePreferredLanguage,
       isAuthenticated: Boolean(user),
       isAdmin: user?.role === 'admin',
@@ -162,7 +203,10 @@ export function AuthProvider({ children }) {
       logout,
       resendVerification,
       fetchVerificationStatus,
+      verifyEmailOtp,
       verifyEmail,
+      forgotPassword,
+      resetPassword,
       updatePreferredLanguage,
     ],
   )

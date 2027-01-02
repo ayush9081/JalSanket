@@ -33,13 +33,13 @@ LanguageQuery = Annotated[
 @router.get(
     "/geocode",
     response_model=RouteGeocodeResponse,
-    summary="Search places by free text for route start/destination (OSM Nominatim proxy)",
+    summary="Search places by free text for route start/destination",
     description=(
-        "Returns up to six OpenStreetMap place suggestions in India for a free-text "
-        "query (village, town, city or locality). Results are suggestions only and "
-        "come from the public Nominatim service (Data © OpenStreetMap contributors). "
-        "When Nominatim is unreachable the endpoint returns 503 so the UI can tell "
-        "the user instead of inventing places."
+        "Returns up to eight India-wide suggestions for a free-text query "
+        "(village, hamlet, locality, town or city) by merging OpenStreetMap "
+        "Nominatim and Open-Meteo geocoding (Data © OpenStreetMap contributors; "
+        "Open-Meteo). If one source is unreachable the other still answers; if "
+        "both fail the endpoint returns 503 instead of inventing places."
     ),
 )
 def geocode_route_places(
@@ -53,7 +53,7 @@ def geocode_route_places(
         else "en"
     )
     try:
-        rows = geocode_service.search_route_places(q, language=language)
+        rows = geocode_service.search_route_places(q, count=8, language=language)
     except GeocodeServiceError:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -78,11 +78,13 @@ def find_routes(
     db: DbSession,
     current_user: CurrentUser,
 ) -> RouteFindResponse:
-    # "Active" hazard pins = anything not rejected, in a road-hazard category.
+    # "Active" hazard pins = real user submissions, not rejected, in a
+    # road-hazard category. Seeded sample_prototype rows are never hazards.
     hazards = list(
         db.scalars(
             select(FloodReport)
             .where(
+                FloodReport.data_label == "user_submitted",
                 FloodReport.status != "rejected",
                 FloodReport.category.in_(HAZARD_CATEGORIES),
             )

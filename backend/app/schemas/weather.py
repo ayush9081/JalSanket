@@ -2,9 +2,9 @@
 
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-from app.schemas.report import FloodReportResponse
+from app.schemas.report import AutomatedRiskSignal, FloodReportResponse
 from app.schemas.shelter import ShelterResponse
 
 LanguageCode = Literal["en", "hi"]
@@ -52,6 +52,20 @@ class HourlyForecastPoint(BaseModel):
     temperature_c: float | None = None
 
 
+class DailyForecastPoint(BaseModel):
+    """One local calendar day from the Open-Meteo daily forecast."""
+
+    date: str
+    weather_code: int | None = None
+    condition_key: str = "unknown"
+    condition_label: str = "Unknown"
+    temperature_max_c: float | None = None
+    temperature_min_c: float | None = None
+    precipitation_mm: float | None = None
+    precipitation_probability_pct: float | None = None
+    wind_speed_max_kmh: float | None = None
+
+
 class RainfallSummary(BaseModel):
     last_24h_mm: float = 0.0
     next_24h_mm: float = 0.0
@@ -64,6 +78,8 @@ class WeatherSnapshot(BaseModel):
     current: CurrentWeather
     rainfall: RainfallSummary
     hourly: list[HourlyForecastPoint]
+    daily: list[DailyForecastPoint] = Field(default_factory=list)
+    elevation_m: float | None = None
     fetched_at: str
     fallback_reason: str | None = None
 
@@ -111,6 +127,9 @@ class WeatherOverviewResponse(BaseModel):
     nearby_shelters: list[ShelterResponse]
     recent_reports: list[FloodReportResponse]
     reports_summary: ReportsSummary
+    # Live automated flood/heavy-rain signals shown only when the selected
+    # area has no real user-submitted community reports.
+    automated_risk_signals: list[AutomatedRiskSignal] = Field(default_factory=list)
     generated_at: str
 
 
@@ -150,6 +169,37 @@ class LiveWeatherResponse(BaseModel):
     current: CurrentWeather
     rainfall: RainfallSummary
     hourly: list[HourlyForecastPoint]
+    daily: list[DailyForecastPoint] = Field(default_factory=list)
+    elevation_m: float | None = None
+    fetched_at: str
+    fallback_reason: str | None = None
+    cache: WeatherCacheInfo
+    attribution: WeatherAttribution
+
+
+class WeatherCurrentResponse(BaseModel):
+    """Clean current-conditions payload for ``GET /api/weather/current``."""
+
+    location: LiveWeatherLocation
+    data_source: WeatherDataSource
+    is_live: bool
+    current: CurrentWeather
+    elevation_m: float | None = None
+    fetched_at: str
+    fallback_reason: str | None = None
+    cache: WeatherCacheInfo
+    attribution: WeatherAttribution
+
+
+class WeatherForecastResponse(BaseModel):
+    """Short-term hourly + daily forecast for ``GET /api/weather/forecast``."""
+
+    location: LiveWeatherLocation
+    data_source: WeatherDataSource
+    is_live: bool
+    rainfall: RainfallSummary
+    hourly: list[HourlyForecastPoint]
+    daily: list[DailyForecastPoint] = Field(default_factory=list)
     fetched_at: str
     fallback_reason: str | None = None
     cache: WeatherCacheInfo
@@ -196,11 +246,24 @@ class FloodRiskResponse(BaseModel):
     attribution: WeatherAttribution
 
 
+PlaceSource = Literal["openstreetmap", "photon", "open_meteo"]
+
+
 class PlaceResult(BaseModel):
+    """One India-biased place suggestion (village, locality, town or city)."""
+
+    place_id: str | None = None
     name: str
     region: str | None = None
+    state: str | None = None
+    district: str | None = None
+    block: str | None = None
     country: str | None = None
     country_code: str | None = None
+    postcode: str | None = None
+    category: str | None = None
+    type: str | None = None
+    source: PlaceSource | None = None
     lat: float
     lng: float
     label: str
@@ -209,6 +272,14 @@ class PlaceResult(BaseModel):
 class GeocodeResponse(BaseModel):
     query: str
     results: list[PlaceResult]
+    sources: list[str] = Field(default_factory=list)
+    degraded: bool = False
+
+
+class ReverseGeocodeResponse(BaseModel):
+    lat: float
+    lng: float
+    place: PlaceResult | None = None
 
 
 class HealthResponse(BaseModel):

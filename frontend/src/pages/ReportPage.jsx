@@ -10,19 +10,21 @@ import {
   MapPin,
   RefreshCw,
   Send,
-  ShieldAlert,
   Trash2,
   TriangleAlert,
   XCircle,
 } from 'lucide-react'
 import api, { resolveMediaUrl } from '../api/client'
+import PlaceAutocomplete from '../components/location/PlaceAutocomplete'
 import MapView from '../components/map/MapView'
+import InfoDisclosureChip from '../components/ui/InfoDisclosureChip'
 import { locationAreaName } from '../config/locations'
 import { REPORT_STATUS_TONES, SEVERITY_TONES } from '../config/mapStyles'
 import { useLanguage } from '../context/LanguageContext'
 import { useLocation } from '../context/LocationContext'
 import { extractApiError } from '../utils/apiError'
 import { formatCoordinates, formatDateTime, formatRelative } from '../utils/format'
+import { placeShortLabel } from '../utils/places'
 
 const CATEGORIES = ['waterlogging', 'rising_water', 'flooded_road', 'blocked_route', 'other']
 const SEVERITIES = ['low', 'moderate', 'high']
@@ -65,6 +67,7 @@ export default function ReportPage() {
   const [areaName, setAreaName] = useState(() => locationAreaName(activeLocation))
   const areaTouchedRef = useRef(false)
   const [pin, setPin] = useState(initialPin)
+  const latestPinRef = useRef(initialPin)
   const [mapCenter, setMapCenter] = useState(initialPin)
   const [recenterToken, setRecenterToken] = useState(0)
   const [photo, setPhoto] = useState(null)
@@ -120,9 +123,10 @@ export default function ReportPage() {
     [pin.lat, pin.lng, t],
   )
 
-  const movePin = (lat, lng, { areaLabel, recenter = false } = {}) => {
-    const nextLat = Number(lat.toFixed(5))
-    const nextLng = Number(lng.toFixed(5))
+  const movePin = (lat, lng, { areaLabel, recenter = false, resolveArea = false } = {}) => {
+    const nextLat = Number(Number(lat).toFixed(5))
+    const nextLng = Number(Number(lng).toFixed(5))
+    latestPinRef.current = { lat: nextLat, lng: nextLng }
     setPin({ lat: nextLat, lng: nextLng })
     if (!areaTouchedRef.current) {
       setAreaName(areaLabel || formatCoordinates(nextLat, nextLng))
@@ -131,11 +135,34 @@ export default function ReportPage() {
       setMapCenter({ lat: nextLat, lng: nextLng })
       setRecenterToken((value) => value + 1)
     }
+    if (resolveArea && !areaTouchedRef.current) {
+      api
+        .get('/places/reverse', { params: { lat: nextLat, lng: nextLng } })
+        .then(({ data }) => {
+          if (areaTouchedRef.current) return
+          const current = latestPinRef.current
+          if (current.lat !== nextLat || current.lng !== nextLng) return
+          const resolved = placeShortLabel(data?.place, 120)
+          if (resolved) setAreaName(resolved)
+        })
+        .catch(() => {})
+    }
   }
 
   const handleMapClick = ({ lat, lng }) => {
     setGeoStatus('idle')
-    movePin(lat, lng, { areaLabel: formatCoordinates(lat, lng) })
+    movePin(lat, lng, { resolveArea: true })
+  }
+
+  const handleAreaSelect = (place) => {
+    const lat = Number(place?.lat)
+    const lng = Number(place?.lng)
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return
+    if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return
+    areaTouchedRef.current = true
+    clearFieldError('area')
+    movePin(lat, lng, { areaLabel: placeShortLabel(place, 140), recenter: true })
+    setGeoStatus('idle')
   }
 
   const handleUseMyLocation = () => {
@@ -149,8 +176,8 @@ export default function ReportPage() {
         const lat = Number(position.coords.latitude)
         const lng = Number(position.coords.longitude)
         movePin(lat, lng, {
-          areaLabel: formatCoordinates(Number(lat.toFixed(5)), Number(lng.toFixed(5))),
           recenter: true,
+          resolveArea: true,
         })
         setGeoStatus('set')
       },
@@ -322,14 +349,14 @@ export default function ReportPage() {
   })()
 
   return (
-    <div className="section-shell py-6 sm:py-8 lg:py-9">
+    <div className="section-shell py-4 sm:py-8 lg:py-9">
       <nav
         aria-label={t('map.breadcrumbLabel')}
-        className="mb-3 flex flex-wrap items-center gap-1.5 text-xs text-ink-600"
+        className="mb-1 flex flex-wrap items-center gap-1.5 text-xs text-ink-600 sm:mb-3"
       >
         <Link
           to="/dashboard"
-          className="inline-flex min-h-[44px] items-center rounded px-1 font-medium text-ink-600 transition hover:text-brand-700"
+          className="inline-flex min-h-[44px] items-center rounded px-2 font-medium text-ink-600 transition hover:text-brand-700"
         >
           {t('common.dashboard')}
         </Link>
@@ -342,29 +369,23 @@ export default function ReportPage() {
           <span className="h-1.5 w-1.5 rounded-full bg-rose-500" aria-hidden="true" />
           {t('reportPage.eyebrow')}
         </span>
-        <h1 className="mt-3 font-display text-2xl font-bold leading-tight tracking-tight text-ink-950 sm:text-3xl lg:text-4xl">
+        <h1 className="mt-2 font-display text-[22px] font-bold leading-tight tracking-tight text-ink-950 sm:mt-3 sm:text-3xl lg:text-4xl">
           {t('reportPage.title')}
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-ink-700/90 sm:text-base">
+        <p className="mt-1.5 text-[13px] leading-relaxed text-ink-700/90 sm:mt-2 sm:text-base">
           {t('reportPage.subtitle')}
         </p>
       </div>
 
       {/* Honest status notice */}
-      <div
-        role="note"
-        className="mt-4 flex items-start gap-3 rounded-2xl border border-amber-600/30 bg-amber-600/[0.08] p-4 text-sm text-amber-900"
-      >
-        <ShieldAlert size={20} className="mt-0.5 shrink-0 text-amber-700" aria-hidden="true" />
-        <div className="min-w-0">
-          <p className="font-display font-bold text-amber-800">{t('reportPage.noticeTitle')}</p>
-          <p className="mt-1 text-[13px] leading-relaxed text-amber-800/85">
-            {t('reportPage.noticeText')}
-          </p>
-        </div>
+      <div className="mt-3">
+        <InfoDisclosureChip
+          label={t('reportPage.noticeChip')}
+          details={`${t('reportPage.noticeTitle')}. ${t('reportPage.noticeText')}`}
+        />
       </div>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] lg:items-start">
+      <div className="mt-2.5 grid gap-4 sm:mt-3 sm:gap-5 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] lg:items-start">
         {/* ------------------------------------------------------------ Form */}
         <form
           noValidate
@@ -502,10 +523,10 @@ export default function ReportPage() {
                         setSeverity(key)
                         clearFieldError('severity')
                       }}
-                      className={`inline-flex min-h-[48px] items-center justify-center rounded-xl border px-2 text-sm font-semibold transition ${
+                      className={`neu-pill inline-flex min-h-[48px] items-center justify-center rounded-xl border px-2 text-sm font-semibold ${
                         active
                           ? SEVERITY_TONES[key]
-                          : 'border-ink-950/10 bg-white/80 text-ink-700 hover:border-brand-600/40 hover:text-ink-950'
+                          : 'text-ink-700 hover:text-ink-950'
                       }`}
                     >
                       {t(`reports.severity.${key}`)}
@@ -562,21 +583,21 @@ export default function ReportPage() {
             <label htmlFor="report-area" className="field-label">
               {t('reportPage.form.areaLabel')}
             </label>
-            <input
+            <PlaceAutocomplete
               id="report-area"
-              type="text"
               value={areaName}
-              onChange={(event) => {
+              onChange={(value) => {
                 areaTouchedRef.current = true
-                setAreaName(event.target.value)
+                setAreaName(value)
                 clearFieldError('area')
               }}
+              onSelect={handleAreaSelect}
+              getDisplayValue={(place) => placeShortLabel(place, 140)}
               placeholder={t('reportPage.form.areaPlaceholder')}
               maxLength={140}
-              autoComplete="off"
-              aria-invalid={Boolean(errors.area)}
-              aria-describedby={errors.area ? 'report-area-error' : 'report-area-hint'}
-              className={`input-field ${errors.area ? 'input-field-error' : ''}`}
+              ariaInvalid={Boolean(errors.area)}
+              ariaDescribedBy={errors.area ? 'report-area-error' : 'report-area-hint'}
+              className={errors.area ? 'input-field-error' : ''}
             />
             {errors.area ? (
               <p id="report-area-error" role="alert" className="field-error">
@@ -888,11 +909,6 @@ export default function ReportPage() {
                           >
                             {t(`reports.severity.${report.severity || 'moderate'}`)}
                           </span>
-                          {report.data_label === 'sample_prototype' ? (
-                            <span className="rounded-full border border-indigo-600/30 bg-indigo-600/10 px-2 py-0.5 text-[10px] font-semibold text-indigo-800">
-                              {t('reports.sampleBadge')}
-                            </span>
-                          ) : null}
                         </div>
 
                         {report.description ? (

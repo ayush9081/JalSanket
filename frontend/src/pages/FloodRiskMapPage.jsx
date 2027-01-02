@@ -227,7 +227,7 @@ export default function FloodRiskMapPage() {
   const gpsIsError = ['denied', 'unavailable', 'timeout'].includes(geo.status)
 
   return (
-    <div className="section-shell py-6 sm:py-8 lg:py-9">
+    <div className="section-shell py-4 sm:py-8 lg:py-9">
       {/* Header */}
       <nav
         aria-label={t('map.breadcrumbLabel')}
@@ -235,14 +235,14 @@ export default function FloodRiskMapPage() {
       >
         <Link
           to="/dashboard"
-          className="inline-flex min-h-[44px] items-center rounded px-1 font-medium text-ink-600 transition hover:text-brand-700"
+          className="inline-flex min-h-[44px] items-center rounded px-2 font-medium text-ink-600 transition hover:text-brand-700"
         >
           {t('common.dashboard')}
         </Link>
         <span aria-hidden="true">/</span>
         <Link
           to="/map"
-          className="inline-flex min-h-[44px] items-center rounded px-1 font-medium text-ink-600 transition hover:text-brand-700"
+          className="inline-flex min-h-[44px] items-center rounded px-2 font-medium text-ink-600 transition hover:text-brand-700"
         >
           {t('nav.map')}
         </Link>

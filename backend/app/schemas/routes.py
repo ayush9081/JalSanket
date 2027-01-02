@@ -89,15 +89,23 @@ class RouteFindResponse(BaseModel):
 
 
 class RoutePlace(BaseModel):
-    """One OpenStreetMap place suggestion for the route planner."""
+    """One India place suggestion for the route planner (OSM / Open-Meteo)."""
 
     place_id: str
     name: str
     label: str
     lat: float = Field(ge=-90, le=90)
     lng: float = Field(ge=-180, le=180)
+    region: str | None = None
+    state: str | None = None
+    district: str | None = None
+    block: str | None = None
+    country: str | None = None
+    country_code: str | None = None
+    postcode: str | None = None
     category: str | None = None
     type: str | None = None
+    source: Literal["openstreetmap", "open_meteo"] | None = None
 
 
 class RouteGeocodeResponse(BaseModel):
